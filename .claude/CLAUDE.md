@@ -38,8 +38,9 @@ dotnet test    Acolyte.NET/Acolyte.NET.sln                                    # 
 dotnet test    Acolyte.NET/Acolyte.NET.sln --filter "FullyQualifiedName~MyTestMethod"
 # F# tests do NOT run via the .sln — invoke the .fsproj directly (mirror what CI does in after_test):
 dotnet test    Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj
-# Style check (same command CI runs; needs the dotnet-format global tool):
-dotnet format  Acolyte.NET/Acolyte.NET.sln --fix-whitespace --fix-style warn --check --verbosity diagnostic
+# Style check (same commands CI runs; dotnet format is part of the .NET 6+ SDK):
+dotnet format whitespace Acolyte.NET/Acolyte.NET.sln --verify-no-changes
+dotnet format style      Acolyte.NET/Acolyte.NET.sln --severity warn --verify-no-changes
 ```
 
 - **Solution platform**: `AnyCPU` only (the `.sln` also lists `x64`/`x86` configurations but every project maps them back to `Any CPU`). Do **not** assume the ProjectV-style "no AnyCPU" rule applies here — it's the opposite.
@@ -55,8 +56,7 @@ dotnet format  Acolyte.NET/Acolyte.NET.sln --fix-whitespace --fix-style warn --c
 - `Nullable=enable`, `TreatWarningsAsErrors=true`. Do **not** suppress warnings to make a build pass — fix the root cause. Existing `NoWarn` entries are scoped to documentation warnings on Release builds only.
 - **Package version pins**: `Acolyte.NET/Directory.Build.props` holds NuGet versions as MSBuild properties (e.g. `<XunitPackageVersion>2.4.1</XunitPackageVersion>`), and `.csproj`/`.fsproj` files reference them via `Version="$(XunitPackageVersion)"`. This is **not** Central Package Management (no `Directory.Packages.props`); add new packages by introducing a new `*PackageVersion` property here, then reference it from the project file.
 - **NuGet feed**: `nuget.org` only (`Acolyte.NET/NuGet.Config`). No private feeds.
-- **Code style**: `Acolyte.NET/.editorconfig` is authoritative. CI enforces it via `dotnet format ... --check`.
-- **Repo-wide `dotnet-format` version**: pinned in `appveyor.yml` (`dotnetFormatVersion`). If you bump it, change CI accordingly.
+- **Code style**: `Acolyte.NET/.editorconfig` is authoritative. CI enforces it via `dotnet format whitespace` and `dotnet format style` with `--verify-no-changes`. The format command comes with the .NET SDK of the CI image; no tool version is pinned. It skips the F# projects.
 
 ## Packaging
 
@@ -72,7 +72,7 @@ The `Acolyte.Examples` solution has its own version knob (`AcolyteNETPackageVers
 
 ## CI
 
-- **AppVeyor** (`appveyor.yml`) — `Visual Studio 2019` image, builds both `Debug` and `Release` of `Acolyte.NET/Acolyte.NET.sln`. Test phase: xUnit assemblies via the `**\*.Tests.dll` pattern + the F# `.fsproj` step + `dotnet format --check`. Deploy step (NuGet + GitHub Release) gated on `branch == master && configuration == Release`.
+- **AppVeyor** (`appveyor.yml`) — `Visual Studio 2019` image, builds both `Debug` and `Release` of `Acolyte.NET/Acolyte.NET.sln`. Test phase: xUnit assemblies via the `**\*.Tests.dll` pattern + the F# `.fsproj` step + the two `dotnet format ... --verify-no-changes` steps. Deploy step (NuGet + GitHub Release) gated on `branch == master && configuration == Release`.
 - **GitHub CodeQL** (`.github/workflows/codeql-analysis.yml`) — C# analysis on push/PR for `master`/`develop` (PR target only `master`) and weekly Sunday 03:00 UTC schedule. Runs on `ubuntu-latest`.
 
 ## Skills That Apply Here
