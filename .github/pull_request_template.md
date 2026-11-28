@@ -1,19 +1,29 @@
-**IMPORTANT: Please do not create a Pull Request without creating an issue first.**
+<!--
+Open an issue first. One pull request solves one problem.
+Write the title as "Prefix: text", in plain words. The prefix is one of
+Features, Fixes, Refactoring, Tests, Style, or Configuration.
+Example: "Fixes: ThreadSafeRandom gives the same seed for two instances".
+-->
 
-*Any change needs to be discussed before proceeding. Failure to do so may result in the rejection of the pull request.*
+## What
 
-Please provide enough information so that others can review your pull request:
-<!-- You can skip this if you're fixing a typo or adding an app to the Showcase. -->
+<!-- The task and the core of the change, in 1 or 2 sentences. -->
 
-Explain the **details** for making this change. What existing problem does the pull request solve?
-<!-- Example: When "Adding a function to do X", explain why it is necessary to have a way to do X. -->
+## Why
 
-**Test plan (required)**
-Demonstrate the code is solid. Example: The exact commands you ran and their output, screenshots / videos if the pull request changes UI.
-<!-- Make sure tests pass on both Travis and Circle CI. -->
+<!-- The problem: what happens now, and what must happen. Name the gain where you can. -->
 
-**Code formatting**
-<!-- See the simple style guide. -->
+## Changes
 
-**Closing issues**
-Put `closes #XXXX` in your comment to auto-close the issue that your PR fixes (if such).
+<!-- A short list by component. -->
+
+## Testing
+
+<!-- The tests that the change adds or changes, the commands that you ran, and their result.
+Name each manual test and what you saw. Name each test that you could not run. -->
+
+## Notes
+
+<!-- Breaking changes, migration steps, risks, and known limits. Remove this section if it is empty. -->
+
+Closes #NN <!-- One line for each issue that this pull request closes. -->
