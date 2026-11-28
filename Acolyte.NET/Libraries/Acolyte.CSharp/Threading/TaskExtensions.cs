@@ -81,7 +81,7 @@ namespace Acolyte.Threading
                     taskResults.Add(item.Ok);
 #pragma warning restore CS8604 // Possible null reference argument.
                 }
-                else if (!(item.Error is null)) // Filter null exceptions.
+                else if (item.Error is not null) // Filter null exceptions.
                 {
                     taskExceptions.Add(item.Error);
                 }

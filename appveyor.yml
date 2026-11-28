@@ -1,7 +1,6 @@
 environment:
   packageVersion: 2.2.0
   acolytePackageZip: 'Acolyte.NET.$(packageVersion).zip'
-  dotnetFormatVersion: 5.0.211103
 
 version: '$(packageVersion).{build}'
 image: Visual Studio 2019
@@ -29,9 +28,6 @@ configuration:
 matrix:
   fast_finish: true
 
-install:
-  - ps: dotnet tool update -g dotnet-format --version $env:dotnetFormatVersion
-
 before_build:
   - ps: dotnet restore Acolyte.NET
 
@@ -55,8 +51,9 @@ test:
 after_test:
   # F# tests does not execute at all.
   - ps: dotnet test --configuration $env:configuration --no-build "Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj"
-  # Check code style.
-  - ps: dotnet format "Acolyte.NET/Acolyte.NET.sln" --fix-whitespace --fix-style warn --check --verbosity diagnostic
+  # Check code style. A cmd line fails the build on a non-zero exit code, a ps line does not.
+  - cmd: dotnet format whitespace "Acolyte.NET/Acolyte.NET.sln" --verify-no-changes --verbosity diagnostic
+  - cmd: dotnet format style "Acolyte.NET/Acolyte.NET.sln" --severity warn --verify-no-changes --verbosity diagnostic
 
 # Upload all NuGet packages to release assets.
 artifacts:
