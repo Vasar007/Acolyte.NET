@@ -1,38 +1,30 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-
+about: Report a problem
+title: "Bug: <what is wrong>"
+labels: "type: Bug"
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## What happens
 
-**To Reproduce**
-Steps to reproduce the behavior:
+<!-- What you see. Name the type or the method that fails. -->
 
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+## Steps to reproduce
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+1.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+## Expected result
 
-**Desktop (please complete the following information):**
+<!-- What you expected instead. -->
 
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+## Version or commit
 
-**Smartphone (please complete the following information):**
+<!-- The NuGet package and its version, or the commit where it happens. Write "unknown" if you do not know it. -->
 
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
+## Environment
 
-**Additional context**
-Add any other context about the problem here.
+<!-- The target framework, for example net8.0 or net48. Add the OS and the .NET SDK version. -->
+
+## Logs
+
+<!-- Only the lines that matter. Remove each secret. -->
