@@ -35,17 +35,20 @@ namespace Acolyte.Tests.Threading.Tasks
 
             // Act.
             var pending = TaskHelper.WhenAllResultsOrExceptions(tasks);
+            var enumerable = TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task<int>>) tasks);
             first.SetResult(firstValue);
-            var results = await pending;
 
             // Assert.
-            Assert.Collection(
-                results,
-                result => Assert.Equal(firstValue, result.Ok),
-                result => Assert.Same(failure, result.Error),
-                result => AssertCancellation(cancellation.Token, result.Error),
-                result => Assert.Equal(lastValue, result.Ok)
-            );
+            foreach (var results in await Task.WhenAll(pending, enumerable))
+            {
+                Assert.Collection(
+                    results,
+                    result => Assert.Equal(firstValue, result.Ok),
+                    result => Assert.Same(failure, result.Error),
+                    result => AssertCancellation(cancellation.Token, result.Error),
+                    result => Assert.Equal(lastValue, result.Ok)
+                );
+            }
         }
 
         [Fact]
@@ -55,7 +58,7 @@ namespace Acolyte.Tests.Threading.Tasks
             var failure = new FormatException();
             using var cancellation = new CancellationTokenSource();
             cancellation.Cancel();
-            IEnumerable<Task> tasks = new[]
+            var tasks = new[]
             {
                 Task.FromCanceled(cancellation.Token),
                 Task.CompletedTask,
@@ -63,15 +66,19 @@ namespace Acolyte.Tests.Threading.Tasks
             };
 
             // Act.
-            var results = await TaskHelper.WhenAllResultsOrExceptions(tasks);
+            var array = TaskHelper.WhenAllResultsOrExceptions(tasks);
+            var enumerable = TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task>) tasks);
 
             // Assert.
-            Assert.Collection(
-                results,
-                result => AssertCancellation(cancellation.Token, result.Error),
-                result => Assert.True(result.IsSuccess),
-                result => Assert.Same(failure, result.Error)
-            );
+            foreach (var results in await Task.WhenAll(array, enumerable))
+            {
+                Assert.Collection(
+                    results,
+                    result => AssertCancellation(cancellation.Token, result.Error),
+                    result => Assert.True(result.IsSuccess),
+                    result => Assert.Same(failure, result.Error)
+                );
+            }
         }
 
         [Fact]
