@@ -1,8 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using Acolyte.Collections.Concurrent;
+using Acolyte.Tests.Helpers.Collections.Concurrent;
 using Xunit;
 
 namespace Acolyte.Tests.Collections.Concurrent
@@ -29,17 +28,34 @@ namespace Acolyte.Tests.Collections.Concurrent
         [Fact]
         public void Add_ClearBetweenInsertions_LeavesBothMapsEmpty()
         {
-            // Arrange, Act & Assert.
-            AssertClearDuringWrite(dictionary => dictionary.Add(Key, Value));
+            // Arrange.
+            var fixture = new ReverseMapFixture();
+            var dictionary = fixture.Dictionary;
+
+            // Act.
+            fixture.WriteWithConcurrentClear(Key, () => dictionary.Add(Key, Value));
+
+            // Assert.
+            Assert.False(dictionary.ContainsKey(Key));
+            Assert.False(dictionary.ContainsValue(Value));
         }
 
         [Fact]
         public void GetOrAddValue_ClearBetweenInsertions_LeavesBothMapsEmpty()
         {
-            // Arrange, Act & Assert.
-            AssertClearDuringWrite(
-                dictionary => dictionary.GetOrAddValue(Key, _ => Value, TwoWayDictionaryAddFlags.None)
+            // Arrange.
+            var fixture = new ReverseMapFixture();
+            var dictionary = fixture.Dictionary;
+
+            // Act.
+            fixture.WriteWithConcurrentClear(
+                Key,
+                () => dictionary.GetOrAddValue(Key, _ => Value, TwoWayDictionaryAddFlags.None)
             );
+
+            // Assert.
+            Assert.False(dictionary.ContainsKey(Key));
+            Assert.False(dictionary.ContainsValue(Value));
         }
 
         [Fact]
@@ -79,25 +95,17 @@ namespace Acolyte.Tests.Collections.Concurrent
         public void Add_DuplicateValue_NeverPublishesTheRejectedKey()
         {
             // Arrange.
-            var comparer = new ValueComparer();
-            var dictionary = new ConcurrentTwoWayDictionary<string, int>(comparer)
-            {
-                { Key, Value },
-            };
-            bool sawRejectedKey = false;
-            bool checkedReverseMap = false;
-            comparer.OnHash = () =>
-            {
-                checkedReverseMap = true;
-                sawRejectedKey |= dictionary.ContainsKey(OtherKey);
-            };
+            var fixture = new ReverseMapFixture();
+            var dictionary = fixture.Dictionary;
+            dictionary.Add(Key, Value);
+            fixture.ObserveRejectedKey(OtherKey);
 
             // Act.
             var error = Record.Exception(() => dictionary.Add(OtherKey, Value));
 
             // Assert.
-            Assert.True(checkedReverseMap, "The comparer did not observe the reverse lookup.");
-            Assert.False(sawRejectedKey);
+            Assert.True(fixture.CheckedReverseMap, "The comparer did not observe the reverse lookup.");
+            Assert.False(fixture.SawRejectedKey);
             Assert.IsType<InvalidOperationException>(error);
         }
 
@@ -105,20 +113,13 @@ namespace Acolyte.Tests.Collections.Concurrent
         public void Add_ReverseInsertionFails_RemovesTheForwardEntry()
         {
             // Arrange.
-            var comparer = new ValueComparer();
-            var dictionary = new ConcurrentTwoWayDictionary<string, int>(comparer);
+            var fixture = new ReverseMapFixture();
+            var dictionary = fixture.Dictionary;
             var failure = new InvalidOperationException();
-            comparer.OnHash = () =>
-            {
-                if (dictionary.ContainsKey(Key))
-                {
-                    throw failure;
-                }
-            };
+            fixture.FailReverseInsertion(Key, failure);
 
             // Act.
             var error = Record.Exception(() => dictionary.Add(Key, Value));
-            comparer.OnHash = null;
 
             // Assert.
             Assert.Same(failure, error);
@@ -189,30 +190,22 @@ namespace Acolyte.Tests.Collections.Concurrent
         [Fact]
         public void GetOrAdd_SafeCollision_WarnsAndReturnsTheTargetWithoutAddingIt()
         {
-            // Arrange.
-            using var output = new StringWriter();
-            using var listener = new TextWriterTraceListener(output);
-            Trace.Listeners.Add(listener);
-            try
-            {
-                // Act.
-                int value = _dictionary.GetOrAddValue(OtherKey, _ => Value, TwoWayDictionaryAddFlags.Safe);
-                string valueWarning = output.ToString();
-                output.GetStringBuilder().Clear();
-                string key = _dictionary.GetOrAddKey(OtherValue, _ => Key, TwoWayDictionaryAddFlags.BlockingSafe);
-                string keyWarning = output.ToString();
+            // Act.
+            int value = WarningTraceListener.Capture(
+                () => _dictionary.GetOrAddValue(OtherKey, _ => Value, TwoWayDictionaryAddFlags.Safe),
+                out string valueWarning
+            );
+            string key = WarningTraceListener.Capture(
+                () => _dictionary.GetOrAddKey(OtherValue, _ => Key, TwoWayDictionaryAddFlags.BlockingSafe),
+                out string keyWarning
+            );
 
-                // Assert.
-                Assert.Equal(Value, value);
-                Assert.Equal(Key, key);
-                Assert.Contains($"[{OtherKey}]", valueWarning);
-                Assert.Contains($"[{OtherValue}]", keyWarning);
-                AssertOriginalPair();
-            }
-            finally
-            {
-                Trace.Listeners.Remove(listener);
-            }
+            // Assert.
+            Assert.Equal(Value, value);
+            Assert.Equal(Key, key);
+            Assert.Contains($"[{OtherKey}]", valueWarning);
+            Assert.Contains($"[{OtherValue}]", keyWarning);
+            AssertOriginalPair();
         }
 
         [Fact]
@@ -236,56 +229,12 @@ namespace Acolyte.Tests.Collections.Concurrent
 
         #region Helper Methods
 
-        private static void AssertClearDuringWrite(Action<ConcurrentTwoWayDictionary<string, int>> add)
-        {
-            var comparer = new ValueComparer();
-            var dictionary = new ConcurrentTwoWayDictionary<string, int>(comparer);
-
-            void AddWithConcurrentClear(Func<int> startClear)
-            {
-                comparer.OnHash = () =>
-                {
-                    if (!dictionary.ContainsKey(Key)) return;
-
-                    // The forward entry exists, but the reverse insertion still needs its hash.
-                    comparer.OnHash = null;
-                    startClear();
-                };
-                add(dictionary);
-            }
-
-            ConcurrentWrite.Run(Value, AddWithConcurrentClear, dictionary.Clear);
-
-            Assert.False(dictionary.ContainsKey(Key));
-            Assert.False(dictionary.ContainsValue(Value));
-        }
-
         private void AssertOriginalPair()
         {
             Assert.Equal(Value, _dictionary[Key]);
             Assert.Equal(Key, _dictionary[Value]);
             Assert.False(_dictionary.ContainsKey(OtherKey));
             Assert.False(_dictionary.ContainsValue(OtherValue));
-        }
-
-        private sealed class ValueComparer : IEqualityComparer<int>
-        {
-            public Action? OnHash { get; set; }
-
-            public ValueComparer()
-            {
-            }
-
-            public bool Equals(int x, int y)
-            {
-                return x == y;
-            }
-
-            public int GetHashCode(int obj)
-            {
-                OnHash?.Invoke();
-                return obj;
-            }
         }
 
         #endregion
