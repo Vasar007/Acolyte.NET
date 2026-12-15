@@ -4,7 +4,7 @@ using Acolyte.Functions;
 using Acolyte.Linq;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
-using Acolyte.Tests.Creators;
+using Acolyte.Tests.Helpers.Generators.Linq;
 using Xunit;
 using Enumerable = System.Linq.Enumerable;
 
@@ -100,7 +100,8 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_MixedValues_MatchesFirstItemsInGroupOrder()
         {
             // Arrange.
-            var source = GenerateMixedValues();
+            var source = SequenceInputs.MixedValues();
+            Assert.True(source.Count > KeyCount, "The sample must contain repeated keys.");
             var expected = Enumerable.Select(Enumerable.GroupBy(source, GetKey), group => Enumerable.First(group));
 
             // Act.
@@ -155,12 +156,6 @@ namespace Acolyte.Tests.Linq.DistinctBy
         #region Helper Methods
 
         private static long GetKey(int item) => Math.Abs((long) item) % KeyCount;
-
-        private static IReadOnlyList<int> GenerateMixedValues()
-        {
-            const int seed = 127;
-            return TestDataCreator.CreateRandomInt32List(new Random(seed));
-        }
 
         #endregion
     }
