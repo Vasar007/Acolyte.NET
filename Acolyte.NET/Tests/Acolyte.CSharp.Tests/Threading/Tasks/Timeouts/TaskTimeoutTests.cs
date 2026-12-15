@@ -82,7 +82,9 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
         {
             // Arrange.
             var source = new TaskCompletionSource<int>();
-            var token = new CancellationToken(canceled: true);
+            using var caller = new CancellationTokenSource();
+            caller.Cancel();
+            var token = caller.Token;
 
             // Act.
             var wait = () =>
@@ -103,16 +105,23 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             var source = new TaskCompletionSource<int>();
             var token = new CancellationToken(canceled: true);
             var completed = Task.FromResult(Result);
+            var failure = new InvalidOperationException();
+            var faulted = Task.FromException<int>(failure);
 
             // Act.
             var invalidWait = () =>
             {
                 _ = source.Task.ResultWithUnwrappedExceptions(-2, token);
             };
+            var faultedWait = () =>
+            {
+                _ = faulted.ResultWithUnwrappedExceptions(0, token);
+            };
 
             // Assert.
             Assert.Throws<ArgumentOutOfRangeException>(invalidWait);
             Assert.Equal(Result, completed.ResultWithUnwrappedExceptions(0, token));
+            Assert.Same(failure, Assert.Throws<InvalidOperationException>(faultedWait));
         }
 
         [Fact]
