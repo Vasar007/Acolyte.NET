@@ -42,28 +42,15 @@ namespace Acolyte.Assertions
             collection.ThrowIfNullValue(paramName, assertOnPureValueTypes);
             paramName.ThrowIfNull(nameof(paramName));
 
-            // Try to get "Count" property.
-            // This trick will work for almost all collections except the ones inherited only
-            // from "IReadOnlyCollection<T>".
-            if (collection is ICollection castedCollection)
+            bool isEmpty = collection is ICollection items
+                ? items.Count == 0
+                : !collection.AnyNonGeneric();
+            if (isEmpty)
             {
-                if (castedCollection.Count == 0)
-                {
-                    throw CreateNoElementsException(paramName);
-                }
-            }
-
-            if (!collection.AnyNonGeneric())
-            {
-                throw CreateNoElementsException(paramName);
+                throw new ArgumentException($"{paramName} contains no elements.", paramName);
             }
 
             return collection;
-
-            static ArgumentException CreateNoElementsException(string paramName)
-            {
-                return new ArgumentException($"{paramName} contains no elements.", paramName);
-            }
         }
 
         /// <inheritdoc cref="ThrowIfNullOrEmpty{T}(T, string)" />
@@ -113,20 +100,17 @@ namespace Acolyte.Assertions
             collection.ThrowIfNullValue(paramName, assertOnPureValueTypes);
             paramName.ThrowIfNull(nameof(paramName));
 
-            // We prefer "Where" over "Contains" to save index too.
-            var index = -1;
-            var hasNullItem = collection
-                .WhereNonGeneric((item, i) =>
-                {
-                    if (item is not null) return false;
-
-                    index = i;
-                    return true;
-                })
-                .AnyNonGeneric();
-            if (hasNullItem)
+            int index = -1;
+            foreach (var item in collection)
             {
-                string itemName = $"{paramName}[{index.ToString()}]";
+                checked
+                {
+                    ++index;
+                }
+
+                if (item is not null) continue;
+
+                string itemName = $"{paramName}[{index}]";
                 string message = $"{paramName} contains null item: {itemName}.";
                 throw new ArgumentException(message, paramName);
             }
@@ -198,25 +182,8 @@ namespace Acolyte.Assertions
         private static bool AnyNonGeneric(this IEnumerable source)
         {
             var enumerator = source.GetEnumerator();
+            using var disposable = enumerator as IDisposable;
             return enumerator.MoveNext();
-        }
-
-        private static IEnumerable WhereNonGeneric(this IEnumerable source,
-            Func<object?, int, bool> predicate)
-        {
-            int index = -1;
-            foreach (var element in source)
-            {
-                checked
-                {
-                    ++index;
-                }
-
-                if (predicate(element, index))
-                {
-                    yield return element;
-                }
-            }
         }
     }
 }

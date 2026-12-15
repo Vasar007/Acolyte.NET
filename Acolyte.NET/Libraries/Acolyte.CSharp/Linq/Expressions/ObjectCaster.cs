@@ -11,17 +11,16 @@ namespace Acolyte.Linq.Expressions
     /// </summary>
     public static class ObjectCaster
     {
-        private static readonly ConcurrentDictionary<(Type, Type), Func<object, object>> Cache = new();
+        private static readonly ConcurrentDictionary<
+            (Type From, Type To, bool IsChecked), Func<object, object>> Cache = new();
 
         public static object Cast(Type toType, object value)
         {
             toType.ThrowIfNull(nameof(toType));
             value.ThrowIfNull(nameof(value));
 
-            Func<object, object> convertor = GetOrAddCaster(
-                toType, value, (expression, type) => Expression.Convert(expression, type)
-            );
-            return convertor(value);
+            var converter = Cache.GetOrAdd((value.GetType(), toType, IsChecked: false), CreateConverter);
+            return converter(value);
         }
 
         public static object CastChecked(Type toType, object value)
@@ -29,27 +28,19 @@ namespace Acolyte.Linq.Expressions
             toType.ThrowIfNull(nameof(toType));
             value.ThrowIfNull(nameof(value));
 
-            Func<object, object> convertor = GetOrAddCaster(
-                toType, value, (expression, type) => Expression.ConvertChecked(expression, type)
-            );
-            return convertor(value);
+            var converter = Cache.GetOrAdd((value.GetType(), toType, IsChecked: true), CreateConverter);
+            return converter(value);
         }
 
-        private static Func<object, object> GetOrAddCaster(Type toType, object value,
-            Func<Expression, Type, UnaryExpression> conversionBodyFactory)
+        private static Func<object, object> CreateConverter((Type From, Type To, bool IsChecked) key)
         {
-            var typeOfValue = value.GetType();
-            var pair = (toType, typeOfValue);
-            return Cache.GetOrAdd(pair, key => ConvertInternal(key, conversionBodyFactory));
-        }
-
-        private static Func<object, object> ConvertInternal((Type toType, Type typeOfValue) pair,
-            Func<Expression, Type, UnaryExpression> conversionBodyFactory)
-        {
+            Func<Expression, Type, UnaryExpression> convert = key.IsChecked
+                ? Expression.ConvertChecked
+                : Expression.Convert;
             var parameter = Expression.Parameter(TypesForReflection.Object);
-            var expression = conversionBodyFactory(parameter, pair.typeOfValue);
-            expression = conversionBodyFactory(expression, pair.toType);
-            expression = conversionBodyFactory(expression, TypesForReflection.Object);
+            var expression = convert(parameter, key.From);
+            expression = convert(expression, key.To);
+            expression = convert(expression, TypesForReflection.Object);
 
             return Expression
                 .Lambda<Func<object, object>>(expression, parameter)

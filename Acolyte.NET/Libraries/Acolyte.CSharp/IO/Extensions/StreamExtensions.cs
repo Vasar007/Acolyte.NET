@@ -24,12 +24,6 @@ namespace Acolyte.IO
         {
             stream.ThrowIfNull(nameof(stream));
 
-            FileMode mode = overwrite
-                ? FileMode.Create
-                : FileMode.CreateNew;
-
-            using var str = new FileStream(path, mode, FileAccess.Write);
-
             if (seekToBegin)
             {
                 if (!stream.CanSeek)
@@ -41,7 +35,9 @@ namespace Acolyte.IO
                 stream.Seek(0, SeekOrigin.Begin);
             }
 
-            stream.CopyTo(str);
+            FileMode mode = overwrite ? FileMode.Create : FileMode.CreateNew;
+            using var destination = new FileStream(path, mode, FileAccess.Write);
+            stream.CopyTo(destination);
         }
     }
 }

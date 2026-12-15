@@ -36,15 +36,11 @@ namespace Acolyte.Ranges
         {
             if (!_originalEnumerator.MoveNext())
             {
-                // If range is infinite, recreate enumerator and start enumeration again.
-                if (ShouldContinue())
-                {
-                    _originalEnumerator.Dispose();
-                    _originalEnumerator = _originalRange.GetEnumerator();
-                    return MoveNext();
-                }
+                if (!IsInfinite) return false;
 
-                return false;
+                _originalEnumerator.Dispose();
+                _originalEnumerator = _originalRange.GetEnumerator();
+                if (!_originalEnumerator.MoveNext()) return false;
             }
 
             Current = _originalEnumerator.Current;
@@ -65,11 +61,6 @@ namespace Acolyte.Ranges
         }
 
         #endregion
-
-        private bool ShouldContinue()
-        {
-            return IsInfinite;
-        }
     }
 
 
