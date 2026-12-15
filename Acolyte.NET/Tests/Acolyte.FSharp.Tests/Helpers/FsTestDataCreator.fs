@@ -48,10 +48,6 @@ let internal createRandomOptionStringArray (count: int32) =
 
 /// region: Create Int32 List
 
-let internal createRandomInt32Seq (count: int32) =
-    TestDataCreator.CreateRandomInt32List count
-        |> seq
-
 let internal createRandomInt32List (count: int32) =
     TestDataCreator.CreateRandomInt32List count
         |> Seq.toList

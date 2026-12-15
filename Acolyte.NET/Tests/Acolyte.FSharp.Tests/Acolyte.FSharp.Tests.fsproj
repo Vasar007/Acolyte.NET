@@ -39,8 +39,7 @@
 
   <ItemGroup>
     <Compile Include="Cases\Base.fs" />
-    <Compile Include="Cases\Collections\AppendSingleton.fs" />
-    <Compile Include="Cases\Collections\SkipSafe.fs" />
+    <Compile Include="Cases\Collections\CollectionCases.fs" />
     <Compile Include="Cases\Throw\ThrowModule.fs" />
     <Compile Include="Cases\Utils\CastAs.fs" />
     <Compile Include="Helpers\FsTestHelper.fs" />
