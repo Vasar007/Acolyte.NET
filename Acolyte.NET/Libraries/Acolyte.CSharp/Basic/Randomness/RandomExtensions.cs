@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using Acolyte.Assertions;
 
 namespace Acolyte.Basic.Randomness
@@ -121,11 +122,8 @@ namespace Acolyte.Basic.Randomness
                 );
             }
 
-            // Perform arithmetic in double type to avoid overflowing.
-            double range = (double) maxValue - (double) minValue;
-            double sample = random.NextDouble();
-            double scaled = (sample * range) + float.MinValue;
-            return (float) scaled;
+            float value = (float) ScaleSample(random.NextDouble(), minValue, maxValue);
+            return value >= maxValue ? PreviousSingle(maxValue) : value;
         }
 
         /// <summary>
@@ -153,13 +151,15 @@ namespace Acolyte.Basic.Randomness
         /// and less than 1.0F.
         /// </summary>
         /// <param name="random">The given random instance.</param>
-        /// <returns>A random non-negative long number.</returns>
+        /// <returns>
+        /// A random floating-point number from 0.0F (inclusive) to 1.0F (exclusive).
+        /// </returns>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="random" /> is <see langword="null" />.
         /// </exception>
         public static float NextSingle(this Random random)
         {
-            return Convert.ToSingle(random.NextDouble());
+            return NextSingle(random, 0.0F, 1.0F);
         }
 
         /// <summary>
@@ -193,10 +193,8 @@ namespace Acolyte.Basic.Randomness
                 );
             }
 
-            double range = maxValue - minValue;
-            double sample = random.NextDouble();
-            double scaled = (sample * range) + double.MinValue;
-            return scaled;
+            double value = ScaleSample(random.NextDouble(), minValue, maxValue);
+            return value >= maxValue ? PreviousDouble(maxValue) : value;
         }
 
         /// <summary>
@@ -215,6 +213,48 @@ namespace Acolyte.Basic.Randomness
         public static double NextDouble(this Random random, double maxValue)
         {
             return random.NextDouble(minValue: 0.0, maxValue);
+        }
+
+        private static double ScaleSample(double sample, double minValue, double maxValue)
+        {
+            double range = maxValue - minValue;
+            return double.IsInfinity(range)
+                ? (1.0 - sample) * minValue + sample * maxValue
+                : minValue + sample * range;
+        }
+
+        private static float PreviousSingle(float value)
+        {
+            if (value == 0.0F)
+            {
+                return -float.Epsilon;
+            }
+
+            var bits = new SingleBits { Value = value };
+            bits.Bits += value < 0.0F ? 1 : -1;
+            return bits.Value;
+        }
+
+        // .NET Standard 2.0 lacks BitConverter.SingleToInt32Bits.
+        [StructLayout(LayoutKind.Explicit)]
+        private struct SingleBits
+        {
+            [FieldOffset(0)]
+            public float Value;
+
+            [FieldOffset(0)]
+            public int Bits;
+        }
+
+        private static double PreviousDouble(double value)
+        {
+            if (value == 0.0)
+            {
+                return -double.Epsilon;
+            }
+
+            long bits = BitConverter.DoubleToInt64Bits(value);
+            return BitConverter.Int64BitsToDouble(bits + (value < 0.0 ? 1 : -1));
         }
 
         /// <summary>

@@ -22,9 +22,8 @@ namespace Acolyte.Basic.Randomness
 
         /// <inheritdoc cref="Random()" />
         public ThreadSafeRandom()
-            : base()
+            : this(StaticRandom.Next())
         {
-            _spinLock = new SpinLock();
         }
 
         /// <inheritdoc cref="Random(int)" />
