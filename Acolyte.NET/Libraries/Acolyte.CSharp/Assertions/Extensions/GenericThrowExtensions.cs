@@ -20,7 +20,7 @@ namespace Acolyte.Assertions
         /// Allows to throw exception if <paramref name="obj" /> value is pure value type
         /// ("pure" means that it is non-nullable type). It can be useful when you do not want to
         /// check "pure" value types. So, using this parameter you can catch assertion during debug
-        /// and eliminate redundant checks (because non-nullable value types do not have null 
+        /// and eliminate redundant checks (because non-nullable value types do not have null
         /// value at all).
         /// </param>
         /// <returns>Returns passed value.</returns>
@@ -138,7 +138,7 @@ namespace Acolyte.Assertions
             includedUpperBound.ThrowIfNullValue(nameof(includedUpperBound), assertOnPureValueTypes: false);
             comparer.ThrowIfNull(nameof(comparer));
 
-            // Be careful to compare nullable values because nullable comparer behaves 
+            // Be careful to compare nullable values because nullable comparer behaves
             // inconsistently with operators (<, >, <=, >=):
             // https://stackoverflow.com/a/4731337/8581036
             bool isValueLessThanLowerBound = comparer.Compare(value, includedLowerBound) < 0;

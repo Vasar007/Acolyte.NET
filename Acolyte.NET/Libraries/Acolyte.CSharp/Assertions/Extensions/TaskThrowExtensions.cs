@@ -22,7 +22,7 @@ namespace Acolyte.Assertions
         /// <see cref="TaskStatus.Faulted" />, or <see cref="TaskStatus.Canceled" />).
         /// </exception>
         /// <exception cref="TaskFaultedException">
-        /// <paramref name="task" /> is faulted (that is, the task is in the 
+        /// <paramref name="task" /> is faulted (that is, the task is in the
         /// <see cref="TaskStatus.Faulted" /> state).
         /// </exception>
         [return: NotNull]
