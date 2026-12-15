@@ -15,11 +15,12 @@ namespace Acolyte.Tests.Basic.Laziness
         public void Reset_DisposesOnlyTheCreatedValueAndReturnsToTheFactory()
         {
             int calls = 0;
+            int? validated = null;
             int? disposed = null;
             var lazy = new ResetableLazy<int>(
                 () => ++calls,
                 LazyThreadSafetyMode.ExecutionAndPublication,
-                value => Assert.Equal(42, value),
+                value => validated = value,
                 value => disposed = value
             );
 
@@ -27,6 +28,7 @@ namespace Acolyte.Tests.Basic.Laziness
             Assert.Null(disposed);
             Assert.Equal(0, calls);
             lazy.Value = 42;
+            Assert.Equal(42, validated);
             Assert.Equal(42, lazy.Value);
             lazy.Reset();
 
@@ -35,6 +37,41 @@ namespace Acolyte.Tests.Basic.Laziness
             Assert.Equal(1, lazy.Value);
             Assert.Equal(1, lazy.Value);
             Assert.Equal(1, calls);
+        }
+
+        [Fact]
+        public void Reset_DisposesTheOriginalStreamWithDefaultSettings()
+        {
+            var lazy = new ResetableLazy<System.IO.MemoryStream>(() => new System.IO.MemoryStream());
+            using var stream = lazy.Value;
+            Assert.True(stream.CanRead);
+
+            lazy.Reset();
+
+            Assert.False(stream.CanRead);
+            Assert.False(lazy.IsValueCreated);
+        }
+
+        [Fact]
+        public void Value_RejectsAnInvalidReplacementBeforeChangingTheValue()
+        {
+            var lazy = new ResetableLazy<int>(
+                () => 1,
+                LazyThreadSafetyMode.None,
+                value => throw new ArgumentOutOfRangeException(nameof(value))
+            );
+
+            Assert.Throws<ArgumentOutOfRangeException>("value", () => lazy.Value = 2);
+            Assert.Equal(1, lazy.Value);
+        }
+
+        [Fact]
+        public void Constructor_IdentifiesTheMissingDisposalAction()
+        {
+            Assert.Throws<ArgumentNullException>(
+                "disposeAction",
+                () => new ResetableLazy<int>(() => 1, LazyThreadSafetyMode.None, null, null!)
+            );
         }
 
         [Fact]
