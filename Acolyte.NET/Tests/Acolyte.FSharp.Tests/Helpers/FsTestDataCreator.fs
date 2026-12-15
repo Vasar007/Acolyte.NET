@@ -81,9 +81,4 @@ let internal createRandomOptionInt32List (count: int32) =
         |> Seq.map Utils.nullableValueToOption
         |> Seq.toList
 
-let internal createRandomOptionInt32Array (count: int32) =
-    TestDataCreator.CreateRandomNullableInt32List count
-        |> Seq.map Utils.nullableValueToOption
-        |> Seq.toArray
-
 /// endregion
