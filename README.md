@@ -51,8 +51,8 @@ dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -
 
 The [C# tests](Acolyte.NET/Tests/Acolyte.CSharp.Tests) and [F# tests](Acolyte.NET/Tests/Acolyte.FSharp.Tests)
 show how the libraries handle boundary values and failures.
-GitHub Actions runs both suites on Windows and Linux.
-Only a [stable GitHub release](RELEASING.md) publishes packages to NuGet.
+See [CI and NuGet releases](RELEASING.md#follow-a-build) to find build
+artifacts, publish a version or recover a partial upload.
 
 ## Upgrade to version 3
 

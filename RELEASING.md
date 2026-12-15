@@ -1,8 +1,50 @@
-# Release Acolyte.NET to NuGet
+# Build and release Acolyte.NET
 
-Only a published stable GitHub release starts publication.
-Pull requests, pushes, drafts, prereleases and tags alone cannot upload packages.
-MinVer reads the version from the tag. Keep the full Git history for local builds.
+Download test packages from a pull request. Only a published stable
+GitHub release can send packages to NuGet.
+
+- [Follow a build](#follow-a-build)
+- [Set up the publisher](#set-up-the-publisher)
+- [Publish a stable version](#publish-a-stable-version)
+- [Recover a failed upload](#recover-a-failed-upload)
+
+## Follow a build
+
+```mermaid
+flowchart TD
+    PR["Pull request to master or push to master"] --> CI["Build and test"]
+    PR --> Scan["CodeQL for C#"]
+    CI --> Artifact["Download packages from the run"]
+    Release["Published stable release"] --> Gate{"Tag at master HEAD and build passed?"}
+    Gate -->|No| Stop["Stop before login"]
+    Gate -->|Yes| Rebuild["Build and test the tag"]
+    Rebuild --> Inspect{"All three packages valid?"}
+    Inspect -->|No| Stop
+    Inspect -->|Yes| Login["NuGet login via OpenID Connect"]
+    Login --> Upload["Push C# and F# before Acolyte.NET"]
+```
+
+| Event | Where to look |
+| --- | --- |
+| Pull request or push to `master` | Open the [Build run][runs] for the commit. The [build workflow][build] runs Debug and Release on Windows and Linux. [CodeQL][scan] runs separately. |
+| Published stable release | The [release workflow][release] checks the tag and the successful push build. It calls the build workflow again at the tag. Only the publish job can request a temporary key. |
+| Tag alone, draft or prerelease | No NuGet upload. |
+
+The build runs the C# and F# suites separately. Each Release job packs
+the libraries and runs the example. If the example restores a different
+package, compare the local archive with the copy in the NuGet cache.
+
+To try a build, download the **packages** artifact from Windows Release.
+A release uses the artifact from its own run. The [inspection script][inspect]
+checks package IDs, versions, the source commit and the dependencies of
+`Acolyte.NET` before login. MinVer reads the version from the tag.
+Keep the full Git history for local builds.
+
+[runs]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml
+[build]: .github/workflows/build.yml
+[scan]: .github/workflows/codeql-analysis.yml
+[release]: .github/workflows/release.yml
+[inspect]: .github/scripts/release.py
 
 ## Set up the publisher
 
@@ -20,13 +62,12 @@ Keep permanent keys out of GitHub and the repository.
 
 ## Publish a stable version
 
-1. Wait for the [build](.github/workflows/build.yml) to pass on the current tip of `master`.
+1. Wait for the [build][runs] to pass on the current tip of `master`.
 2. Record the full commit SHA. Make sure that the new tag and the package version are free.
 3. On GitHub, create a release for that commit with a new tag of the form `vMAJOR.MINOR.PATCH`.
    Include the .NET 10 requirement and any API changes in the notes.
 4. Before publication, make sure that `master` still points to that commit. Publish the release.
-5. Follow the [release workflow](.github/workflows/release.yml).
-   It builds the tag, runs tests and inspects the package metadata before login.
+5. Follow the [release run](https://github.com/Vasar007/Acolyte.NET/actions/workflows/release.yml).
 6. After NuGet indexes the release, restore the exact version in a clean .NET 10 application. Test both C# and F# consumers.
 
 ## Recover a failed upload
