@@ -38,7 +38,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Cases\Base.fs" />
     <Compile Include="Cases\Collections\CollectionCases.fs" />
     <Compile Include="Cases\Throw\ThrowModule.fs" />
     <Compile Include="Cases\Utils\CastAs.fs" />
