@@ -7,7 +7,7 @@
     <!-- SDK 8.0.428 adds this version to F# consumers. A higher minimum causes NU1605. -->
     <PackageVersion Update="FSharp.Core" Version="8.0.403" Condition="'$(MSBuildProjectName)' == 'Acolyte.FSharp'" />
     <!-- FsUnit 7 and 8 require xUnit v3. AppVeyor selects test DLLs on .NET Framework. -->
-    <PackageVersion Include="FsUnit.xUnit" Version="[6.0.1]" />
+    <PackageVersion Include="FsUnit.xUnit" Version="[8.0.0]" />
     <PackageVersion Include="IndexRange" Version="1.1.1" />
     <PackageVersion Include="IsExternalInit" Version="1.0.3" />
     <PackageVersion Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
