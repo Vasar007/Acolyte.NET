@@ -1,160 +1,109 @@
-﻿module Acolyte.Functional.Tests.Collections.AppendSingletontonTests
+﻿module Acolyte.Functional.Tests.Collections.AppendSingletonTests
 
 open System
 open Acolyte.Functional.Collections
-open Acolyte.Functional.Tests.Cases.Collections.AppendSingleton
+open Acolyte.Functional.Tests.Cases.Collections.CollectionCases
 open Acolyte.Functional.Tests.Helpers
 open Acolyte.Tests.Collections
-open Acolyte.Tests.Creators
 open FsUnit.Xunit
-open Swensen.Unquote
 open Xunit
 
+let private appendSingleton collection item (source: 'T list) =
+    match collection with
+    | CollectionKind.Sequence -> SeqEx.appendSingleton item source |> Seq.toList
+    | CollectionKind.List -> ListEx.appendSingleton item source
+    | CollectionKind.Array -> List.toArray source |> ArrayEx.appendSingleton item |> Array.toList
+    | _ -> invalidArg (nameof collection) "Unknown collection type."
 
-/// region: Null Values
-
-[<Theory>]
-[<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" throw an exception if argument "source" is null``
-    (parameters: TestCaseParameters< int32 >) =
-    // Arrange & Act & Assert.
-    raises<ArgumentNullException> <@ parameters.ActualFactory Unchecked.defaultof<int> null @>
-
-/// endregion
-
-/// region: Empty Values
-
-[<Theory>]
-[<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" appends item to the empty collection``
-    (parameters: TestCaseParameters< int32 >) =
+[<Theory; ClassData(typeof<CollectionCases>)>]
+let ``appendSingleton rejects a null source immediately`` collection =
     // Arrange.
-    let emptySeq = Seq.empty |> parameters.Conversion
-    let itemToAppend = 1
-    let expectedSeq = emptySeq
-                      |> parameters.ExpectedFactory itemToAppend
-                      |> Seq.toList
+    let item = 1
+    let invoke () =
+        match collection with
+        | CollectionKind.Sequence -> SeqEx.appendSingleton item null |> ignore
+        | CollectionKind.List -> ListEx.appendSingleton item Unchecked.defaultof<int list> |> ignore
+        | CollectionKind.Array -> ArrayEx.appendSingleton item null |> ignore
+        | _ -> invalidArg (nameof collection) "Unknown collection type."
+
+    // Act & Assert.
+    FsTestHelper.actionShouldThrowWithParamName<ArgumentNullException> "source" invoke |> ignore
+
+[<Theory; ClassData(typeof<CollectionCases>)>]
+let ``appendSingleton returns only the new item for an empty source`` collection =
+    // Arrange.
+    let item = 1
+
+    // Act & Assert.
+    appendSingleton collection item [] |> should equal [ item ]
+
+[<Theory; ClassData(typeof<CollectionCases>)>]
+let ``appendSingleton keeps the original order and adds a duplicate at the end`` collection =
+    // Arrange.
+    let item = 2
+    let source = [ 3; item; 1 ]
+
+    // Act & Assert.
+    appendSingleton collection item source |> should equal [ 3; item; 1; item ]
+
+[<Theory; ClassData(typeof<CollectionCases>)>]
+let ``appendSingleton accepts a null item`` collection =
+    // Arrange.
+    let first = "first"
+
+    // Act & Assert.
+    appendSingleton collection null [ first ] |> should equal [ first; null ]
+
+[<Theory; ClassData(typeof<PositiveCountCases>)>]
+let ``appendSingleton keeps every source item before the new item`` collection length =
+    // Arrange.
+    let source = [ 1..length ]
+    let item = length + 1
 
     // Act.
-    let actualSeq = emptySeq
-                    |> parameters.ActualFactory itemToAppend
-                    |> Seq.toList
+    let actual = appendSingleton collection item source
 
     // Assert.
-    actualSeq |> should equal expectedSeq
-
-/// endregion
-
-/// region: Predefined Values
-
-[<Theory>]
-[<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" puts the item after all source items``
-    (parameters: TestCaseParameters< int32 >) =
-    // Arrange.
-    let predefinedSeq = [ 1..3 ]
-                        |> seq
-                        |> parameters.Conversion
-    let itemToAppend = 4
-    let expectedSeq = [ 1; 2; 3; 4 ]
-
-    // Act.
-    let actualSeq = predefinedSeq
-                    |> parameters.ActualFactory itemToAppend
-                    |> Seq.toList
-
-    // Assert.
-    actualSeq |> should equal expectedSeq
-
-/// endregion
-
-/// region: Some Values
-
-[<Theory>]
-[<ClassData(typeof<AppendSingletonWithPositiveTestCases< int32 >>)>]
-let public ``"appendSingleton" appends item for collection with some items``
-    (parameters: TestCaseParametersWithCount< int32 >) =
-    // Arrange.
-    let seqWithSomeItems = FsTestDataCreator.createRandomInt32Seq parameters.Count
-                           |> parameters.Common.Conversion
-    let itemToAppend = TestDataCreator.CreateRandomInt32()
-    let expectedSeq = seqWithSomeItems
-                      |> parameters.Common.ExpectedFactory itemToAppend
-                      |> Seq.toList
-
-    // Act.
-    let actualSeq = seqWithSomeItems
-                    |> parameters.Common.ActualFactory itemToAppend
-                    |> Seq.toList
-
-    // Assert.
-    actualSeq |> should equal expectedSeq
-
-/// endregion
-
-/// region: Random Values
-
-[<Theory>]
-[<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" skips or does not skip items for random collection``
-    (parameters: TestCaseParameters< int32 >) =
-    // Arrange.
-    let count = TestDataCreator.GetRandomCountNumber()
-    let randomdSeq = FsTestDataCreator.createRandomInt32Seq count
-                     |> parameters.Conversion
-    let itemToAppend = TestDataCreator.CreateRandomInt32()
-    let expectedSeq = randomdSeq
-                      |> parameters.ExpectedFactory itemToAppend
-                      |> Seq.toList
-
-    // Act.
-    let actualSeq = randomdSeq
-                    |> parameters.ActualFactory itemToAppend
-                    |> Seq.toList
-
-    // Assert.
-    actualSeq |> should equal expectedSeq
-
-/// endregion
-
-/// region: Extended Logical Coverage
+    actual |> should equal [ 1..item ]
 
 [<Fact>]
-let public ``"SeqEx.appendSingleton" reads the source only as needed`` () =
+let ``ArrayEx.appendSingleton leaves the source array intact`` () =
     // Arrange.
-    let source = ExplosiveEnumerable.CreateNotExplosive([ 1..3 ])
+    let source = [| 1; 2; 3 |]
+    let original = Array.copy source
+    let item = 4
+
+    // Act.
+    let actual = ArrayEx.appendSingleton item source
+
+    // Assert.
+    actual |> should equal [| 1; 2; 3; item |]
+    source |> should equal original
+
+[<Fact>]
+let ``SeqEx.appendSingleton reads only the first item when the caller asks for the head`` () =
+    // Arrange.
+    let first = 1
+    let source = ExplosiveEnumerable.CreateNotExplosive([ first; 2; 3 ])
 
     // Act.
     let result = SeqEx.appendSingleton 4 source
 
     // Assert.
     CustomAssert.True(source.VerifyNoIterationsNoGetEnumeratorCalls())
-    result |> Seq.head |> should equal 1
+    result |> Seq.head |> should equal first
     CustomAssert.True(source.VerifyOnce(1))
 
-[<Theory>]
-[<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" enumerates the source once for the full result``
-    (parameters: TestCaseParameters< int32 >) =
+[<Fact>]
+let ``SeqEx.appendSingleton reads the source once for the full result`` () =
     // Arrange.
-    let originalCollection = [ 1..4 ]
-    let collection = originalCollection
-                     |> seq
-                     |> parameters.Conversion
-    let explosive = ExplosiveEnumerable.CreateNotExplosive(collection)
-    let itemToAppend = 5
-    let expectedSeq = collection
-                      |> parameters.ExpectedFactory itemToAppend
-                      |> Seq.toList
+    let items = [ 1..4 ]
+    let source = ExplosiveEnumerable.CreateNotExplosive(items)
+    let item = 5
 
     // Act.
-    let actualSeq = explosive
-                    |> seq
-                    |> parameters.ActualFactory itemToAppend
-                    |> Seq.toList
+    let actual = SeqEx.appendSingleton item source |> Seq.toList
 
     // Assert.
-    actualSeq |> should equal expectedSeq
-    CustomAssert.True(explosive.VerifyOnceEnumerateWholeCollection(originalCollection))
-
-/// endregion
+    actual |> should equal [ 1; 2; 3; 4; item ]
+    CustomAssert.True(source.VerifyOnceEnumerateWholeCollection(items))
