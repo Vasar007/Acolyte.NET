@@ -164,7 +164,7 @@ namespace Acolyte.Xml
             element.ThrowIfNullOrEmpty(nameof(element));
             attribute.ThrowIfNullOrEmpty(nameof(attribute));
 
-            string? value = _document.Root.Element(element)?.Attribute(attribute)?.Value;
+            string? value = _document.Root?.Element(element)?.Attribute(attribute)?.Value;
             return value ?? string.Empty;
         }
 
@@ -206,7 +206,7 @@ namespace Acolyte.Xml
         {
             element.ThrowIfNullOrEmpty(nameof(element));
 
-            return _document.Root.Element(element);
+            return _document.Root?.Element(element);
         }
     }
 }

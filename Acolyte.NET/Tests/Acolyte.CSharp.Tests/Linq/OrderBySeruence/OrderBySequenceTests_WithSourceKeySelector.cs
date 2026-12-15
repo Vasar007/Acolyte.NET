@@ -7,7 +7,6 @@ using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
 using Acolyte.Tests.Creators;
 using Acolyte.Tests.Helpers.Generators.Linq;
-using MoreLinq;
 using Xunit;
 
 namespace Acolyte.Tests.Linq.OrderBySeruence

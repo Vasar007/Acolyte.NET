@@ -140,11 +140,23 @@ namespace Acolyte.Common
             return !(left == right);
         }
 
+        /// <summary>
+        /// Creates an empty option of the target type.
+        /// </summary>
+        /// <param name="_">The marker for an absent value.</param>
+        /// <returns>An option with <see cref="HasValue" /> set to <see langword="false" />.</returns>
         public static implicit operator Option<T>(NoneOption _)
         {
             return new Option<T>();
         }
 
+        /// <summary>
+        /// Selects a function according to the presence of a value.
+        /// </summary>
+        /// <typeparam name="TOut">The return type of both functions.</typeparam>
+        /// <param name="some">The function to call with the stored value.</param>
+        /// <param name="none">The function to call for an empty option.</param>
+        /// <returns>The result of the selected function.</returns>
         public TOut Match<TOut>(Func<T?, TOut> some, Func<TOut> none)
         {
             return HasValue
@@ -152,6 +164,11 @@ namespace Acolyte.Common
                 : none();
         }
 
+        /// <summary>
+        /// Runs one action according to the presence of a value.
+        /// </summary>
+        /// <param name="some">The action to run with the stored value.</param>
+        /// <param name="none">The action to run for an empty option.</param>
         public void Match(Action<T?> some, Action none)
         {
             if (HasValue)
@@ -164,6 +181,12 @@ namespace Acolyte.Common
             }
         }
 
+        /// <summary>
+        /// Transforms the stored value and wraps the result in an option.
+        /// </summary>
+        /// <typeparam name="TOut">The type of the mapped value.</typeparam>
+        /// <param name="map">The function to call when the option contains a value.</param>
+        /// <returns>The mapped option. An empty input or a null result produces an empty option.</returns>
         public Option<TOut> Select<TOut>(Func<T?, TOut> map)
         {
             return HasValue
@@ -171,6 +194,12 @@ namespace Acolyte.Common
                 : new Option<TOut>();
         }
 
+        /// <summary>
+        /// Maps a stored value to another option and preserves an empty option.
+        /// </summary>
+        /// <typeparam name="TOut">The value type of the next option.</typeparam>
+        /// <param name="bind">The function that supplies the next option.</param>
+        /// <returns>The option from the function, or an empty option for an empty input.</returns>
         public Option<TOut> Bind<TOut>(Func<T?, Option<TOut>> bind)
         {
             return HasValue
@@ -179,14 +208,29 @@ namespace Acolyte.Common
         }
     }
 
+    /// <summary>
+    /// Marks an absent value for conversion to any option type.
+    /// </summary>
     public readonly struct NoneOption
     {
     }
 
+    /// <summary>
+    /// Creates options from values and supplies a marker for an empty option.
+    /// </summary>
     public static class Option
     {
+        /// <summary>
+        /// Gets the marker for an empty option.
+        /// </summary>
         public static NoneOption None { get; } = new NoneOption();
 
+        /// <summary>
+        /// Wraps a value in an option.
+        /// </summary>
+        /// <typeparam name="T">The type of the input.</typeparam>
+        /// <param name="value">The input value, which can be <see langword="null" />.</param>
+        /// <returns>An empty option for <see langword="null" />, otherwise an option that contains the input.</returns>
         public static Option<T> Some<T>(T? value)
         {
             return new Option<T>(value);

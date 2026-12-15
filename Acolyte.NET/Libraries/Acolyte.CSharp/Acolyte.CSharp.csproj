@@ -3,7 +3,6 @@
   <PropertyGroup>
     <Platforms>$(PackagePlatforms)</Platforms>
     <Configurations>$(PackageConfigurations)</Configurations>
-    <TargetFrameworks>$(PackageTargetFrameworks)</TargetFrameworks>
     <OutputType>Library</OutputType>
     <LangVersion>$(CSharpLangVersion)</LangVersion>
     <RootNamespace>Acolyte</RootNamespace>
@@ -25,6 +24,7 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageId>Acolyte.CSharp</PackageId>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/Vasar007/Acolyte.NET</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
@@ -37,27 +37,12 @@
   <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
-    <NoWarn>1701;1702;CS1591</NoWarn>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <AssemblyTitle>Acolyte.CSharp .NET Standard 2.0</AssemblyTitle>
-    <DefineConstants>$(DefineConstants);NETSTANDARD2_0</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
-    <AssemblyTitle>Acolyte.CSharp .NET Standard 2.1</AssemblyTitle>
-    <DefineConstants>$(DefineConstants);NETSTANDARD2_1;ASYNC_ENUMERABLE;ASYNC_DISPOSABLE;ITUIPLE;VALUE_TASK</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="..\..\..\Media\AcolyteIcon.png" Pack="true" Visible="false" PackagePath="" />
+    <None Include="..\..\..\README.md" Pack="true" Visible="false" PackagePath="" />
     <None Include="..\..\..\LICENSE" Pack="true" Visible="false" PackagePath="" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="Microsoft.Bcl.HashCode" />
-    <PackageReference Include="Nullable" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

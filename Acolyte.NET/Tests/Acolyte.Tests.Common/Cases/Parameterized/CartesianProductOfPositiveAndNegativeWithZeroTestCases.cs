@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using MoreLinq;
 
 namespace Acolyte.Tests.Cases.Parameterized
 {
@@ -28,7 +27,9 @@ namespace Acolyte.Tests.Cases.Parameterized
                 .Union(negativeWithZero)
                 .ToArray();
 
-            return unitedSequence.Cartesian(unitedSequence, (x, y) => (x, y));
+            return from x in unitedSequence
+                   from y in unitedSequence
+                   select (x, y);
         }
 
         #endregion

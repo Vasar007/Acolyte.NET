@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Linq;
-using Acolyte.Threading;
+using Acolyte.Threading.Tasks;
 
 namespace Acolyte.Examples.ConsoleApp
 {

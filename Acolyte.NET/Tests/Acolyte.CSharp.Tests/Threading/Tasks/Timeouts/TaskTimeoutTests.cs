@@ -10,6 +10,7 @@ using TaskExtensions = Acolyte.Threading.Tasks.TaskExtensions;
 
 namespace Acolyte.Tests.Threading.Tasks.Timeouts
 {
+    [Collection(nameof(TaskTimeoutCollection))]
     public sealed class TaskTimeoutTests
     {
         private const int Result = 42;
@@ -474,11 +475,7 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
             // Assert.
             await AssertCompletesAsync(wait, nameof(TaskExtensions.AwaitWithTimeoutAsync));
-#if NETFRAMEWORK
-            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => wait);
-#else
             await wait;
-#endif
         }
 
         #endregion

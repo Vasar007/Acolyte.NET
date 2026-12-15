@@ -3,7 +3,6 @@
   <PropertyGroup>
     <Platforms>$(PackagePlatforms)</Platforms>
     <Configurations>$(PackageConfigurations)</Configurations>
-    <TargetFrameworks>$(TestTargetFrameworks)</TargetFrameworks>
     <OutputType>Library</OutputType>
     <LangVersion>$(FSharpLangVersion)</LangVersion>
     <RootNamespace>Acolyte.Tests</RootNamespace>
@@ -23,18 +22,6 @@
     <PackageProjectUrl>https://github.com/Vasar007/Acolyte.NET</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <Copyright>© 2020 Vasily Vasilyev (vasar007@yandex.ru)</Copyright>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
-    <AssemblyTitle>Acolyte.FSharp Tests .NET Standard 2.0 (.NET Framework 4.7.2)</AssemblyTitle>
-    <ReferringTargetFrameworkForProjectReferences>.NETStandard,Version=v2.0</ReferringTargetFrameworkForProjectReferences>
-    <DefineConstants>$(DefineConstants);NETFRAMEWORK4_7_2</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <AssemblyTitle>Acolyte.FSharp Tests .NET Standard 2.1 (.NET 8.0)</AssemblyTitle>
-    <ReferringTargetFrameworkForProjectReferences>.NETStandard,Version=v2.1</ReferringTargetFrameworkForProjectReferences>
-    <DefineConstants>$(DefineConstants);NET8;ASYNC_ENUMERABLE</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

@@ -5,13 +5,31 @@ using Acolyte.Assertions;
 
 namespace Acolyte.Common
 {
+    /// <summary>
+    /// Formats text on first use and caches it for later calls.
+    /// Concurrent access during the first use requires external synchronization.
+    /// </summary>
     public sealed class FormatString : IEquatable<FormatString>
     {
         private readonly Lazy<string> _lazyValue;
 
+        /// <summary>
+        /// Gets the formatted text. The first access uses the current culture.
+        /// </summary>
+        /// <exception cref="System.FormatException">
+        /// The format is invalid or refers to an argument outside the list.
+        /// </exception>
         public string Value => _lazyValue.Value;
 
 
+        /// <summary>
+        /// Stores the format and its arguments for use on the first read.
+        /// </summary>
+        /// <param name="format">The composite format string.</param>
+        /// <param name="args">The sequence of arguments in placeholder order.</param>
+        /// <exception cref="System.ArgumentNullException">
+        /// <paramref name="format" /> or <paramref name="args" /> is <see langword="null" />.
+        /// </exception>
         public FormatString(
             string format,
             IEnumerable<object> args)
@@ -22,6 +40,14 @@ namespace Acolyte.Common
             _lazyValue = new Lazy<string>(() => FormatInternal(format, args), isThreadSafe: false);
         }
 
+        /// <summary>
+        /// Stores the format and its arguments for use on the first read.
+        /// </summary>
+        /// <param name="format">The composite format string.</param>
+        /// <param name="args">The array of arguments in placeholder order.</param>
+        /// <exception cref="System.ArgumentNullException">
+        /// <paramref name="format" /> or <paramref name="args" /> is <see langword="null" />.
+        /// </exception>
         public FormatString(
             string format,
             params object[] args)

@@ -19,9 +19,9 @@ namespace Acolyte.Tests.Objects
 
         #region IComparable<DummyClass> Implementation
 
-        public int CompareTo(DummyClass other)
+        public int CompareTo(DummyClass? other)
         {
-            return Value.CompareTo(other.Value);
+            return other is null ? 1 : Value.CompareTo(other.Value);
         }
 
         #endregion

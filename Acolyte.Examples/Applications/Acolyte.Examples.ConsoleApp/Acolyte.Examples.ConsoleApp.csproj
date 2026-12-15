@@ -3,7 +3,6 @@
   <PropertyGroup>
     <Platforms>$(ExamplePlatforms)</Platforms>
     <Configurations>$(ExampleConfigurations)</Configurations>
-    <TargetFramework>$(ExampleTargetFrameworks)</TargetFramework>
     <OutputType>Exe</OutputType>
     <LangVersion>$(CSharpLangVersion)</LangVersion>
     <Nullable>enable</Nullable>

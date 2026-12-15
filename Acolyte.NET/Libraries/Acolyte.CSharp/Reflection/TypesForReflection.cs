@@ -3,30 +3,69 @@ using System.Collections.Generic;
 
 namespace Acolyte.Reflection
 {
+    /// <summary>
+    /// Provides type objects for common reflection operations.
+    /// </summary>
     public static class TypesForReflection
     {
+        /// <summary>
+        /// Gets the type of <see langword="object" />.
+        /// </summary>
         public static Type Object { get; } = typeof(object);
 
+        /// <summary>
+        /// Gets the parameter type for an object passed by reference.
+        /// </summary>
         public static Type ObjectRef { get; } = Object.MakeByRefType();
 
+        /// <summary>
+        /// Gets the base type of all value types.
+        /// </summary>
         public static Type ValueType { get; } = typeof(ValueType);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>Nullable&lt;T&gt;</c>.
+        /// </summary>
         public static Type Nullable { get; } = typeof(Nullable<>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>List&lt;T&gt;</c>.
+        /// </summary>
         public static Type List { get; } = typeof(List<>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>IList&lt;T&gt;</c>.
+        /// </summary>
         public static Type IList { get; } = typeof(IList<>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>IReadOnlyCollection&lt;T&gt;</c>.
+        /// </summary>
         public static Type IReadOnlyCollection { get; } = typeof(IReadOnlyCollection<>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>IReadOnlyList&lt;T&gt;</c>.
+        /// </summary>
         public static Type IReadOnlyList { get; } = typeof(IReadOnlyList<>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>Dictionary&lt;TKey, TValue&gt;</c>.
+        /// </summary>
         public static Type Dictionary { get; } = typeof(Dictionary<,>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>IDictionary&lt;TKey, TValue&gt;</c>.
+        /// </summary>
         public static Type IDictionary { get; } = typeof(IDictionary<,>);
 
+        /// <summary>
+        /// Gets the generic type definition of <c>IReadOnlyDictionary&lt;TKey, TValue&gt;</c>.
+        /// </summary>
         public static Type IReadOnlyDictionary { get; } = typeof(IReadOnlyDictionary<,>);
 
+        /// <summary>
+        /// Gets the type of a signed 32-bit integer.
+        /// </summary>
         public static Type Int32 { get; } = typeof(int);
 
 
@@ -42,6 +81,10 @@ namespace Acolyte.Reflection
             typeof(Tuple<,,,,,,,>),
         };
 
+        /// <summary>
+        /// Lists the generic type definitions for <c>Tuple</c>.
+        /// </summary>
+        /// <returns>The definitions with one through eight generic parameters.</returns>
         public static IEnumerable<Type> GetTupleGenericDefinitions()
         {
             return TupleGenericDefinitionsHashSet;
@@ -59,6 +102,10 @@ namespace Acolyte.Reflection
             typeof(ValueTuple<,,,,,,,>),
         };
 
+        /// <summary>
+        /// Lists the generic type definitions for <c>ValueTuple</c>.
+        /// </summary>
+        /// <returns>The definitions with one through eight generic parameters.</returns>
         public static IEnumerable<Type> GetValueTupleGenericDefinitions()
         {
             return ValueTupleGenericDefinitionsHashSet;

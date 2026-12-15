@@ -76,7 +76,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static long NextInt64(this Random random, long maxValue)
         {
-            return random.NextInt64(minValue: 0L, maxValue);
+            return NextInt64(random, minValue: 0L, maxValue);
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static long NextInt64(this Random random)
         {
-            return random.NextInt64(minValue: 0L, long.MaxValue);
+            return NextInt64(random, minValue: 0L, long.MaxValue);
         }
 
         /// <summary>

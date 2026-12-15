@@ -11,6 +11,10 @@ namespace Acolyte.Collections.Comparers
         private readonly IComparer<T> _comparer;
 
 
+        /// <summary>
+        /// Creates a comparer that reverses the order of the supplied comparer.
+        /// </summary>
+        /// <param name="comparer">The comparer to reverse, or <see langword="null" /> for the default comparer.</param>
         public InverseComparer(
             IComparer<T>? comparer)
         {
@@ -19,7 +23,13 @@ namespace Acolyte.Collections.Comparers
 
         #region IComparer<T> Implementation
 
-        public int Compare(T obj1, T obj2)
+        /// <summary>
+        /// Negates the comparison result for the two objects.
+        /// </summary>
+        /// <param name="obj1">The first object to compare.</param>
+        /// <param name="obj2">The second object to compare.</param>
+        /// <returns>The negated result, or zero if the objects compare as equal.</returns>
+        public int Compare(T? obj1, T? obj2)
         {
             int comparison = _comparer.Compare(obj1, obj2);
             return -comparison;

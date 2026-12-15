@@ -68,8 +68,11 @@ namespace Acolyte.Examples.ConsoleApp
             finally
             {
                 Console.WriteLine("Console application stopped.");
-                Console.WriteLine("Press any key to close this window...");
-                Console.ReadKey();
+                if (!Console.IsInputRedirected)
+                {
+                    Console.WriteLine("Press any key to close this window...");
+                    Console.ReadKey();
+                }
             }
         }
 

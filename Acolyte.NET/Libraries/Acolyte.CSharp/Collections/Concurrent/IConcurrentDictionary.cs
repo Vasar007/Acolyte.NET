@@ -5,6 +5,14 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Acolyte.Collections.Concurrent
 {
+    /// <summary>
+    /// Defines operations for concurrent access to key and value pairs.
+    /// </summary>
+    /// <remarks>
+    /// Competing calls can run a factory more than once for the same key. Avoid side effects in factories.
+    /// </remarks>
+    /// <typeparam name="TKey">The type of the keys.</typeparam>
+    /// <typeparam name="TValue">The type of the values.</typeparam>
     public interface IConcurrentDictionary<TKey, TValue> : IDictionary<TKey, TValue>
         where TKey : notnull
     {
@@ -16,27 +24,19 @@ namespace Acolyte.Collections.Concurrent
         TValue AddOrUpdate([DisallowNull] TKey key, Func<TKey, TValue> addValueFactory,
             Func<TKey, TValue, TValue> updateValueFactory);
 
-#if NETSTANDARD2_1
-
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.AddOrUpdate{TArg}(TKey, Func{TKey, TArg, TValue}, Func{TKey, TValue, TArg, TValue}, TArg)" />
         TValue AddOrUpdate<TArg>([DisallowNull] TKey key, Func<TKey, TArg, TValue> addValueFactory,
             Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument);
 
-#endif
-
-        /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd(TKey, TValue)" />
+        /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd(TKey, Func{TKey, TValue})" />
         TValue GetOrAdd([DisallowNull] TKey key, Func<TKey, TValue> valueFactory);
 
-        /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd(TKey, Func{TKey, TValue})" />
+        /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd(TKey, TValue)" />
         TValue GetOrAdd([DisallowNull] TKey key, TValue value);
-
-#if NETSTANDARD2_1
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.GetOrAdd{TArg}(TKey, Func{TKey, TArg, TValue}, TArg)" />
         TValue GetOrAdd<TArg>([DisallowNull] TKey key, Func<TKey, TArg, TValue> valueFactory,
             TArg factoryArgument);
-
-#endif
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.TryAdd(TKey, TValue)" />
         bool TryAdd([DisallowNull] TKey key, TValue value);

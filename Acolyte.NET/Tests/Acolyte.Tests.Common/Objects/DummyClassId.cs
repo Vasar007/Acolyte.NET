@@ -33,8 +33,10 @@ namespace Acolyte.Tests.Objects
 
         #region IComparable<DummyIdClass> Implementation
 
-        public int CompareTo(DummyClassId other)
+        public int CompareTo(DummyClassId? other)
         {
+            if (other is null) return 1;
+
             int valueComparisonResult = Value.CompareTo(other.Value);
             if (valueComparisonResult != 0)
             {
@@ -78,7 +80,7 @@ namespace Acolyte.Tests.Objects
 
         #region IEqualityComparer<DummyIdClass> Implementation
 
-        public bool Equals(DummyClassId x, DummyClassId y)
+        public bool Equals(DummyClassId? x, DummyClassId? y)
         {
             if (x is null) return y is null;
             if (y is null) return false;

@@ -14,6 +14,14 @@ namespace Acolyte.Linq.Expressions
         private static readonly ConcurrentDictionary<
             (Type From, Type To, bool IsChecked), Func<object, object>> Cache = new();
 
+        /// <summary>
+        /// Converts an object from its runtime type with unchecked arithmetic.
+        /// </summary>
+        /// <param name="toType">The destination type.</param>
+        /// <param name="value">The object to convert.</param>
+        /// <returns>The result of the compiled conversion.</returns>
+        /// <exception cref="ArgumentNullException">The destination type or input value is null.</exception>
+        /// <exception cref="InvalidOperationException">The expression has no conversion between these types.</exception>
         public static object Cast(Type toType, object value)
         {
             toType.ThrowIfNull(nameof(toType));
@@ -23,6 +31,15 @@ namespace Acolyte.Linq.Expressions
             return converter(value);
         }
 
+        /// <summary>
+        /// Converts an object from its runtime type with checked arithmetic.
+        /// </summary>
+        /// <param name="toType">The destination type.</param>
+        /// <param name="value">The object to convert.</param>
+        /// <returns>The result of the compiled conversion.</returns>
+        /// <exception cref="ArgumentNullException">The destination type or input value is null.</exception>
+        /// <exception cref="InvalidOperationException">The expression has no conversion between these types.</exception>
+        /// <exception cref="OverflowException">The checked conversion overflows.</exception>
         public static object CastChecked(Type toType, object value)
         {
             toType.ThrowIfNull(nameof(toType));

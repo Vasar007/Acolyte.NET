@@ -7,6 +7,10 @@ namespace Acolyte.Threading
     /// </summary>
     public static class ThreadPoolHelper
     {
+        /// <summary>
+        /// Estimates the number of thread pool workers in use.
+        /// </summary>
+        /// <returns>The maximum worker count minus the available worker count, excluding I/O completion threads.</returns>
         public static int GetThreadPoolThreadsInUse()
         {
             ThreadPool.GetMaxThreads(out int max, out int _);

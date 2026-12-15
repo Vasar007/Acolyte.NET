@@ -17,6 +17,15 @@ namespace Acolyte.Threading.Tasks
     {
         #region Results Or Exceptions
 
+        /// <summary>
+        /// Captures the result or the exception from a task, including cancellation.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="task">The task to await.</param>
+        /// <returns>A task that returns the result on success or the caught exception on failure.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
         public static async Task<Result<TResult, Exception>> WrapResultOrExceptionAsync<TResult>(
             this Task<TResult> task)
         {
@@ -33,6 +42,14 @@ namespace Acolyte.Threading.Tasks
             }
         }
 
+        /// <summary>
+        /// Captures successful completion or the exception from a task, including cancellation.
+        /// </summary>
+        /// <param name="task">The task to await.</param>
+        /// <returns>A task that returns a success marker on success or the caught exception on failure.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
         public static async Task<Result<NoneResult, Exception>> WrapResultOrExceptionAsync(
             this Task task)
         {
@@ -49,6 +66,15 @@ namespace Acolyte.Threading.Tasks
             }
         }
 
+        /// <summary>
+        /// Waits for all tasks and records failures and cancellations as individual outcomes.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="tasks">The array of tasks to observe.</param>
+        /// <returns>A task that returns one result or exception per input, in input order.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="tasks" /> or one of its elements is <see langword="null" />.
+        /// </exception>
         public static Task<Result<TResult, Exception>[]> WhenAllResultsOrExceptions<TResult>(
             this Task<TResult>[] tasks)
         {
@@ -57,6 +83,15 @@ namespace Acolyte.Threading.Tasks
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
 
+        /// <summary>
+        /// Waits for all tasks and records failures and cancellations as individual outcomes.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="tasks">The sequence of tasks to observe.</param>
+        /// <returns>A task that returns one result or exception per input, in input order.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="tasks" /> or one of its elements is <see langword="null" />.
+        /// </exception>
         public static Task<Result<TResult, Exception>[]> WhenAllResultsOrExceptions<TResult>(
             this IEnumerable<Task<TResult>> tasks)
         {
@@ -65,6 +100,14 @@ namespace Acolyte.Threading.Tasks
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
 
+        /// <summary>
+        /// Waits for all tasks and records failures and cancellations as individual outcomes.
+        /// </summary>
+        /// <param name="tasks">The array of tasks to observe.</param>
+        /// <returns>A task that returns one success marker or exception per input, in input order.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="tasks" /> or one of its elements is <see langword="null" />.
+        /// </exception>
         public static Task<Result<NoneResult, Exception>[]> WhenAllResultsOrExceptions(
             this Task[] tasks)
         {
@@ -73,6 +116,14 @@ namespace Acolyte.Threading.Tasks
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
 
+        /// <summary>
+        /// Waits for all tasks and records failures and cancellations as individual outcomes.
+        /// </summary>
+        /// <param name="tasks">The sequence of tasks to observe.</param>
+        /// <returns>A task that returns one success marker or exception per input, in input order.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="tasks" /> or one of its elements is <see langword="null" />.
+        /// </exception>
         public static Task<Result<NoneResult, Exception>[]> WhenAllResultsOrExceptions(
             this IEnumerable<Task> tasks)
         {
@@ -81,6 +132,14 @@ namespace Acolyte.Threading.Tasks
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
 
+        /// <summary>
+        /// Collects the exceptions from failed operations and skips missing exceptions.
+        /// </summary>
+        /// <param name="source">The outcomes to examine.</param>
+        /// <returns>A read-only list of exceptions in input order.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="source" /> is <see langword="null" />.
+        /// </exception>
         public static IReadOnlyList<Exception> UnwrapResultsOrExceptions(
             this IEnumerable<Result<NoneResult, Exception>> source)
         {
@@ -99,6 +158,15 @@ namespace Acolyte.Threading.Tasks
             return exceptions.AsReadOnly();
         }
 
+        /// <summary>
+        /// Separates successful values from exceptions and preserves input order in each list.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="source">The outcomes to separate.</param>
+        /// <returns>Two read-only lists. The first retains null results and the second skips null exceptions.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="source" /> is <see langword="null" />.
+        /// </exception>
         public static (IReadOnlyList<TResult> taskResults, IReadOnlyList<Exception> taskExceptions)
             UnwrapResultsOrExceptions<TResult>(this IEnumerable<Result<TResult, Exception>> source)
         {
@@ -126,6 +194,32 @@ namespace Acolyte.Threading.Tasks
 
         #region Cancellation
 
+        /// <summary>
+        /// Requests cancellation of related operations if the task faults.
+        /// </summary>
+        /// <remarks>
+        /// Cancellation of the input alone does not trigger a cancellation request.
+        /// </remarks>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="task">The task to observe.</param>
+        /// <param name="cancellationTokenSource">The source that signals the related operations.</param>
+        /// <returns>A task that returns the original result on success.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="cancellationTokenSource" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The input faulted and the cancellation request completed.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The input was canceled.
+        /// </exception>
+        /// <exception cref="ObjectDisposedException">
+        /// The cancellation source was already disposed when the input faulted.
+        /// </exception>
+        /// <exception cref="AggregateException">
+        /// A cancellation callback threw an exception.
+        /// </exception>
         public static Task<TResult> CancelIfFaulted<TResult>(
             this Task<TResult> task, CancellationTokenSource cancellationTokenSource)
         {
@@ -156,6 +250,19 @@ namespace Acolyte.Threading.Tasks
 
         #region Checked Continue
 
+        /// <summary>
+        /// Runs a continuation after success or cancellation and skips it after a fault.
+        /// </summary>
+        /// <param name="task">The original task.</param>
+        /// <param name="continuationAction">The action that receives the completed task.</param>
+        /// <returns>A task that represents the continuation.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="continuationAction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The original task faulted. The continuation task reports this exception.
+        /// </exception>
         public static Task CheckedContinueWith(this Task task, Action<Task> continuationAction)
         {
             task.ThrowIfNullDiscard(nameof(task));
@@ -168,6 +275,20 @@ namespace Acolyte.Threading.Tasks
             });
         }
 
+        /// <summary>
+        /// Runs a continuation after success or cancellation and skips it after a fault.
+        /// </summary>
+        /// <typeparam name="TResult">The result type of the original task.</typeparam>
+        /// <param name="task">The original task.</param>
+        /// <param name="continuationAction">The action that receives the completed task.</param>
+        /// <returns>A task that represents the continuation.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="continuationAction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The original task faulted. The continuation task reports this exception.
+        /// </exception>
         public static Task CheckedContinueWith<TResult>(this Task<TResult> task,
             Action<Task<TResult>> continuationAction)
         {
@@ -181,6 +302,21 @@ namespace Acolyte.Threading.Tasks
             });
         }
 
+        /// <summary>
+        /// Runs a continuation after success or cancellation and skips it after a fault.
+        /// </summary>
+        /// <typeparam name="TResult">The result type of the original task.</typeparam>
+        /// <typeparam name="TNewResult">The result type of the continuation.</typeparam>
+        /// <param name="task">The original task.</param>
+        /// <param name="continuationFunction">The function that receives the completed task.</param>
+        /// <returns>A task that returns the result of the continuation.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="continuationFunction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The original task faulted. The continuation task reports this exception.
+        /// </exception>
         public static Task<TNewResult> CheckedContinueWith<TResult, TNewResult>(
             this Task<TResult> task, Func<Task<TResult>, TNewResult> continuationFunction)
         {
@@ -194,6 +330,20 @@ namespace Acolyte.Threading.Tasks
             });
         }
 
+        /// <summary>
+        /// Runs a continuation after success or cancellation and skips it after a fault.
+        /// </summary>
+        /// <typeparam name="TResult">The result type of the continuation.</typeparam>
+        /// <param name="task">The original task.</param>
+        /// <param name="continuationFunction">The function that receives the completed task.</param>
+        /// <returns>A task that returns the result of the continuation.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="continuationFunction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The original task faulted. The continuation task reports this exception.
+        /// </exception>
         public static Task<TResult> CheckedContinueWith<TResult>(this Task task,
             Func<Task, TResult> continuationFunction)
         {
@@ -207,6 +357,20 @@ namespace Acolyte.Threading.Tasks
             });
         }
 
+        /// <summary>
+        /// Runs an asynchronous continuation after success or cancellation and skips it after a fault.
+        /// </summary>
+        /// <typeparam name="TNewResult">The result type of the continuation.</typeparam>
+        /// <param name="task">The original task.</param>
+        /// <param name="continuationFunction">The function that receives the completed task.</param>
+        /// <returns>A task that follows the task from the continuation and returns its result.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="continuationFunction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The original task faulted. The continuation task reports this exception.
+        /// </exception>
         public static Task<TNewResult> CheckedContinueWith<TNewResult>(this Task task,
             Func<Task, Task<TNewResult>> continuationFunction)
         {
@@ -220,6 +384,21 @@ namespace Acolyte.Threading.Tasks
             }).Unwrap();
         }
 
+        /// <summary>
+        /// Runs an asynchronous continuation after success or cancellation and skips it after a fault.
+        /// </summary>
+        /// <typeparam name="TFirst">The result type of the original task.</typeparam>
+        /// <typeparam name="TNewResult">The result type of the continuation.</typeparam>
+        /// <param name="task">The original task.</param>
+        /// <param name="continuationFunction">The function that receives the completed task.</param>
+        /// <returns>A task that follows the task from the continuation and returns its result.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="continuationFunction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="TaskFaultedException">
+        /// The original task faulted. The continuation task reports this exception.
+        /// </exception>
         public static Task<TNewResult> CheckedContinueWith<TFirst, TNewResult>(
             this Task<TFirst> task, Func<Task<TFirst>, Task<TNewResult>> continuationFunction)
         {
@@ -466,6 +645,25 @@ namespace Acolyte.Threading.Tasks
 
         #region Timeout
 
+        /// <summary>
+        /// Limits the wait without canceling the original task.
+        /// </summary>
+        /// <remarks>
+        /// The wait validates the delay even for a completed task. If the task finishes first, its outcome propagates.
+        /// </remarks>
+        /// <param name="task">The task to await.</param>
+        /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan" /> for no time limit.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A task that completes successfully on timeout or follows the original task if it finishes first.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The wait starts with a delay outside the range that <c>Task.Delay</c> accepts.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The original task was canceled or the token canceled the wait.
+        /// </exception>
         public static Task AwaitWithTimeoutAsync(this Task task, TimeSpan timeout,
             CancellationToken cancellationToken = default)
         {
@@ -475,6 +673,28 @@ namespace Acolyte.Threading.Tasks
                 : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: false).Unwrap();
         }
 
+        /// <summary>
+        /// Limits the wait without canceling the original task.
+        /// </summary>
+        /// <remarks>
+        /// A completed task bypasses the delay. If the task finishes first, its outcome propagates.
+        /// </remarks>
+        /// <param name="task">The task to await.</param>
+        /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan" /> for no time limit.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A task that follows the original task until the timeout.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The wait starts with a delay outside the range that <c>Task.Delay</c> accepts.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The original task was canceled or the token canceled the wait.
+        /// </exception>
+        /// <exception cref="TimeoutException">
+        /// The delay elapsed before the task completed.
+        /// </exception>
         public static Task AwaitWithTimeoutAndExceptionAsync(this Task task, TimeSpan timeout,
             CancellationToken cancellationToken = default)
         {
@@ -498,12 +718,55 @@ namespace Acolyte.Threading.Tasks
             return Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Limits the wait without canceling the original task.
+        /// </summary>
+        /// <remarks>
+        /// A completed task bypasses the delay. If the task finishes first, its outcome propagates.
+        /// </remarks>
+        /// <typeparam name="T">The result type of the original task.</typeparam>
+        /// <param name="task">The task to await.</param>
+        /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan" /> for no time limit.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A task that returns the original result on success or the default value of <typeparamref name="T" /> on timeout.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The wait starts with a delay outside the range that <c>Task.Delay</c> accepts.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The original task was canceled or the token canceled the wait.
+        /// </exception>
         public static Task<T?> AwaitWithTimeoutAsync<T>(this Task<T> task, TimeSpan timeout,
             CancellationToken cancellationToken = default)
         {
             return task.AwaitWithTimeoutAndFallbackAsync(timeout, static () => default!, cancellationToken)!;
         }
 
+        /// <summary>
+        /// Limits the wait without canceling the original task.
+        /// </summary>
+        /// <remarks>
+        /// A completed task bypasses the delay. If the task finishes first, its outcome propagates.
+        /// </remarks>
+        /// <typeparam name="T">The result type of the original task.</typeparam>
+        /// <param name="task">The task to await.</param>
+        /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan" /> for no time limit.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A task that returns the original result on success.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The wait starts with a delay outside the range that <c>Task.Delay</c> accepts.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The original task was canceled or the token canceled the wait.
+        /// </exception>
+        /// <exception cref="TimeoutException">
+        /// The delay elapsed before the task completed.
+        /// </exception>
         public static Task<T> AwaitWithTimeoutAndExceptionAsync<T>(this Task<T> task,
             TimeSpan timeout, CancellationToken cancellationToken = default)
         {
@@ -514,6 +777,28 @@ namespace Acolyte.Threading.Tasks
             );
         }
 
+        /// <summary>
+        /// Limits the wait without canceling the original task.
+        /// </summary>
+        /// <remarks>
+        /// A completed task bypasses the delay. If the task finishes first, its outcome propagates.
+        /// </remarks>
+        /// <typeparam name="T">The result type of the original task.</typeparam>
+        /// <param name="task">The task to await.</param>
+        /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan" /> for no time limit.</param>
+        /// <param name="fallbackFactory">The function to call only when the wait times out.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>A task that returns the original result on success or the fallback value on timeout.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />. -or-
+        /// <paramref name="fallbackFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The wait starts with a delay outside the range that <c>Task.Delay</c> accepts.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The original task was canceled or the token canceled the wait.
+        /// </exception>
         public static Task<T> AwaitWithTimeoutAndFallbackAsync<T>(this Task<T> task,
             TimeSpan timeout, Func<T> fallbackFactory, CancellationToken cancellationToken = default)
         {
@@ -565,6 +850,14 @@ namespace Acolyte.Threading.Tasks
 
         #region Configure
 
+        /// <summary>
+        /// Allows the continuation to resume without the captured context.
+        /// </summary>
+        /// <param name="task">The task to await.</param>
+        /// <returns>An awaitable that uses this context policy.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ConfiguredTaskAwaitable WithoutCapturedContext(this Task task)
         {
@@ -573,6 +866,15 @@ namespace Acolyte.Threading.Tasks
             return task.ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Allows the continuation to resume without the captured context.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="task">The task to await.</param>
+        /// <returns>An awaitable that returns the original result and uses this context policy.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ConfiguredTaskAwaitable<TResult> WithoutCapturedContext<TResult>(
             this Task<TResult> task)
@@ -582,6 +884,14 @@ namespace Acolyte.Threading.Tasks
             return task.ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Requests that the continuation resume on the captured context, if available.
+        /// </summary>
+        /// <param name="task">The task to await.</param>
+        /// <returns>An awaitable that uses this context policy.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ConfiguredTaskAwaitable WithCapturedContext(this Task task)
         {
@@ -590,6 +900,15 @@ namespace Acolyte.Threading.Tasks
             return task.ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// Requests that the continuation resume on the captured context, if available.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the task result.</typeparam>
+        /// <param name="task">The task to await.</param>
+        /// <returns>An awaitable that returns the original result and uses this context policy.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="task" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ConfiguredTaskAwaitable<TResult> WithCapturedContext<TResult>(
             this Task<TResult> task)

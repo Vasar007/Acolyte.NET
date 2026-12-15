@@ -12,6 +12,22 @@ namespace Acolyte.Tests.Basic.Randomness
         {
         }
 
+        [Fact]
+        public void NextInt64_ZeroMaximum_KeepsTheExclusiveUpperBoundContract()
+        {
+            var random = new Random();
+
+            Assert.Throws<ArgumentOutOfRangeException>("maxValue", () => RandomExtensionMethods.NextInt64(random, 0));
+            Assert.Throws<ArgumentOutOfRangeException>("maxValue", () => StaticRandom.NextInt64(0));
+        }
+
+        [Fact]
+        public void NextInt64_NullRandom_ReportsTheParameterName()
+        {
+            Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextInt64(null!));
+            Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextInt64(null!, 1));
+        }
+
         #region NextSingle Tests
 
         [Theory]

@@ -4,14 +4,13 @@
   <PropertyGroup>
     <ExamplePlatforms>AnyCPU</ExamplePlatforms>
     <ExampleConfigurations>Debug;Release</ExampleConfigurations>
-    <ExampleTargetFrameworks>net5.0</ExampleTargetFrameworks>
-    <CSharpLangVersion>9.0</CSharpLangVersion>
-    <FSharpLangVersion>5.0</FSharpLangVersion>
+    <TargetFramework>net10.0</TargetFramework>
+    <CSharpLangVersion>12.0</CSharpLangVersion>
   </PropertyGroup>
 
   <!-- NuGet packages -->
   <PropertyGroup>
-    <AcolyteNETPackageVersion>2.2.0</AcolyteNETPackageVersion>
+    <AcolyteNETPackageVersion>3.0.0</AcolyteNETPackageVersion>
   </PropertyGroup>
 
 </Project>
