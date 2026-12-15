@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
 using Acolyte.Collections.Concurrent;
 using Xunit;
 
@@ -22,16 +21,17 @@ namespace Acolyte.Tests.Collections.Concurrent
         {
             // Arrange.
             var set = new ConcurrentHashSet<int>();
+            const int firstItem = 1;
             const int lastItem = 2;
 
             static IEnumerable<int> GetItems(Func<int> getLastItem)
             {
-                yield return 1;
+                yield return firstItem;
                 yield return getLastItem();
             }
 
             // Act.
-            RunDuringWrite(lastItem, next => set.AddRange(GetItems(next)), set.Clear);
+            ConcurrentWrite.Run(lastItem, next => set.AddRange(GetItems(next)), set.Clear);
 
             // Assert.
             Assert.Empty(set);
@@ -46,7 +46,7 @@ namespace Acolyte.Tests.Collections.Concurrent
             var dictionary = new ConcurrentTwoWayDictionary<string, int>();
 
             // Act.
-            RunDuringWrite(
+            ConcurrentWrite.Run(
                 Value,
                 next => dictionary.GetOrAddValue(Key, _ => next(), TwoWayDictionaryAddFlags.Blocking),
                 dictionary.Clear
@@ -72,11 +72,16 @@ namespace Acolyte.Tests.Collections.Concurrent
             var dictionary = new ConcurrentTwoWayDictionary<string, int>();
             int result = default;
 
+            static int UnexpectedFactory(string key)
+            {
+                throw new InvalidOperationException($"The second factory ran for key '{key}'.");
+            }
+
             // Act.
-            RunDuringWrite(
+            ConcurrentWrite.Run(
                 Value,
                 next => dictionary.GetOrAddValue(Key, _ => next(), flags),
-                () => result = dictionary.GetOrAddValue(Key, _ => throw new InvalidOperationException(), flags)
+                () => result = dictionary.GetOrAddValue(Key, UnexpectedFactory, flags)
             );
 
             // Assert.
@@ -92,47 +97,21 @@ namespace Acolyte.Tests.Collections.Concurrent
             var dictionary = new ConcurrentTwoWayDictionary<string, int>();
             string? result = null;
 
+            static string UnexpectedFactory(int value)
+            {
+                throw new InvalidOperationException($"The second factory ran for value {value}.");
+            }
+
             // Act.
-            RunDuringWrite(
+            ConcurrentWrite.Run(
                 Key,
                 next => dictionary.GetOrAddKey(Value, _ => next(), flags),
-                () => result = dictionary.GetOrAddKey(Value, _ => throw new InvalidOperationException(), flags)
+                () => result = dictionary.GetOrAddKey(Value, UnexpectedFactory, flags)
             );
 
             // Assert.
             Assert.Equal(Key, result);
             Assert.Equal(Value, dictionary[Key]);
-        }
-
-        #endregion
-
-        #region Helper Methods
-
-        internal static void RunDuringWrite<T>(T item, Action<Func<T>> write, Action competingOperation)
-        {
-            Exception? error = null;
-            var worker = new Thread(() => error = Record.Exception(competingOperation))
-            {
-                IsBackground = true,
-            };
-            var timeout = TimeSpan.FromSeconds(10);
-
-            T StartWorker()
-            {
-                worker.Start();
-                // Keep the writer inside its lock until the worker blocks or finishes.
-                Assert.True(
-                    SpinWait.SpinUntil(
-                        () => worker.ThreadState.HasFlag(ThreadState.WaitSleepJoin) || !worker.IsAlive,
-                        timeout
-                    )
-                );
-                return item;
-            }
-
-            write(StartWorker);
-            Assert.True(worker.Join(timeout));
-            Assert.Null(error);
         }
 
         #endregion

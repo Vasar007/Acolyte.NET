@@ -29,12 +29,14 @@ namespace Acolyte.Tests.Collections.Concurrent
         [Fact]
         public void Add_ClearBetweenInsertions_LeavesBothMapsEmpty()
         {
+            // Arrange, Act & Assert.
             AssertClearDuringWrite(dictionary => dictionary.Add(Key, Value));
         }
 
         [Fact]
         public void GetOrAddValue_ClearBetweenInsertions_LeavesBothMapsEmpty()
         {
+            // Arrange, Act & Assert.
             AssertClearDuringWrite(
                 dictionary => dictionary.GetOrAddValue(Key, _ => Value, TwoWayDictionaryAddFlags.None)
             );
@@ -83,12 +85,18 @@ namespace Acolyte.Tests.Collections.Concurrent
                 { Key, Value },
             };
             bool sawRejectedKey = false;
-            comparer.OnHash = () => sawRejectedKey |= dictionary.ContainsKey(OtherKey);
+            bool checkedReverseMap = false;
+            comparer.OnHash = () =>
+            {
+                checkedReverseMap = true;
+                sawRejectedKey |= dictionary.ContainsKey(OtherKey);
+            };
 
             // Act.
             var error = Record.Exception(() => dictionary.Add(OtherKey, Value));
 
             // Assert.
+            Assert.True(checkedReverseMap, "The comparer did not observe the reverse lookup.");
             Assert.False(sawRejectedKey);
             Assert.IsType<InvalidOperationException>(error);
         }
@@ -189,13 +197,16 @@ namespace Acolyte.Tests.Collections.Concurrent
             {
                 // Act.
                 int value = _dictionary.GetOrAddValue(OtherKey, _ => Value, TwoWayDictionaryAddFlags.Safe);
+                string valueWarning = output.ToString();
+                output.GetStringBuilder().Clear();
                 string key = _dictionary.GetOrAddKey(OtherValue, _ => Key, TwoWayDictionaryAddFlags.BlockingSafe);
+                string keyWarning = output.ToString();
 
                 // Assert.
                 Assert.Equal(Value, value);
                 Assert.Equal(Key, key);
-                Assert.Contains($"[{OtherKey}]", output.ToString());
-                Assert.Contains($"[{OtherValue}]", output.ToString());
+                Assert.Contains($"[{OtherKey}]", valueWarning);
+                Assert.Contains($"[{OtherValue}]", keyWarning);
                 AssertOriginalPair();
             }
             finally
@@ -229,20 +240,21 @@ namespace Acolyte.Tests.Collections.Concurrent
         {
             var comparer = new ValueComparer();
             var dictionary = new ConcurrentTwoWayDictionary<string, int>(comparer);
-            ConcurrentCollectionTests.RunDuringWrite(
-                Value,
-                start =>
+
+            void AddWithConcurrentClear(Func<int> startClear)
+            {
+                comparer.OnHash = () =>
                 {
-                    comparer.OnHash = () =>
-                    {
-                        if (!dictionary.ContainsKey(Key)) return;
-                        comparer.OnHash = null;
-                        start();
-                    };
-                    add(dictionary);
-                },
-                dictionary.Clear
-            );
+                    if (!dictionary.ContainsKey(Key)) return;
+
+                    // The forward entry exists, but the reverse insertion still needs its hash.
+                    comparer.OnHash = null;
+                    startClear();
+                };
+                add(dictionary);
+            }
+
+            ConcurrentWrite.Run(Value, AddWithConcurrentClear, dictionary.Clear);
 
             Assert.False(dictionary.ContainsKey(Key));
             Assert.False(dictionary.ContainsValue(Value));
@@ -259,6 +271,10 @@ namespace Acolyte.Tests.Collections.Concurrent
         private sealed class ValueComparer : IEqualityComparer<int>
         {
             public Action? OnHash { get; set; }
+
+            public ValueComparer()
+            {
+            }
 
             public bool Equals(int x, int y)
             {

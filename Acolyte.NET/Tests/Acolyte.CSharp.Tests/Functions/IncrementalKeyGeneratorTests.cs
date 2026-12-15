@@ -16,9 +16,9 @@ namespace Acolyte.Tests.Functions
         public async Task GetKey_ConcurrentCalls_ReturnEachKeyOnce()
         {
             // Arrange.
-            const long first = (long) int.MaxValue + 1;
-            var generator = new IncrementalKeyGenerator<int>(first);
-            var keys = new long[200_000];
+            const long firstKey = (long) int.MaxValue + 1;
+            var generator = new IncrementalKeyGenerator<int>(firstKey);
+            var keys = new long[ConcurrentCalls.CallCount];
 
             // Act.
             await ConcurrentCalls.RunAsync(keys.Length, i => keys[i] = generator.GetKey(i));
@@ -27,7 +27,7 @@ namespace Acolyte.Tests.Functions
             Array.Sort(keys);
             for (int i = 0; i < keys.Length; ++i)
             {
-                Assert.Equal(first + i, keys[i]);
+                Assert.Equal(firstKey + i, keys[i]);
             }
         }
     }
