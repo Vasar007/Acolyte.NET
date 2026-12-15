@@ -10,187 +10,232 @@ namespace Acolyte.Tests.Collections.Concurrent
 {
     public sealed class TimeBasedConcurrentDictionaryTests
     {
+        private const int Key = 1;
+        private const int OtherKey = 2;
         private static readonly TimeSpan LifeTime = TimeSpan.FromHours(1);
+
+        private readonly DateTime _now;
+        private readonly DateTime _expiredEntryCreated;
 
         public TimeBasedConcurrentDictionaryTests()
         {
+            _now = DateTime.UtcNow;
+            _expiredEntryCreated = _now.AddDays(-1);
         }
 
-        [Fact]
-        public void TryGetValue_ReplacementDuringCleanup_PreservesEqualValue()
+        #region TryGetValue Tests
+
+        [Theory]
+        [ClassData(typeof(ExpirationCheckCases))]
+        public void TryGetValue_EqualReplacementDuringCleanup_KeepsTheNewInstance(ExpirationCheck phase)
         {
             // Arrange.
-            var now = DateTime.UtcNow;
-            var expired = new Entry(now.AddDays(-1));
-            var fresh = new Entry(now);
-            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
+            var expired = new Entry(_expiredEntryCreated);
+            var fresh = new Entry(_now);
+            var dictionary = CreateDictionary(expired);
+
+            void ReplaceEntry()
             {
-                [1] = expired,
-            };
-            expired.OnRead = () => dictionary[1] = fresh;
-
-            // Act.
-            bool found = dictionary.TryGetValue(1, out var current);
-
-            // Assert.
-            Assert.True(found);
-            Assert.Same(fresh, current);
-        }
-
-        [Fact]
-        public void TryGetValue_ReplacementDuringFinalExpirationCheck_KeepsTheNewInstance()
-        {
-            // Arrange.
-            var now = DateTime.UtcNow;
-            var expired = new Entry(now.AddDays(-1));
-            var fresh = new Entry(now);
-            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
-            {
-                [1] = expired,
-            };
-            expired.OnRead = () => expired.OnRead = () => dictionary[1] = fresh;
-
-            // Act.
-            bool found = dictionary.TryGetValue(1, out var current);
-
-            // Assert.
-            Assert.True(found);
-            Assert.Same(fresh, current);
-        }
-
-        [Fact]
-        public void AddOrUpdate_EqualReplacementDuringFactory_PreservesTheRefresh()
-        {
-            // Arrange.
-            var now = DateTime.UtcNow;
-            var initial = new Entry(now);
-            var fresh = new Entry(now);
-            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
-            {
-                [1] = initial,
-            };
-            Entry Update(int key, Entry current)
-            {
-                if (ReferenceEquals(current, initial))
-                {
-                    initial.Created = now.AddDays(-1);
-                    dictionary[key] = fresh;
-                }
-                return current;
+                dictionary[Key] = fresh;
             }
 
+            expired.OnRead = phase switch
+            {
+                ExpirationCheck.CleanupScan => ReplaceEntry,
+                ExpirationCheck.BeforeRemoval => () => expired.OnRead = ReplaceEntry,
+                _ => throw new ArgumentOutOfRangeException(nameof(phase)),
+            };
+
             // Act.
-            var result = dictionary.AddOrUpdate(1, initial, Update);
+            bool found = dictionary.TryGetValue(Key, out var current);
 
             // Assert.
-            Assert.Same(fresh, result);
-            Assert.Same(fresh, dictionary[1]);
+            Assert.True(found);
+            Assert.Same(fresh, current);
         }
+
+        #endregion
+
+        #region Count Tests
 
         [Fact]
         public void Count_ReplacementThroughDictionaryInterface_KeepsFreshValue()
         {
             // Arrange.
-            var now = DateTime.UtcNow;
-            var expired = new Entry(now.AddDays(-1));
-            var fresh = new Entry(now);
-            IDictionary dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
-            {
-                [1] = expired,
-            };
-            expired.OnRead = () => dictionary[1] = fresh;
+            var expired = new Entry(_expiredEntryCreated);
+            var fresh = new Entry(_now);
+            IDictionary dictionary = CreateDictionary(expired);
+            expired.OnRead = () => dictionary[Key] = fresh;
 
             // Act.
             int count = dictionary.Count;
 
             // Assert.
             Assert.Equal(1, count);
-            Assert.Same(fresh, dictionary[1]);
+            Assert.Same(fresh, dictionary[Key]);
         }
+
+        #endregion
+
+        #region ContainsKey Tests
 
         [Fact]
         public void ContainsKey_AnotherEntryExpires_RemovesItOnNextAccess()
         {
             // Arrange.
-            var now = DateTime.UtcNow;
-            var other = new Entry(now);
+            var other = new Entry(_now);
             var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
             {
-                [1] = new Entry(now),
-                [2] = other,
+                [Key] = new Entry(_now),
+                [OtherKey] = other,
             };
-            other.Created = now.AddDays(-1);
+            other.Created = _expiredEntryCreated;
 
             // Act.
-            bool found = dictionary.ContainsKey(1);
-            other.Created = now;
+            bool found = dictionary.ContainsKey(Key);
+            // Restore the timestamp so the next lookup cannot hide a missed removal.
+            other.Created = _now;
 
             // Assert.
             Assert.True(found);
-            Assert.False(dictionary.ContainsKey(2));
+            Assert.False(dictionary.ContainsKey(OtherKey));
+        }
+
+        #endregion
+
+        #region AddOrUpdate Tests
+
+        [Fact]
+        public void AddOrUpdate_EqualReplacementDuringFactory_PreservesTheRefresh()
+        {
+            // Arrange.
+            var initial = new Entry(_now);
+            var fresh = new Entry(_now);
+            var dictionary = CreateDictionary(initial);
+
+            Entry Update(int key, Entry current)
+            {
+                if (ReferenceEquals(current, initial))
+                {
+                    initial.Created = _expiredEntryCreated;
+                    dictionary[key] = fresh;
+                }
+                return current;
+            }
+
+            // Act.
+            var result = dictionary.AddOrUpdate(Key, initial, Update);
+
+            // Assert.
+            Assert.Same(fresh, result);
+            Assert.Same(fresh, dictionary[Key]);
         }
 
         [Fact]
         public void AddOrUpdate_AbsentThenPresent_UsesOnlyTheMatchingFactory()
         {
             // Arrange.
-            var now = DateTime.UtcNow;
-            var first = new Entry(now);
-            var second = new Entry(now, id: 2);
+            var first = new Entry(_now);
+            var second = new Entry(_now, id: 2);
             var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime);
 
             // Act.
-            var added = dictionary.AddOrUpdate(1, _ => first, (_, _) => throw new InvalidOperationException());
+            var added = dictionary.AddOrUpdate(
+                Key,
+                _ => first,
+                (_, _) => throw new InvalidOperationException("The update factory ran for an absent key.")
+            );
             var updated = dictionary.AddOrUpdate(
-                1,
-                _ => throw new InvalidOperationException(),
-                (_, current) => ReferenceEquals(current, first) ? second : throw new InvalidOperationException()
+                Key,
+                _ => throw new InvalidOperationException("The add factory ran for an existing key."),
+                (_, current) =>
+                {
+                    Assert.Same(first, current);
+                    return second;
+                }
             );
 
             // Assert.
             Assert.Same(first, added);
             Assert.Same(second, updated);
-            Assert.Same(second, dictionary[1]);
+            Assert.Same(second, dictionary[Key]);
         }
 
         [Fact]
         public async Task AddOrUpdate_ConcurrentWriteDuringFactory_RetriesWithNewValue()
         {
             // Arrange.
-            var now = DateTime.UtcNow;
-            var initial = new Entry(now);
-            var fresh = new Entry(now, id: 2);
-            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
-            {
-                [1] = initial,
-            };
-            var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var resume = new ManualResetEventSlim();
+            var initial = new Entry(_now);
+            var fresh = new Entry(_now, id: 2);
+            var dictionary = CreateDictionary(initial);
+            var timeout = TimeSpan.FromSeconds(10);
+            var factoryEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var writeCompleted = new ManualResetEventSlim();
+            int factoryCalls = 0;
+
             Entry Update(int key, Entry current)
             {
-                if (ReferenceEquals(current, initial))
+                Assert.Equal(Key, key);
+                if (++factoryCalls == 1)
                 {
-                    entered.SetResult(true);
-                    if (!resume.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException();
+                    Assert.Same(initial, current);
+                    factoryEntered.SetResult(true);
+                    Assert.True(
+                        writeCompleted.Wait(timeout),
+                        $"The concurrent write did not finish within {timeout} while the factory waited."
+                    );
                 }
+                else
+                {
+                    Assert.Equal(2, factoryCalls);
+                    Assert.Same(fresh, current);
+                }
+
                 return current;
             }
 
             // Act.
-            var update = Task.Run(() => dictionary.AddOrUpdate(1, initial, Update));
+            var update = Task.Factory.StartNew(
+                () => dictionary.AddOrUpdate(Key, initial, Update),
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default
+            );
             try
             {
-                Assert.Same(entered.Task, await Task.WhenAny(entered.Task, Task.Delay(TimeSpan.FromSeconds(10))));
-                dictionary[1] = fresh;
+                var first = await Task.WhenAny(factoryEntered.Task, update, Task.Delay(timeout));
+                if (first == update)
+                {
+                    await update;
+                    Assert.Fail("AddOrUpdate completed without calling the update factory.");
+                }
+
+                Assert.True(first == factoryEntered.Task, $"The update factory did not start within {timeout}.");
+                dictionary[Key] = fresh;
             }
             finally
             {
-                resume.Set();
+                writeCompleted.Set();
             }
 
             // Assert.
+            var completed = await Task.WhenAny(update, Task.Delay(timeout));
+            Assert.True(completed == update, $"AddOrUpdate did not finish within {timeout} after the write.");
             Assert.Same(fresh, await update);
-            Assert.Same(fresh, dictionary[1]);
+            Assert.Equal(2, factoryCalls);
+            Assert.Same(fresh, dictionary[Key]);
+        }
+
+        #endregion
+
+        #region Helper Methods
+
+        private static TimeBasedConcurrentDictionary<int, Entry> CreateDictionary(Entry initial)
+        {
+            return new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
+            {
+                [Key] = initial,
+            };
         }
 
         private sealed class Entry : IHaveCreationTime
@@ -227,5 +272,7 @@ namespace Acolyte.Tests.Collections.Concurrent
                 return _id;
             }
         }
+
+        #endregion
     }
 }

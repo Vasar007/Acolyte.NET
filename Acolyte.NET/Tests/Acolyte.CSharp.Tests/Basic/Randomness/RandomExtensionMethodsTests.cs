@@ -7,46 +7,32 @@ namespace Acolyte.Tests.Basic.Randomness
 {
     public sealed class RandomExtensionMethodsTests
     {
-        private const double NearOne = 0.9999999999999999;
-
         public RandomExtensionMethodsTests()
         {
         }
 
         #region NextSingle Tests
 
-        [Fact]
-        public void NextSingle_ZeroSample_ReturnsLowerBound()
+        [Theory]
+        [ClassData(typeof(NextSingleBoundsCases))]
+        public void NextSingle_WithBounds_ScalesSampleBelowUpperBound(
+            string scenario, double sample, float min, float max, float expected)
         {
             // Arrange.
-            const float min = 3.0F;
-            var random = new FixedRandom(0.0);
+            var random = new FixedRandom(sample);
 
             // Act.
-            float actual = RandomExtensionMethods.NextSingle(random, min, 7.0F);
+            float actual = RandomExtensionMethods.NextSingle(random, min, max);
 
             // Assert.
-            Assert.Equal(min, actual);
-        }
-
-        [Fact]
-        public void NextSingle_HalfSample_ReturnsNegativeMidpoint()
-        {
-            // Arrange.
-            var random = new FixedRandom(0.5);
-
-            // Act.
-            float actual = RandomExtensionMethods.NextSingle(random, -8.0F, -2.0F);
-
-            // Assert.
-            Assert.Equal(-5.0F, actual);
+            AssertSample(scenario, expected, actual);
         }
 
         [Fact]
         public void NextSingle_NearOneSample_ReturnsLargestFloatBelowOne()
         {
             // Arrange.
-            var random = new FixedRandom(NearOne);
+            var random = new FixedRandom(RandomSamples.NearOne);
 
             // Act.
             float actual = RandomExtensionMethods.NextSingle(random);
@@ -55,58 +41,19 @@ namespace Acolyte.Tests.Basic.Randomness
             Assert.Equal(0.99999994F, actual);
         }
 
-        [Fact]
-        public void NextSingle_MaxValueOnly_ScalesFromZero()
+        [Theory]
+        [ClassData(typeof(NextSingleMaxValueCases))]
+        public void NextSingle_MaxValueOnly_ScalesSampleFromZero(
+            string scenario, double sample, float max, float expected)
         {
             // Arrange.
-            var random = new FixedRandom(0.5);
+            var random = new FixedRandom(sample);
 
             // Act.
-            float actual = RandomExtensionMethods.NextSingle(random, 2.0F);
+            float actual = RandomExtensionMethods.NextSingle(random, max);
 
             // Assert.
-            Assert.Equal(1.0F, actual);
-        }
-
-        [Fact]
-        public void NextSingle_MaxValueOnly_ExcludesRoundedUpperBound()
-        {
-            // Arrange.
-            var random = new FixedRandom(NearOne);
-
-            // Act.
-            float actual = RandomExtensionMethods.NextSingle(random, 2.0F);
-
-            // Assert.
-            Assert.Equal(1.9999999F, actual);
-        }
-
-        [Fact]
-        public void NextSingle_AdjacentNegativeBounds_ReturnsLowerBound()
-        {
-            // Arrange.
-            const float min = -1.0000001F;
-            var random = new FixedRandom(NearOne);
-
-            // Act.
-            float actual = RandomExtensionMethods.NextSingle(random, min, -1.0F);
-
-            // Assert.
-            Assert.Equal(min, actual);
-        }
-
-        [Fact]
-        public void NextSingle_ZeroUpperBound_ExcludesZero()
-        {
-            // Arrange.
-            const float min = -float.Epsilon;
-            var random = new FixedRandom(NearOne);
-
-            // Act.
-            float actual = RandomExtensionMethods.NextSingle(random, min, 0.0F);
-
-            // Assert.
-            Assert.Equal(min, actual);
+            AssertSample(scenario, expected, actual);
         }
 
         [Fact]
@@ -131,85 +78,32 @@ namespace Acolyte.Tests.Basic.Randomness
 
         #region NextDouble Tests
 
-        [Fact]
-        public void NextDouble_ZeroSample_ReturnsLowerBound()
+        [Theory]
+        [ClassData(typeof(NextDoubleBoundsCases))]
+        public void NextDouble_WithBounds_ScalesSampleBelowUpperBound(
+            string scenario, double sample, double min, double max, double expected)
         {
             // Arrange.
-            const double min = 3.0;
-            var random = new FixedRandom(0.0);
+            var random = new FixedRandom(sample);
 
             // Act.
-            double actual = RandomExtensionMethods.NextDouble(random, min, 7.0);
+            double actual = RandomExtensionMethods.NextDouble(random, min, max);
 
             // Assert.
-            Assert.Equal(min, actual);
+            AssertSample(scenario, expected, actual);
         }
 
         [Fact]
         public void NextDouble_MaxValueOnly_ReturnsMidpointFromZero()
         {
             // Arrange.
-            var random = new FixedRandom(0.5);
+            var random = new FixedRandom(RandomSamples.Half);
 
             // Act.
             double actual = RandomExtensionMethods.NextDouble(random, 10.0);
 
             // Assert.
             Assert.Equal(5.0, actual);
-        }
-
-        [Fact]
-        public void NextDouble_FullRange_ReturnsFiniteMidpoint()
-        {
-            // Arrange.
-            var random = new FixedRandom(0.5);
-
-            // Act.
-            double actual = RandomExtensionMethods.NextDouble(random, double.MinValue, double.MaxValue);
-
-            // Assert.
-            Assert.Equal(0.0, actual);
-        }
-
-        [Fact]
-        public void NextDouble_NearOneSample_ExcludesRoundedUpperBound()
-        {
-            // Arrange.
-            var random = new FixedRandom(NearOne);
-
-            // Act.
-            double actual = RandomExtensionMethods.NextDouble(random, 1.0, 2.0);
-
-            // Assert.
-            Assert.Equal(1.9999999999999998, actual);
-        }
-
-        [Fact]
-        public void NextDouble_AdjacentNegativeBounds_ReturnsLowerBound()
-        {
-            // Arrange.
-            const double min = -1.0000000000000002;
-            var random = new FixedRandom(NearOne);
-
-            // Act.
-            double actual = RandomExtensionMethods.NextDouble(random, min, -1.0);
-
-            // Assert.
-            Assert.Equal(min, actual);
-        }
-
-        [Fact]
-        public void NextDouble_ZeroUpperBound_ExcludesZero()
-        {
-            // Arrange.
-            const double min = -double.Epsilon;
-            var random = new FixedRandom(NearOne);
-
-            // Act.
-            double actual = RandomExtensionMethods.NextDouble(random, min, 0.0);
-
-            // Assert.
-            Assert.Equal(min, actual);
         }
 
         [Fact]
@@ -232,6 +126,11 @@ namespace Acolyte.Tests.Basic.Randomness
         #endregion
 
         #region Helper Methods
+
+        private static void AssertSample<T>(string scenario, T expected, T actual) where T : struct, IEquatable<T>
+        {
+            Assert.True(expected.Equals(actual), $"{scenario}: expected {expected:R}, got {actual:R}.");
+        }
 
         private sealed class FixedRandom : Random
         {

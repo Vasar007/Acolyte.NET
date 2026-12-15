@@ -6,19 +6,28 @@ namespace Acolyte.Tests.Threading
 {
     internal static class ConcurrentCalls
     {
+        public const int CallCount = 200_000;
+        private const int WorkerCount = 4;
+        private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(10);
+
         public static async Task RunAsync(int count, Action<int> action)
         {
-            const int workers = 4;
-            using var start = new Barrier(workers);
-            var tasks = new Task[workers];
-            for (int i = 0; i < workers; ++i)
+            using var start = new Barrier(WorkerCount);
+            var tasks = new Task[WorkerCount];
+            for (int i = 0; i < WorkerCount; ++i)
             {
-                int first = i * count / workers;
-                int end = (i + 1) * count / workers;
+                int first = i * count / WorkerCount;
+                int end = (i + 1) * count / WorkerCount;
                 tasks[i] = Task.Factory.StartNew(
                     () =>
                     {
-                        start.SignalAndWait();
+                        if (!start.SignalAndWait(StartTimeout))
+                        {
+                            throw new TimeoutException(
+                                $"The worker for [{first}, {end}) waited {StartTimeout} for all {WorkerCount} workers."
+                            );
+                        }
+
                         for (int index = first; index < end; ++index)
                         {
                             action(index);
