@@ -79,6 +79,21 @@ namespace Acolyte.Tests.Ranges
         }
 
         [Fact]
+        public void StartsWith_Int64_ReturnsTheRequestedNumberOfConsecutiveKeys()
+        {
+            // Arrange.
+            const long firstKey = 1L;
+            const int count = 50;
+            var expected = Enumerable.Range((int) firstKey, count).Select(key => (long) key);
+
+            // Act.
+            var keys = RangeFactory.StartsWith(firstKey, count).Take(count + 1);
+
+            // Assert.
+            Assert.Equal(expected, keys);
+        }
+
+        [Fact]
         public void StartsWith_Single_ShouldCountPastTheLastConsecutiveInteger()
         {
             // Arrange.
