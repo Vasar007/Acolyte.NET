@@ -108,7 +108,7 @@ namespace Acolyte.Tests.Collections.Concurrent
 
         #region Helper Methods
 
-        private static void RunDuringWrite<T>(T item, Action<Func<T>> write, Action competingOperation)
+        internal static void RunDuringWrite<T>(T item, Action<Func<T>> write, Action competingOperation)
         {
             Exception? error = null;
             var worker = new Thread(() => error = Record.Exception(competingOperation))

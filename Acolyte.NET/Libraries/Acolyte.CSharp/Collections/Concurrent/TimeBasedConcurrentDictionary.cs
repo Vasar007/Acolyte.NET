@@ -270,16 +270,22 @@ namespace Acolyte.Collections.Concurrent
         public TValue AddOrUpdate([DisallowNull] TKey key, TValue addValue,
             Func<TKey, TValue, TValue> updateValueFactory)
         {
-            return AddOrUpdate(key, _ => addValue, updateValueFactory);
+            return AddOrUpdateCore(key, addValue, null, updateValueFactory);
         }
 
         /// <inheritdoc />
         public TValue AddOrUpdate([DisallowNull] TKey key, Func<TKey, TValue> addValueFactory,
             Func<TKey, TValue, TValue> updateValueFactory)
         {
+            addValueFactory.ThrowIfNull(nameof(addValueFactory));
+            return AddOrUpdateCore(key, default!, addValueFactory, updateValueFactory);
+        }
+
+        private TValue AddOrUpdateCore(TKey key, TValue addValue,
+            Func<TKey, TValue>? addValueFactory, Func<TKey, TValue, TValue> updateValueFactory)
+        {
             CleanupExpiredObjects();
             key.ThrowIfNullValue(nameof(key));
-            addValueFactory.ThrowIfNull(nameof(addValueFactory));
             updateValueFactory.ThrowIfNull(nameof(updateValueFactory));
 
             // Factories can block or call back into this dictionary. Run them outside the lock.
@@ -288,11 +294,11 @@ namespace Acolyte.Collections.Concurrent
                 if (_dictionary.TryGetValue(key, out var current))
                 {
                     TValue updated = updateValueFactory(key, current);
-                    if (TryUpdateCore(key, updated, current)) return updated;
+                    if (TryUpdateCore(key, updated, current, fromFactory: true)) return updated;
                 }
                 else
                 {
-                    TValue added = addValueFactory(key);
+                    TValue added = addValueFactory is null ? addValue : addValueFactory(key);
                     if (_dictionary.TryAdd(key, added)) return added;
                 }
             }
@@ -365,13 +371,20 @@ namespace Acolyte.Collections.Concurrent
         public bool TryUpdate([DisallowNull] TKey key, TValue newValue, TValue comparisonValue)
         {
             CleanupExpiredObjects();
-            return TryUpdateCore(key, newValue, comparisonValue);
+            return TryUpdateCore(key, newValue, comparisonValue, fromFactory: false);
         }
 
-        private bool TryUpdateCore(TKey key, TValue newValue, TValue comparisonValue)
+        private bool TryUpdateCore(TKey key, TValue newValue, TValue comparisonValue, bool fromFactory)
         {
             lock (_mutationLock)
             {
+                // A factory must not overwrite a new instance that compares equal to the old one.
+                if (fromFactory && !typeof(TValue).IsValueType &&
+                    (!_dictionary.TryGetValue(key, out var current) || !ReferenceEquals(current, comparisonValue)))
+                {
+                    return false;
+                }
+
                 if (!_dictionary.TryUpdate(key, newValue, comparisonValue)) return false;
                 ++_revision;
                 return true;

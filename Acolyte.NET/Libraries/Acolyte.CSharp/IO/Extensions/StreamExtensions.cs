@@ -24,6 +24,12 @@ namespace Acolyte.IO
         {
             stream.ThrowIfNull(nameof(stream));
 
+            if (!stream.CanRead)
+            {
+                if (!stream.CanWrite && !stream.CanSeek) throw new ObjectDisposedException(nameof(stream));
+                throw new NotSupportedException("The source stream does not support reading.");
+            }
+
             if (seekToBegin)
             {
                 if (!stream.CanSeek)

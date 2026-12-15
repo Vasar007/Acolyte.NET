@@ -13,6 +13,30 @@ namespace Acolyte.Tests.IO
         }
 
         [Fact]
+        public void SaveToFile_UnreadableStream_PreservesTheExistingFile()
+        {
+            // Arrange.
+            const string original = "Keep this content.";
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(path, original);
+                using var stream = new GZipStream(Stream.Null, CompressionMode.Compress);
+
+                // Act.
+                var save = () => stream.SaveToFile(path, overwrite: true);
+
+                // Assert.
+                Assert.Throws<NotSupportedException>(save);
+                Assert.Equal(original, File.ReadAllText(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void SaveToFile_WhenSeekThrows_ShouldPreserveTheExistingFile()
         {
             // Arrange.

@@ -67,7 +67,7 @@ namespace Acolyte.Ranges
                 nameof(count), (BigInteger) float.MinValue, (BigInteger) float.MaxValue
             );
 
-            for (int i = 0; i < count; ++i) yield return start + i;
+            for (int i = 0; i < count; ++i) yield return (float) ((double) start + i);
         }
 
         public static IEnumerable<float> For(float start, float end)

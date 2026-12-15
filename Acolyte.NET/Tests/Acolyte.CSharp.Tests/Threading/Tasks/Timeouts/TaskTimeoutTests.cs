@@ -347,6 +347,31 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
         }
 
         [Fact]
+        public async Task AwaitWithTimeout_CancellationExceptionAsFault_PreservesFaultedState()
+        {
+            // Arrange.
+            var source = new TaskCompletionSource<int>();
+            var error = new OperationCanceledException();
+            Task task = source.Task;
+            var timeout = Timeout.InfiniteTimeSpan;
+
+            // Act.
+            Task pending = task.AwaitWithTimeoutAsync(timeout);
+            Task<int> pendingResult = source.Task.AwaitWithTimeoutAndExceptionAsync(timeout);
+            source.SetException(error);
+            Task completed = task.AwaitWithTimeoutAsync(timeout);
+            Task<int> completedResult = source.Task.AwaitWithTimeoutAndExceptionAsync(timeout);
+
+            // Assert.
+            foreach (Task wait in new[] { pending, pendingResult, completed, completedResult })
+            {
+                await AssertCompletesAsync(wait);
+                Assert.Same(error, await Assert.ThrowsAsync<OperationCanceledException>(() => wait));
+                Assert.True(wait.IsFaulted);
+            }
+        }
+
+        [Fact]
         public async Task AwaitWithTimeout_InvalidDelay_PreservesValidationOrder()
         {
             // Arrange.

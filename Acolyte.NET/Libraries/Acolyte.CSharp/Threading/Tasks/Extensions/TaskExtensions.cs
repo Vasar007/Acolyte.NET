@@ -463,7 +463,7 @@ namespace Acolyte.Threading.Tasks
             // Only this overload validates the delay before it checks for a completed task.
             return task is { IsCompleted: true } && IsDelayValidOnAllRuntimes(timeout)
                 ? task
-                : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: false);
+                : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: false).Unwrap();
         }
 
         public static Task AwaitWithTimeoutAndExceptionAsync(this Task task, TimeSpan timeout,
@@ -471,22 +471,22 @@ namespace Acolyte.Threading.Tasks
         {
             return task is { IsCompleted: true }
                 ? task
-                : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: true);
+                : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: true).Unwrap();
         }
 
-        private static async Task WaitWithTimeoutAsync(Task task, TimeSpan timeout,
+        private static async Task<Task> WaitWithTimeoutAsync(Task task, TimeSpan timeout,
             CancellationToken cancellationToken, bool throwOnTimeout)
         {
             task.ThrowIfNullDiscard(nameof(task));
 
             if (await CompletedBeforeTimeoutAsync(task, timeout, cancellationToken).ConfigureAwait(false))
             {
-                await task.ConfigureAwait(false);
+                // Awaiting a faulted task here can turn an OperationCanceledException into cancellation.
+                return task;
             }
-            else if (throwOnTimeout)
-            {
-                throw new TimeoutException();
-            }
+
+            if (throwOnTimeout) throw new TimeoutException();
+            return Task.CompletedTask;
         }
 
         public static Task<T?> AwaitWithTimeoutAsync<T>(this Task<T> task, TimeSpan timeout,
@@ -510,18 +510,18 @@ namespace Acolyte.Threading.Tasks
         {
             return task is { IsCompleted: true } && fallbackFactory is not null
                 ? task
-                : WaitWithTimeoutAsync(task, timeout, fallbackFactory, cancellationToken);
+                : WaitWithTimeoutAsync(task, timeout, fallbackFactory, cancellationToken).Unwrap();
         }
 
-        private static async Task<T> WaitWithTimeoutAsync<T>(Task<T> task, TimeSpan timeout,
+        private static async Task<Task<T>> WaitWithTimeoutAsync<T>(Task<T> task, TimeSpan timeout,
             Func<T>? fallbackFactory, CancellationToken cancellationToken)
         {
             task.ThrowIfNullDiscard(nameof(task));
             fallbackFactory.ThrowIfNull(nameof(fallbackFactory));
 
             return await CompletedBeforeTimeoutAsync(task, timeout, cancellationToken).ConfigureAwait(false)
-                ? await task.ConfigureAwait(false)
-                : fallbackFactory();
+                ? task
+                : Task.FromResult(fallbackFactory());
         }
 
         private static bool IsDelayValidOnAllRuntimes(TimeSpan timeout)

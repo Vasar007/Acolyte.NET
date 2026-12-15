@@ -38,6 +38,56 @@ namespace Acolyte.Tests.Collections.Concurrent
         }
 
         [Fact]
+        public void TryGetValue_ReplacementDuringFinalExpirationCheck_KeepsTheNewInstance()
+        {
+            // Arrange.
+            var now = DateTime.UtcNow;
+            var expired = new Entry(now.AddDays(-1));
+            var fresh = new Entry(now);
+            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
+            {
+                [1] = expired,
+            };
+            expired.OnRead = () => expired.OnRead = () => dictionary[1] = fresh;
+
+            // Act.
+            bool found = dictionary.TryGetValue(1, out var current);
+
+            // Assert.
+            Assert.True(found);
+            Assert.Same(fresh, current);
+        }
+
+        [Fact]
+        public void AddOrUpdate_EqualReplacementDuringFactory_PreservesTheRefresh()
+        {
+            // Arrange.
+            var now = DateTime.UtcNow;
+            var initial = new Entry(now);
+            var fresh = new Entry(now);
+            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime)
+            {
+                [1] = initial,
+            };
+            Entry Update(int key, Entry current)
+            {
+                if (ReferenceEquals(current, initial))
+                {
+                    initial.Created = now.AddDays(-1);
+                    dictionary[key] = fresh;
+                }
+                return current;
+            }
+
+            // Act.
+            var result = dictionary.AddOrUpdate(1, initial, Update);
+
+            // Assert.
+            Assert.Same(fresh, result);
+            Assert.Same(fresh, dictionary[1]);
+        }
+
+        [Fact]
         public void Count_ReplacementThroughDictionaryInterface_KeepsFreshValue()
         {
             // Arrange.
@@ -78,6 +128,29 @@ namespace Acolyte.Tests.Collections.Concurrent
             // Assert.
             Assert.True(found);
             Assert.False(dictionary.ContainsKey(2));
+        }
+
+        [Fact]
+        public void AddOrUpdate_AbsentThenPresent_UsesOnlyTheMatchingFactory()
+        {
+            // Arrange.
+            var now = DateTime.UtcNow;
+            var first = new Entry(now);
+            var second = new Entry(now, id: 2);
+            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(LifeTime);
+
+            // Act.
+            var added = dictionary.AddOrUpdate(1, _ => first, (_, _) => throw new InvalidOperationException());
+            var updated = dictionary.AddOrUpdate(
+                1,
+                _ => throw new InvalidOperationException(),
+                (_, current) => ReferenceEquals(current, first) ? second : throw new InvalidOperationException()
+            );
+
+            // Assert.
+            Assert.Same(first, added);
+            Assert.Same(second, updated);
+            Assert.Same(second, dictionary[1]);
         }
 
         [Fact]

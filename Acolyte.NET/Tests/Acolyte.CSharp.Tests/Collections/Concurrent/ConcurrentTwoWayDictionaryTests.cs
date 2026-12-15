@@ -27,6 +27,20 @@ namespace Acolyte.Tests.Collections.Concurrent
         #region Add Tests
 
         [Fact]
+        public void Add_ClearBetweenInsertions_LeavesBothMapsEmpty()
+        {
+            AssertClearDuringWrite(dictionary => dictionary.Add(Key, Value));
+        }
+
+        [Fact]
+        public void GetOrAddValue_ClearBetweenInsertions_LeavesBothMapsEmpty()
+        {
+            AssertClearDuringWrite(
+                dictionary => dictionary.GetOrAddValue(Key, _ => Value, TwoWayDictionaryAddFlags.None)
+            );
+        }
+
+        [Fact]
         public void Add_DuplicateKey_RejectsTheNewValue()
         {
             // Arrange.
@@ -199,6 +213,7 @@ namespace Acolyte.Tests.Collections.Concurrent
             var add = () => dictionary.GetOrAddValue(Key, _ => stream, TwoWayDictionaryAddFlags.None);
 
             // Act & Assert.
+            Assert.Throws<NotSupportedException>(() => dictionary.Add(Key, stream));
             Assert.Throws<NotSupportedException>(add);
             Assert.True(stream.CanRead);
             Assert.Empty(dictionary);
@@ -209,6 +224,29 @@ namespace Acolyte.Tests.Collections.Concurrent
         #endregion
 
         #region Helper Methods
+
+        private static void AssertClearDuringWrite(Action<ConcurrentTwoWayDictionary<string, int>> add)
+        {
+            var comparer = new ValueComparer();
+            var dictionary = new ConcurrentTwoWayDictionary<string, int>(comparer);
+            ConcurrentCollectionTests.RunDuringWrite(
+                Value,
+                start =>
+                {
+                    comparer.OnHash = () =>
+                    {
+                        if (!dictionary.ContainsKey(Key)) return;
+                        comparer.OnHash = null;
+                        start();
+                    };
+                    add(dictionary);
+                },
+                dictionary.Clear
+            );
+
+            Assert.False(dictionary.ContainsKey(Key));
+            Assert.False(dictionary.ContainsValue(Value));
+        }
 
         private void AssertOriginalPair()
         {

@@ -82,13 +82,13 @@ namespace Acolyte.Tests.Ranges
         public void StartsWith_Single_ShouldCountPastTheLastConsecutiveInteger()
         {
             // Arrange.
-            const int count = (int) SingleLimit + 1;
+            const int count = (int) SingleLimit + 2;
 
             // Act.
-            int actual = RangeFactory.StartsWith(0f, count).Take(count + 1).Count();
+            var last = RangeFactory.StartsWith(-1f, count).Skip(count - 2).Take(3).ToArray();
 
             // Assert.
-            Assert.Equal(count, actual);
+            Assert.Equal(new[] { SingleLimit - 1, SingleLimit }, last);
         }
     }
 }
