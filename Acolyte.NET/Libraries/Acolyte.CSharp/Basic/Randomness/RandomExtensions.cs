@@ -193,7 +193,8 @@ namespace Acolyte.Basic.Randomness
                 );
             }
 
-            double value = ScaleSample(random.NextDouble(), minValue, maxValue);
+            // Compare the rounded result. An extended x86 intermediate can round up to maxValue.
+            double value = (double) ScaleSample(random.NextDouble(), minValue, maxValue);
             return value >= maxValue ? PreviousDouble(maxValue) : value;
         }
 

@@ -78,7 +78,8 @@ namespace Acolyte.Ranges
                 yield return item;
                 if (item == end) yield break;
 
-                float next = item + 1;
+                // Round before comparing. The x86 JIT can keep extra precision until the next yield.
+                float next = (float) (item + 1);
                 if (next == item) yield break;
                 item = next;
             }
@@ -109,7 +110,7 @@ namespace Acolyte.Ranges
                 yield return item;
                 if (item == end) yield break;
 
-                double next = item + 1;
+                double next = (double) (item + 1);
                 if (next == item) yield break;
                 item = next;
             }
