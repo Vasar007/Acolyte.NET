@@ -2,7 +2,7 @@
 
 ![Acolyte.NET](Media/AcolyteIcon.png)
 
-[NuGet](https://www.nuget.org/packages/Acolyte.NET) · [Builds](https://ci.appveyor.com/project/Vasar007/acolyte-net/branch/develop) · [Releases](https://github.com/Vasar007/Acolyte.NET/releases) · [FOSSA](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET?ref=badge_shield)
+[NuGet](https://www.nuget.org/packages/Acolyte.NET) · [Builds](https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml) · [Releases](https://github.com/Vasar007/Acolyte.NET/releases) · [FOSSA](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET?ref=badge_shield)
 
 Acolyte.NET provides C# and F# helpers for sequences, argument checks and asynchronous work.
 For example, `MinMax` finds both ends of a range in one pass.
@@ -39,7 +39,7 @@ The `Acolyte.NET` package brings in both libraries.
 ## Build and test the source
 
 The [example package version](Acolyte.Examples/Directory.Build.props) can differ from the [current source](Acolyte.NET/Libraries).
-To try a change on `develop`, run the library tests.
+Start each branch from `master` and open a pull request to `master`. Run the library tests before you submit a change.
 
 To run both test targets on Windows, use a current .NET SDK, the .NET 8 runtime and .NET Framework 4.7.2 or later.
 The [build properties](Acolyte.NET/Directory.Build.props) define the library and test targets.
