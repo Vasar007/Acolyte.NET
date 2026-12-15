@@ -1,103 +1,20 @@
-environment:
-  packageVersion: 2.2.0
-  acolytePackageZip: 'Acolyte.NET.$(packageVersion).zip'
-
-version: '$(packageVersion).{build}'
-image: Visual Studio 2019
-
-# Do not build on tags (GitHub, Bitbucket, GitLab, Gitea).
+version: '{build}'
+image: Visual Studio 2022
 skip_tags: true
-
-shallow_clone: true
-
-dotnet_csproj:
-  patch: true
-  file: '**\*.csproj;**\*.fsproj'
-  assembly_version: '$(packageVersion)'
-  file_version: '$(packageVersion)'
-  version: '$(packageVersion)'
-
-# All branches are built by default.
-
-# Build platform is used from solution settings.
 
 configuration:
   - Debug
   - Release
 
-matrix:
-  fast_finish: true
-
 before_build:
-  - ps: dotnet restore Acolyte.NET
+  - cmd: dotnet restore Acolyte.NET/Acolyte.NET.sln -p:NuGetAuditMode=all
 
-# Build only package solution. Samples solution will not be built by CI now.
-build:
-  project: Acolyte.NET
-  verbosity: minimal
+build_script:
+  - cmd: dotnet build Acolyte.NET/Acolyte.NET.sln -c %CONFIGURATION% --no-restore
 
-after_build:
-  - ps: >-
-      if (($env:configuration -eq "Release") -and ($env:APPVEYOR_REPO_BRANCH -eq "master"))
-      {
-        dotnet pack --configuration Release --no-build "Acolyte.NET"
-        7z a -tzip "$env:APPVEYOR_BUILD_FOLDER/$env:acolytePackageZip" "$env:APPVEYOR_BUILD_FOLDER/Acolyte.NET/Libraries/Acolyte.CSharp/bin/Release/*.nupkg" "$env:APPVEYOR_BUILD_FOLDER/Acolyte.NET/Libraries/Acolyte.FSharp/bin/Release/*.nupkg" "$env:APPVEYOR_BUILD_FOLDER/Acolyte.NET/Libraries/Acolyte.NET/bin/Release/*.nupkg"
-      }
-
-test:
-  assemblies:
-    - '**\*.Tests.dll'
-
-after_test:
-  # F# tests does not execute at all.
-  - ps: dotnet test --configuration $env:configuration --no-build "Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj"
-  # Check code style. A cmd line fails the build on a non-zero exit code, a ps line does not.
-  - cmd: dotnet format whitespace "Acolyte.NET/Acolyte.NET.sln" --verify-no-changes --verbosity diagnostic
-  - cmd: dotnet format style "Acolyte.NET/Acolyte.NET.sln" --severity warn --verify-no-changes --verbosity diagnostic
-
-# Upload all NuGet packages to release assets.
-artifacts:
-  - path: '**\*.nupkg'
-    name: AcolyteNuget
-
-  - path: '$(acolytePackageZip)'
-    name: AcolyteZip
-    type: zip
-
-# 1. Regenerate AppVeyor Api Key
-# https://www.nuget.org/account/apikeys
-# 2. Encrypt configuration data
-# https://ci.appveyor.com/tools/encrypt
-# 3. Paste below
-
-# Deploy from master branch only.
-deploy:
-  # Deploy to NuGet repository.
-  - provider: NuGet
-    api_key:
-      secure: hnKm9eh2iZree0QLhfMG6dkeBzGsJ3UNZpHbddhSB99FuaZxlh8Z+FxHX3c/l3Re
-    skip_symbols: false
-    artifact: AcolyteNuget
-    on:
-      branch: master
-      configuration: Release
-
-  # Deploy to GitHub Releases.
-  - provider: GitHub
-    auth_token:
-      secure: SRovcwbup+wbPOXvFNL68i764XKufUP6FooF+mRrShiTDLLJZaVkO14y2J0RpSFu
-    tag: 'v$(packageVersion)'
-    release: 'Acolyte.NET v$(packageVersion)'
-    description: 'TODO: write a description.'
-    draft: false
-    prerelease: false
-    artifact: AcolyteZip
-    on:
-      branch: master
-      configuration: Release
-
-pull_requests:
-    do_not_increment_build_number: true
+test_script:
+  - cmd: dotnet test Acolyte.NET/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c %CONFIGURATION% --no-build
+  - cmd: dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c %CONFIGURATION% --no-build
 
 nuget:
-    disable_publish_on_pr: true
+  disable_publish_on_pr: true

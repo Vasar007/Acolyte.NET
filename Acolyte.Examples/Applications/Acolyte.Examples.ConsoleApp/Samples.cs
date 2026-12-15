@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Acolyte.Assertions;
 using Acolyte.Common;
-using Acolyte.Collections;
+using Acolyte.Linq;
 using Acolyte.Threading;
 
 namespace Acolyte.Examples.ConsoleApp

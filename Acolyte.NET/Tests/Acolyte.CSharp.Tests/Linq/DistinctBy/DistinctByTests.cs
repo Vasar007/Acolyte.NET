@@ -1,18 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Acolyte.Functions;
 using Acolyte.Linq;
-using Acolyte.Ranges;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
-using Acolyte.Tests.Creators;
+using Acolyte.Tests.Helpers.Generators.Linq;
 using Xunit;
+using Enumerable = System.Linq.Enumerable;
 
 namespace Acolyte.Tests.Linq.DistinctBy
 {
     public sealed partial class DistinctByTests
     {
+        private const int KeyCount = 50;
+
         public DistinctByTests()
         {
         }
@@ -28,7 +29,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
 
             // Act & Assert.
             Assert.Throws<ArgumentNullException>(
-                "source", () => nullValue!.DistinctBy(discardKeySelector).ToList()
+                "source", () => nullValue!.DistinctBy(discardKeySelector)
             );
         }
 
@@ -36,12 +37,12 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_ForNullKeySelector_ShouldFail()
         {
             // Arrange.
-            IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
+            IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
             const Func<int, bool>? keySelector = null;
 
             // Act & Assert.
             Assert.Throws<ArgumentNullException>(
-                "keySelector", () => emptyCollection.DistinctBy(keySelector!).ToList()
+                "keySelector", () => emptyCollection.DistinctBy(keySelector!)
             );
         }
 
@@ -53,7 +54,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_ForEmptyCollection_ShouldDoNothing()
         {
             // Arrange.
-            IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
+            IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
             Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
 
             // Act.
@@ -65,70 +66,49 @@ namespace Acolyte.Tests.Linq.DistinctBy
 
         #endregion
 
-        #region Predefined Values
+        #region First Item Per Key
 
         [Fact]
-        public void DistinctBy_ForPredefinedCollection_ShouldSelectUniqueItemsByKeySelector()
+        public void DistinctBy_UniqueKeys_PreservesSourceOrder()
         {
             // Arrange.
-            IReadOnlyList<int> predefinedCollection = new[] { 1, 2, 3 };
-
-            var range = CreateRange();
-            Func<int, long> keySelector = item => MapToValueInRange(item, range);
-            var expectedResult = GetExpectedResult(predefinedCollection, keySelector);
+            var source = new[] { 3, 1, 2 };
 
             // Act.
-            var actualResult = predefinedCollection.DistinctBy(keySelector);
+            var actual = source.DistinctBy(GetKey);
 
             // Assert.
-            Assert.Equal(expectedResult, actualResult);
+            Assert.Equal(source, actual);
         }
-
-        #endregion
-
-        #region Some Values
 
         [Theory]
         [ClassData(typeof(PositiveTestCases))]
-        public void DistinctBy_ForCollectionWithSomeItems_ShouldSelectUniqueItemsByKeySelector(
-            int count)
+        public void DistinctBy_CyclicKeys_ReturnsTheFirstCycleInOrder(int count)
         {
             // Arrange.
-            IReadOnlyList<int> collectionWithSomeItems =
-                TestDataCreator.CreateRandomInt32List(count);
-
-            var range = CreateRange();
-            Func<int, long> keySelector = item => MapToValueInRange(item, range);
-            var expectedResult = GetExpectedResult(collectionWithSomeItems, keySelector);
+            var source = Enumerable.ToArray(Enumerable.Range(1, count));
+            var expected = Enumerable.Take(source, KeyCount);
 
             // Act.
-            var actualResult = collectionWithSomeItems.DistinctBy(keySelector);
+            var actual = source.DistinctBy(GetKey);
 
             // Assert.
-            Assert.Equal(expectedResult, actualResult);
+            Assert.Equal(expected, actual);
         }
 
-        #endregion
-
-        #region Random Values
-
         [Fact]
-        public void DistinctBy_ForCollectionWithRandomSize_ShouldSelectUniqueItemsByKeySelector()
+        public void DistinctBy_MixedValues_MatchesFirstItemsInGroupOrder()
         {
             // Arrange.
-            int count = TestDataCreator.GetRandomCountNumber();
-            IReadOnlyList<int> collectionWithRandomSize =
-                TestDataCreator.CreateRandomInt32List(count);
-
-            var range = CreateRange();
-            Func<int, long> keySelector = item => MapToValueInRange(item, range);
-            var expectedResult = GetExpectedResult(collectionWithRandomSize, keySelector);
+            var source = SequenceInputs.MixedValues();
+            Assert.True(source.Count > KeyCount, "The sample must contain repeated keys.");
+            var expected = Enumerable.Select(Enumerable.GroupBy(source, GetKey), group => Enumerable.First(group));
 
             // Act.
-            var actualResult = collectionWithRandomSize.DistinctBy(keySelector);
+            var actual = source.DistinctBy(GetKey);
 
             // Assert.
-            Assert.Equal(expectedResult, actualResult);
+            Assert.Equal(expected, actual);
         }
 
         #endregion
@@ -136,16 +116,35 @@ namespace Acolyte.Tests.Linq.DistinctBy
         #region Extended Logical Coverage
 
         [Fact]
-        public void DistinctBy_ShouldLookWholeCollectionToSelectUniqueItemsByKeySelector()
+        public void DistinctBy_AfterReadingOneItem_RestartsFromTheFirstKey()
+        {
+            // Arrange.
+            var source = new[] { 3, 5, 4, 2 };
+            var expected = new[] { source[0], source[2] };
+            var query = source.DistinctBy(NumberParityFunction.IsEven);
+
+            // Act.
+            bool hasItems = Enumerable.Any(query);
+            var firstPass = Enumerable.ToArray(query);
+            var secondPass = Enumerable.ToArray(query);
+
+            // Assert.
+            Assert.True(hasItems);
+            Assert.Equal(expected, firstPass);
+            Assert.Equal(expected, secondPass);
+        }
+
+        [Fact]
+        public void DistinctBy_DuplicateKeys_ReadsTheSourceOnce()
         {
             // Arrange.
             IReadOnlyList<int> collection = new[] { 1, 2, 3, 4, 4 };
             var explosive = ExplosiveEnumerable.CreateNotExplosive(collection);
             Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
-            var expectedResult = GetExpectedResult(collection, keySelector).ToList();
+            var expectedResult = new[] { collection[0], collection[1] };
 
             // Act.
-            var actualResult = explosive.DistinctBy(keySelector).ToList();
+            var actualResult = explosive.DistinctBy(keySelector).ToReadOnlyList();
 
             // Assert.
             CustomAssert.True(explosive.VerifyOnceEnumerateWholeCollection(collection));
@@ -154,34 +153,9 @@ namespace Acolyte.Tests.Linq.DistinctBy
 
         #endregion
 
-        #region Private Methods
+        #region Helper Methods
 
-        private static IEnumerable<TSource> GetExpectedResult<TSource, TKey>(
-            IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
-        {
-            var seenKeys = new HashSet<TKey>();
-            foreach (TSource element in source)
-            {
-                if (seenKeys.Add(keySelector(element))) yield return element;
-            }
-        }
-
-        private static IReadOnlyList<long> CreateRange()
-        {
-            const int rangeCount = 50;
-            IEnumerable<long> range = RangeFactory.StartsWith(1L, rangeCount);
-            return range.ToList();
-        }
-
-        private static long MapToValueInRange(int sourceItem, IReadOnlyList<long> range)
-        {
-            if (sourceItem < 0)
-            {
-                sourceItem = -sourceItem;
-            }
-
-            return range[sourceItem % range.Count];
-        }
+        private static long GetKey(int item) => Math.Abs((long) item) % KeyCount;
 
         #endregion
     }

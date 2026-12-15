@@ -1,199 +1,147 @@
 ﻿module Acolyte.Functional.Tests.Utils.CastAsTests
 
+open Acolyte.Functional
 open Acolyte.Functional.Tests.Cases.Utils.CastAs
 open Acolyte.Functional.Tests.Helpers
 open Acolyte.Tests.Collections
-open Acolyte.Tests.Creators
-open FsUnit.Xunit
 open Xunit
 
-
-// Note: using array in tests to allow work with null reference.
-
-/// region: Null Values
-
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<int32> >>)>]
-let public ``"castAs" can process null reference``
-    (parameters: TestCaseParameters< array<int32>, array<int32> >) =
+[<Fact>]
+let ``castAs returns null for a null array of the target type`` () =
     // Arrange.
-    let (nullValue: array<int32>) = null
+    let source: int array = null
 
     // Act.
-    let actualResult = parameters.ActualFactory nullValue
+    let actual = Utils.castAs<int array> source
 
     // Assert.
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
+    Assert.Null(actual)
 
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<string> >>)>]
-let public ``"castAs" can process null reference with another type``
-    (parameters: TestCaseParameters< array<int32>, array<string> >) =
+[<Fact>]
+let ``castAsOption returns None for a null array of the target type`` () =
     // Arrange.
-    let (nullValue: array<int32>) = null
+    let source: int array = null
 
     // Act.
-    let actualResult = parameters.ActualFactory nullValue
+    let actual = Utils.castAsOption<int array> source
 
     // Assert.
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
+    Assert.True(actual.IsNone)
 
-/// endregion
-
-/// region: Empty Values
-
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<int32> >>)>]
-let public ``"castAs" converts non-null empty object to the specified type``
-    (parameters: TestCaseParameters< array<int32>, array<int32> >) =
+[<Fact>]
+let ``castAs returns null for a null array of another type`` () =
     // Arrange.
-    // Force array creation because "sameAs" can fail with pure "Array.empty" value
-    let arrayAsEnumerable = Array.empty |> Seq.toArray
+    let source: int array = null
 
     // Act.
-    let actualResult = parameters.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAs<string array> source
 
     // Assert.
-    actualResult |> should not' Null
-    actualResult.IsSome |> should be True
-    actualResult.Value |> should sameAs arrayAsEnumerable
+    Assert.Null(actual)
 
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<string> >>)>]
-let public ``If "castAs" cannot convert empty object to the specified type, it returns the null reference``
-    (parameters: TestCaseParameters< array<int32>, array<string> >) =
+[<Fact>]
+let ``castAsOption returns None for a null array of another type`` () =
     // Arrange.
-    let arrayAsEnumerable = Array.empty
+    let source: int array = null
 
     // Act.
-    let actualResult = parameters.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAsOption<string array> source
 
     // Assert.
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
+    Assert.True(actual.IsNone)
 
-/// endregion
-
-/// region: Predefined Values
-
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<int32> >>)>]
-let public ``"castAs" converts non-null object with predefined items to the specified type``
-    (parameters: TestCaseParameters< array<int32>, array<int32> >) =
+[<Theory; ClassData(typeof<ArrayCases>)>]
+let ``castAs keeps the original integer array`` input count =
     // Arrange.
-    let arrayAsEnumerable = [| 1..3 |]
+    let source = FsTestDataCreator.createCastArray input count
 
     // Act.
-    let actualResult = parameters.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAs<int array> source
 
     // Assert.
-    actualResult |> should not' Null
-    actualResult.IsSome |> should be True
-    actualResult.Value |> should sameAs arrayAsEnumerable
+    Assert.NotNull(actual)
+    Assert.Same(source, actual)
 
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<string> >>)>]
-let public ``If "castAs" cannot convert object with predefined items to the specified type, it returns the null reference``
-    (parameters: TestCaseParameters< array<int32>, array<string> >) =
+[<Theory; ClassData(typeof<ArrayCases>)>]
+let ``castAsOption wraps the original integer array in Some`` input count =
     // Arrange.
-    let arrayAsEnumerable = [| 1..3 |]
+    let source = FsTestDataCreator.createCastArray input count
 
     // Act.
-    let actualResult = parameters.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAsOption<int array> source
 
     // Assert.
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
+    Assert.True(actual.IsSome)
+    Assert.NotNull(actual.Value)
+    Assert.Same(source, actual.Value)
 
-/// endregion
-
-/// region: Some Values
-
-[<Theory>]
-[<ClassData(typeof<CastAsWithPositiveTestCases< array<int32>, array<int32> >>)>]
-let public ``"castAs" converts non-null object with some items to the specified type``
-    (parameters: TestCaseParametersWithCount< array<int32>, array<int32> >) =
+[<Theory; ClassData(typeof<ArrayCases>)>]
+let ``castAs rejects an integer array for a string array target`` input count =
     // Arrange.
-    let arrayAsEnumerable = FsTestDataCreator.createRandomInt32Array parameters.Count
+    let source = FsTestDataCreator.createCastArray input count
 
     // Act.
-    let actualResult = parameters.Common.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAs<string array> source
 
     // Assert.
-    actualResult |> should not' Null
-    actualResult.IsSome |> should be True
-    actualResult.Value |> should sameAs arrayAsEnumerable
+    Assert.Null(actual)
 
-[<Theory>]
-[<ClassData(typeof<CastAsWithPositiveTestCases< array<int32>, array<string> >>)>]
-let public ``If "castAs" cannot convert object with some items to the specified type, it returns the null reference``
-    (parameters: TestCaseParametersWithCount< array<int32>, array<string> >) =
-    let arrayAsEnumerable = FsTestDataCreator.createRandomInt32Array parameters.Count
-
-    // Act.
-    let actualResult = parameters.Common.ActualFactory arrayAsEnumerable
-
-    // Assert.
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
-
-/// endregion
-
-/// region: Random Values
-
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<int32> >>)>]
-let public ``"castAs" converts non-null object with random items to the specified type``
-    (parameters: TestCaseParameters< array<int32>, array<int32> >) =
+[<Theory; ClassData(typeof<ArrayCases>)>]
+let ``castAsOption rejects an integer array for a string array target`` input count =
     // Arrange.
-    let count = TestDataCreator.GetRandomCountNumber()
-    let arrayAsEnumerable = FsTestDataCreator.createRandomInt32Array count
+    let source = FsTestDataCreator.createCastArray input count
 
     // Act.
-    let actualResult = parameters.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAsOption<string array> source
 
     // Assert.
-    actualResult |> should not' Null
-    actualResult.IsSome |> should be True
-    actualResult.Value |> should sameAs arrayAsEnumerable
+    Assert.True(actual.IsNone)
 
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< array<int32>, array<string> >>)>]
-let public ``If "castAs" cannot convert object with random items to the specified type, it returns the null reference``
-    (parameters: TestCaseParameters< array<int32>, array<string> >) =
+[<Fact>]
+let ``castAs rejects an incompatible sequence without requesting an enumerator`` () =
     // Arrange.
-    let count = TestDataCreator.GetRandomCountNumber()
-    let arrayAsEnumerable = FsTestDataCreator.createRandomInt32Array count
+    let source = ExplosiveEnumerable.CreateNotExplosive([| 1..4 |])
 
     // Act.
-    let actualResult = parameters.ActualFactory arrayAsEnumerable
+    let actual = Utils.castAs<string array> source
 
     // Assert.
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
+    CustomAssert.True(source.VerifyNoIterationsNoGetEnumeratorCalls())
+    Assert.Null(actual)
 
-/// endregion
-
-/// region: Extended Logical Coverage
-
-// We cast value, not iterate it. So, we can only have test for failed cast case.
-
-[<Theory>]
-[<ClassData(typeof<CastAsTestCases< seq<int32>, array<string> >>)>]
-let public ``"castAs" should only try to cast (i.g. change type) of value without iteration in case of failure``
-    (parameters: TestCaseParameters< seq<int32>, array<string> >) =
+[<Fact>]
+let ``castAsOption rejects an incompatible sequence without requesting an enumerator`` () =
     // Arrange.
-    let collection = [| 1..4 |]
-    let explosive = ExplosiveEnumerable.CreateNotExplosive(collection)
+    let source = ExplosiveEnumerable.CreateNotExplosive([| 1..4 |])
 
     // Act.
-    let actualResult = parameters.ActualFactory (explosive |> seq)
+    let actual = Utils.castAsOption<string array> source
 
     // Assert.
-    CustomAssert.True(explosive.VerifyNoIterationsNoGetEnumeratorCalls())
-    actualResult |> should be Null
-    actualResult.IsNone |> should be True
+    CustomAssert.True(source.VerifyNoIterationsNoGetEnumeratorCalls())
+    Assert.True(actual.IsNone)
 
-/// endregion
+[<Fact>]
+let ``castAs accepts a sequence interface without requesting an enumerator`` () =
+    // Arrange.
+    let source = ExplosiveEnumerable.CreateNotExplosive([| 1..4 |])
+
+    // Act.
+    let actual = Utils.castAs<seq<int>> source
+
+    // Assert.
+    CustomAssert.True(source.VerifyNoIterationsNoGetEnumeratorCalls())
+    Assert.Same(source, actual)
+
+[<Fact>]
+let ``castAsOption accepts a sequence interface without requesting an enumerator`` () =
+    // Arrange.
+    let source = ExplosiveEnumerable.CreateNotExplosive([| 1..4 |])
+
+    // Act.
+    let actual = Utils.castAsOption<seq<int>> source
+
+    // Assert.
+    CustomAssert.True(source.VerifyNoIterationsNoGetEnumeratorCalls())
+    Assert.True(actual.IsSome)
+    Assert.Same(source, actual.Value)

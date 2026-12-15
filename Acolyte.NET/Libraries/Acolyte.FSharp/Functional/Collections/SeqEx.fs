@@ -22,8 +22,10 @@ let public skipSafe count (source: seq<'T>) =
             yield enumerator.Current
     }
 
+/// <summary>
+/// Yields the source elements on demand, then yields the new item.
+/// </summary>
 let public appendSingleton item source =
     Throw.checkIfNull source (nameof source)
 
-    source
-        |> Seq.append (Seq.singleton item)
+    Seq.append source (Seq.singleton item)

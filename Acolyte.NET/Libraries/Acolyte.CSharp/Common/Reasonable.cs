@@ -29,16 +29,20 @@ namespace Acolyte.Common
             ? throw new InvalidOperationException($"{nameof(Value)} property was null.")
             : Value;
 
-        public object Reason { get; }
-
-        public string ReasonString => Reason.ToString();
+        public string Reason { get; }
 
         public string FormattedString => ToString();
+
+        public bool IsNull => Value is null;
+
+        public bool HasValue => !IsNull;
+
+        public bool IsDefault => Equals(Value, default(T));
 
 
         public Reasonable(
             T? value,
-            object reason)
+            string reason)
         {
             Value = value;
             Reason = reason.ThrowIfNull(nameof(reason));
@@ -71,11 +75,8 @@ namespace Acolyte.Common
         /// <inheritdoc />
         public bool Equals(Reasonable<T> other)
         {
-            if (!Reason.Equals(other.Reason)) return false;
-
-            return Value is null
-                ? other.Value is null
-                : Value.Equals(other.Value);
+            return Equals(Reason, other.Reason)
+                && Equals(Value, other.Value);
         }
 
         #endregion
@@ -142,27 +143,44 @@ namespace Acolyte.Common
 
     public static class Reasonable
     {
+        public const string OkReason = "Ok";
+
         public static Reasonable<T> Ok<T>(T? value)
         {
-            return Wrap(value, "Ok");
+            return Wrap(value, OkReason);
+        }
+
+        public static Reasonable<T> Wrap<T>(T? value, string reason)
+        {
+            return new Reasonable<T>(value, reason);
         }
 
         public static Reasonable<T> Wrap<T>(T? value, string reasonFormat, params object[] args)
         {
+            return Wrap(value, FormatReason(reasonFormat, args));
+        }
+
+        public static Reasonable<T?> WrapAsNullable<T>(T value, string reasonFormat,
+            params object[] args)
+            where T : struct
+        {
+            return Wrap<T?>(value, FormatReason(reasonFormat, args));
+        }
+
+        private static string FormatReason(string reasonFormat, params object[] args)
+        {
             if (args.IsNullOrEmpty())
             {
-                return new Reasonable<T>(value, reasonFormat);
+                return reasonFormat;
             }
-            else
-            {
-                var reason = new FormatString(reasonFormat, args);
-                return new Reasonable<T>(value, reason);
-            }
+
+            var formatted = new FormatString(reasonFormat, args);
+            return formatted.ToString();
         }
 
         public static Reasonable<T1> Wrap<T1, T2>(T1 value, Reasonable<T2> reasonable)
         {
-            return new Reasonable<T1>(value, reasonable.Reason);
+            return Wrap(value, reasonable.Reason);
         }
 
         public static Reasonable<bool> And(this Reasonable<bool> self, Reasonable<bool> other)
@@ -193,9 +211,27 @@ namespace Acolyte.Common
                 : other();
         }
 
-        public static Reasonable<bool> Not(Reasonable<bool> reasonable)
+        public static Reasonable<bool> Not(this Reasonable<bool> reasonable)
         {
-            return new Reasonable<bool>(!reasonable.Value, reasonable.Reason);
+            return Wrap(!reasonable.Value, reasonable.Reason);
+        }
+
+        public static Reasonable<T> Because<T>(this T? value, string reason)
+        {
+            return Wrap(value, reason);
+        }
+
+        public static Reasonable<T> AsReasonable<T>(this T value)
+        {
+            return Ok(value);
+        }
+
+        public static Reasonable<TResult> Select<TSource, TResult>(this Reasonable<TSource> self,
+            Func<TSource?, TResult> selector)
+        {
+            selector.ThrowIfNull(nameof(selector));
+
+            return new Reasonable<TResult>(selector(self.Value), self.Reason);
         }
     }
 }

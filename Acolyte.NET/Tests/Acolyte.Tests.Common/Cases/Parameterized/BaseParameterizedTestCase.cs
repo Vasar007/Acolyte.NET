@@ -9,17 +9,17 @@ namespace Acolyte.Tests.Cases.Parameterized
 {
     public abstract class BaseParameterizedTestCase<TData> : IEnumerable<object?[]>
     {
-        private readonly bool _flattenValueTuple;
+        public bool FlattenValueTuple { get; }
 
 
         protected BaseParameterizedTestCase(
             bool flattenValueTuple)
         {
-            _flattenValueTuple = flattenValueTuple;
+            FlattenValueTuple = flattenValueTuple;
         }
 
         protected BaseParameterizedTestCase()
-            : this(flattenValueTuple: false)
+            : this(TestConstants.DefaultFlattenValueTuple)
         {
         }
 
@@ -32,7 +32,7 @@ namespace Acolyte.Tests.Cases.Parameterized
             IEnumerable<TData> values = GetValues();
 
             // Special case: unwrap ValueTuple and create object array with arguments.
-            if (_flattenValueTuple)
+            if (FlattenValueTuple)
             {
                 Type dataType = typeof(TData);
                 bool shouldFlattenValueTuple = dataType.IsValueTupleType();
@@ -40,12 +40,12 @@ namespace Acolyte.Tests.Cases.Parameterized
                 {
                     string message =
                         $"Failed to flatten values because type " +
-                        $"'{dataType.FullName}' is not value tuple.";
+                        $"[{dataType.FullName}] is not value tuple.";
                     throw new InvalidOperationException(message);
                 }
 
                 return values
-                    .Select(value => value!.GetPublicInstanceFields().ToArray())
+                    .Select(value => value!.EnumeratePublicInstanceFields().ToArray())
                     .GetEnumerator();
             }
 

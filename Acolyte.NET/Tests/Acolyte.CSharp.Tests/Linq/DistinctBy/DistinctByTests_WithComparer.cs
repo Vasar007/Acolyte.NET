@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Acolyte.Functions;
 using Acolyte.Linq;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
-using Acolyte.Tests.Creators;
+using Acolyte.Tests.Helpers.Generators.Linq;
 using Acolyte.Tests.Mocked;
 using Xunit;
+using Enumerable = System.Linq.Enumerable;
 
 namespace Acolyte.Tests.Linq.DistinctBy
 {
@@ -25,7 +25,8 @@ namespace Acolyte.Tests.Linq.DistinctBy
 
             // Act & Assert.
             Assert.Throws<ArgumentNullException>(
-                "source", () => nullValue!.DistinctBy(discardKeySelector, keyComparer).ToList()
+                "source",
+                () => nullValue!.DistinctBy(discardKeySelector, keyComparer)
             );
             keyComparer.VerifyNoCalls();
         }
@@ -34,13 +35,14 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_WithComparer_ForNullKeySelector_ShouldFail()
         {
             // Arrange.
-            IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
+            IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
             const Func<int, bool>? keySelector = null;
             var keyComparer = MockEqualityComparer<bool>.Default;
 
             // Act & Assert.
             Assert.Throws<ArgumentNullException>(
-                "keySelector", () => emptyCollection.DistinctBy(keySelector!, keyComparer).ToList()
+                "keySelector",
+                () => emptyCollection.DistinctBy(keySelector!, keyComparer)
             );
             keyComparer.VerifyNoCalls();
         }
@@ -49,18 +51,15 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_WithComparer_ForNullComparer_ShouldUseDefaultComparer()
         {
             // Arrange.
-            int count = TestDataCreator.GetRandomPositiveSmallCountNumber();
-            IReadOnlyList<int> collectionWithRandomSize =
-                TestDataCreator.CreateRandomInt32List(count);
-            Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
-            var expectedResult = GetExpectedResult(collectionWithRandomSize, keySelector);
+            var source = new[] { 5, 3, 8, 2 };
+            var expected = new[] { source[0], source[2] };
 
             // Act.
-            var actualResult = collectionWithRandomSize.DistinctBy(keySelector, keyComparer: null);
+            var actualResult = source.DistinctBy(NumberParityFunction.IsEven, keyComparer: null);
 
             // Assert.
             Assert.NotNull(actualResult);
-            Assert.Equal(expectedResult, actualResult);
+            Assert.Equal(expected, actualResult);
         }
 
         #endregion
@@ -71,7 +70,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_WithComparer_ForEmptyCollection_ShouldDoNothing()
         {
             // Arrange.
-            IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
+            IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
             Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
             var keyComparer = MockEqualityComparer<bool>.Default;
 
@@ -85,76 +84,54 @@ namespace Acolyte.Tests.Linq.DistinctBy
 
         #endregion
 
-        #region Predefined Values
+        #region First Item Per Key
 
         [Fact]
-        public void DistinctBy_WithComparer_ForPredefinedCollection_ShouldSelectUniqueItemsByKeySelector()
+        public void DistinctBy_WithComparer_UniqueKeys_PreservesSourceOrder()
         {
             // Arrange.
-            IReadOnlyList<int> predefinedCollection = new[] { 1, 2, 3 };
-
-            var range = CreateRange();
-            Func<int, long> keySelector = item => MapToValueInRange(item, range);
-            var keyComparer = MockEqualityComparer.SetupDefaultFor(range);
-            var expectedResult = GetExpectedResult(predefinedCollection, keySelector);
+            var source = new[] { 3, 1, 2 };
+            var comparer = SequenceInputs.KeyComparer(KeyCount);
 
             // Act.
-            var actualResult = predefinedCollection.DistinctBy(keySelector, keyComparer);
+            var actual = source.DistinctBy(GetKey, comparer);
 
             // Assert.
-            Assert.Equal(expectedResult, actualResult);
-            keyComparer.VerifyGetHashCodeCallsOnceForEach(predefinedCollection);
+            Assert.Equal(source, actual);
+            comparer.VerifyGetHashCodeCallsOnceForEach(source);
         }
-
-        #endregion
-
-        #region Some Values
 
         [Theory]
         [ClassData(typeof(PositiveTestCases))]
-        public void DistinctBy_WithComparer_ForCollectionWithSomeItems_ShouldSelectUniqueItemsByKeySelector(
-            int count)
+        public void DistinctBy_WithComparer_CyclicKeys_ReturnsTheFirstCycleInOrder(int count)
         {
             // Arrange.
-            IReadOnlyList<int> collectionWithSomeItems =
-               TestDataCreator.CreateRandomInt32List(count);
-
-            var range = CreateRange();
-            Func<int, long> keySelector = item => MapToValueInRange(item, range);
-            var keyComparer = MockEqualityComparer.SetupDefaultFor(range);
-            var expectedResult = GetExpectedResult(collectionWithSomeItems, keySelector);
+            var source = Enumerable.ToArray(Enumerable.Range(1, count));
+            var expected = Enumerable.Take(source, KeyCount);
+            var comparer = SequenceInputs.KeyComparer(KeyCount);
 
             // Act.
-            var actualResult = collectionWithSomeItems.DistinctBy(keySelector, keyComparer);
+            var actual = source.DistinctBy(GetKey, comparer);
 
             // Assert.
-            Assert.Equal(expectedResult, actualResult);
-            keyComparer.VerifyGetHashCodeCallsOnceForEach(collectionWithSomeItems);
+            Assert.Equal(expected, actual);
+            comparer.VerifyGetHashCodeCallsOnceForEach(source);
         }
 
-        #endregion
-
-        #region Random Values
-
         [Fact]
-        public void DistinctBy_WithComparer_ForCollectionWithRandomSize_ShouldSelectUniqueItemsByKeySelector()
+        public void DistinctBy_WithComparer_MixedValues_MatchesFirstItemsInGroupOrder()
         {
             // Arrange.
-            int count = TestDataCreator.GetRandomCountNumber();
-            IReadOnlyList<int> collectionWithRandomSize =
-                TestDataCreator.CreateRandomInt32List(count);
-
-            var range = CreateRange();
-            Func<int, long> keySelector = item => MapToValueInRange(item, range);
-            // Use default comparer to avoid long running tests.
-            var keyComparer = EqualityComparer<long>.Default;
-            var expectedResult = GetExpectedResult(collectionWithRandomSize, keySelector);
+            var source = SequenceInputs.MixedValues();
+            Assert.True(source.Count > KeyCount, "The sample must contain repeated keys.");
+            var expected = Enumerable.Select(Enumerable.GroupBy(source, GetKey), group => Enumerable.First(group));
+            var comparer = EqualityComparer<long>.Default;
 
             // Act.
-            var actualResult = collectionWithRandomSize.DistinctBy(keySelector, keyComparer);
+            var actual = source.DistinctBy(GetKey, comparer);
 
             // Assert.
-            Assert.Equal(expectedResult, actualResult);
+            Assert.Equal(expected, actual);
         }
 
         #endregion
@@ -162,14 +139,36 @@ namespace Acolyte.Tests.Linq.DistinctBy
         #region Extended Logical Coverage
 
         [Fact]
-        public void DistinctBy_WithComparer_ShouldLookWholeCollectionToSelectUniqueItemsByKeySelector()
+        public void DistinctBy_WithOverlappingEnumerations_ShouldKeepSeparateKeys()
+        {
+            // Arrange.
+            var source = new[] { "ab", "AC", "bc" };
+            var expected = new[] { source[0], source[2] };
+            var query = source.DistinctBy(item => item[0].ToString(), StringComparer.OrdinalIgnoreCase);
+
+            // Act.
+            using var first = query.GetEnumerator();
+            Assert.True(first.MoveNext());
+            var second = query.ToReadOnlyList();
+
+            // Assert.
+            Assert.Equal(expected, second);
+            Assert.Equal(expected[0], first.Current);
+            Assert.True(first.MoveNext());
+            Assert.Equal(expected[1], first.Current);
+            Assert.False(first.MoveNext());
+            Assert.Equal(expected, query);
+        }
+
+        [Fact]
+        public void DistinctBy_WithComparer_DuplicateKeys_ReadsTheSourceOnce()
         {
             // Arrange.
             IReadOnlyList<int> collection = new[] { 1, 2, 3, 4, 4 };
             var explosive = ExplosiveEnumerable.CreateNotExplosive(collection);
             Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
             var keyComparer = MockEqualityComparer<bool>.Default;
-            var expectedResult = GetExpectedResult(collection, keySelector);
+            var expectedResult = new[] { collection[0], collection[1] };
 
             // Act.
             var actualResult = explosive.DistinctBy(keySelector, keyComparer);

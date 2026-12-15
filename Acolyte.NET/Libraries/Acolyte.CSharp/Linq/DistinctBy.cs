@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Acolyte.Assertions;
 
 namespace Acolyte.Linq
@@ -8,9 +7,12 @@ namespace Acolyte.Linq
     public static partial class EnumerableExtensions
     {
         /// <summary>
-        /// Returns distinct by key elements from a sequence by using a specified
-        /// <see cref="IEqualityComparer{TKey}" /> to compare keys.
+        /// Returns the first element for each key in source order.
         /// </summary>
+        /// <remarks>
+        /// The call validates its arguments immediately. Each enumeration reads the source again
+        /// and tracks its own keys. A partial read does not consume keys from a later pass.
+        /// </remarks>
         /// <typeparam name="TSource">
         /// The type of the elements of <paramref name="source" />.
         /// </typeparam>
@@ -37,16 +39,23 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
              IEqualityComparer<TKey>? keyComparer)
         {
-            // Null check for "source" parameter is provided by "Enumerable.Where" method.
             keySelector.ThrowIfNull(nameof(keySelector));
+            source.ThrowIfNull(nameof(source));
 
-            var seenKeys = new HashSet<TKey>(keyComparer);
-            return source.Where(item => seenKeys.Add(keySelector(item)));
+            return Enumerate();
+
+            IEnumerable<TSource> Enumerate()
+            {
+                var seenKeys = new HashSet<TKey>(keyComparer);
+                foreach (var item in source)
+                {
+                    if (seenKeys.Add(keySelector(item))) yield return item;
+                }
+            }
         }
 
         /// <summary>
-        /// Returns distinct by key elements from a sequence by using the default equality comparer
-        /// to compare values.
+        /// Returns the first element for each key in source order, using the default key comparer.
         /// </summary>
         /// <typeparam name="TSource">
         /// The type of the elements of <paramref name="source" />.

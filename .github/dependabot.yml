@@ -5,9 +5,9 @@ updates:
   - package-ecosystem: "nuget"
     # Look for NuGet dependency info from the solution directory.
     directory: "/Acolyte.NET"
-    # Check the nuget registry for updates every day (weekdays).
+    # Check the nuget registry for updates: daily/weekly/monthly.
     schedule:
-      interval: "daily"
+      interval: "monthly"
     open-pull-requests-limit: 5
     # Specify additional information for NuGet pull requests.
     labels:
@@ -18,6 +18,3 @@ updates:
       - "Vasar007"
     reviewers:
       - "Vasar007"
-    # Raise pull requests for version updates
-    # to NuGet against the "develop" branch.
-    target-branch: "develop"
