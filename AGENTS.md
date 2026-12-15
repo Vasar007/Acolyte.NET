@@ -1,30 +1,15 @@
 # AGENTS.md
 
-This file provides guidance to coding agents when working with code in this repository.
+Run all commands from the repository root.
 
-## Project Overview
+## Projects
 
-**Acolyte.NET** — a helper library of classes, static helpers, and extension methods for everyday .NET work. Published as three NuGet packages: `Acolyte.CSharp`, `Acolyte.FSharp`, and the umbrella `Acolyte.NET` (which depends on the other two).
+Acolyte.NET provides C# and F# helpers. The `Acolyte.NET` package depends on both `Acolyte.CSharp` and `Acolyte.FSharp`.
+The packages use the icons in `Media/`.
 
-## Repo Layout Quirk
-
-This repo holds **two solutions**, both nested one level below the repo root:
-
-- `Acolyte.NET/Acolyte.NET.sln` — the package solution; the only one CI builds and ships.
-- `Acolyte.Examples/Acolyte.Examples.sln` — consumer examples (currently `Acolyte.Examples.ConsoleApp`). CI does **not** build this; it depends on the published NuGet package version pinned in `Acolyte.Examples/Directory.Build.props` (`AcolyteNETPackageVersion`), not on project references.
-
-`dotnet` commands accept the folder name (e.g. `dotnet restore Acolyte.NET`) — that resolves to the `.sln` inside.
-
-| Path                                          | What lives there                                                   |
-|-----------------------------------------------|--------------------------------------------------------------------|
-| `Acolyte.NET/Libraries/Acolyte.CSharp/`       | C# extension methods and helpers (the bulk of the library)         |
-| `Acolyte.NET/Libraries/Acolyte.FSharp/`       | F# functional helpers (`.fsproj`)                                  |
-| `Acolyte.NET/Libraries/Acolyte.NET/`          | Umbrella meta-package that bundles the C# + F# libs                |
-| `Acolyte.NET/Tests/Acolyte.CSharp.Tests/`     | xUnit + Moq tests for the C# lib                                   |
-| `Acolyte.NET/Tests/Acolyte.FSharp.Tests/`     | xUnit + Unquote tests for the F# lib (`.fsproj`)                   |
-| `Acolyte.NET/Tests/Acolyte.Tests.Common/`     | Shared test helpers (referenced by both test projects)             |
-| `Acolyte.Examples/`                           | Standalone example solution; not built by CI                       |
-| `Media/`                                      | Package icon assets (included in the .nupkg)                       |
+- `Acolyte.NET/Acolyte.NET.sln` contains the libraries under `Libraries/` and the tests under `Tests/`.
+- `Acolyte.Examples/Acolyte.Examples.sln` contains the console app. It consumes NuGet packages.
+- The C# tests use xUnit and Moq. The F# tests use xUnit and Unquote. Both use the shared test helpers in `Acolyte.Tests.Common`.
 
 ## Build and test
 
@@ -51,9 +36,11 @@ dotnet pack Acolyte.NET/Acolyte.NET.sln -c Release --no-build -o artifacts
 Start a short branch from `master` for each issue. Open a PR to `master` with the template in `.github/pull_request_template.md`.
 GitHub Actions runs the build and CodeQL. Dependabot targets the default branch. A normal push or PR must never publish a package.
 
-## Skills That Apply Here
+## Library conventions
 
-This is a C# + F# library repo, so a subset of the personal-marketplace `dotnet-backend-dev` skills applies — primarily `generate-xml-docs`, `create-exception`, `create-primitive-wrapper`, and `create-tests` (xUnit / Moq / Unquote — not NUnit / FluentAssertions, despite the skill description). The repo does **not** use NSwag, EF Core, Mapperly, ASP.NET Core, NSwag, Clean-Architecture-with-DDD layering, configuration options, session logging, or external service clients — do not apply those skills or force their patterns into this codebase. Public API surface should keep its existing extension-method / static-helper shape.
+Keep extension methods and static helpers consistent with the public API.
+Follow the existing C# conventions for XML comments, exceptions and primitive wrappers.
+Use the test framework of the project that you change. Avoid application layers and web service conventions in this library.
 
 ## Local files
 
