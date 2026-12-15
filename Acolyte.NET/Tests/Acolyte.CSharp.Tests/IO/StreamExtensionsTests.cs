@@ -1,87 +1,81 @@
 ﻿using System;
 using System.IO;
-using System.IO.Compression;
 using Acolyte.IO;
+using Acolyte.Tests.Helpers.IO;
+using Acolyte.Tests.Helpers.Stubs.IO;
 using Xunit;
 
 namespace Acolyte.Tests.IO
 {
-    public sealed class StreamExtensionsTests : IDisposable
+    public sealed class StreamExtensionsTests
     {
         private const string OriginalContent = "Keep this content.";
 
         private readonly byte[] _source = { 1, 2, 3 };
-        private readonly string _path;
 
         public StreamExtensionsTests()
         {
-            _path = Path.GetTempFileName();
-        }
-
-        public void Dispose()
-        {
-            File.Delete(_path);
         }
 
         [Fact]
         public void SaveToFile_UnreadableStream_PreservesTheExistingFile()
         {
             // Arrange.
-            File.WriteAllText(_path, OriginalContent);
-            using var stream = new GZipStream(Stream.Null, CompressionMode.Compress);
+            using var destination = TemporaryDestination.WithContent(OriginalContent);
+            using var stream = StreamSources.Unreadable();
 
             // Act.
-            var save = () => stream.SaveToFile(_path, overwrite: true);
+            var save = () => stream.SaveToFile(destination.Path, overwrite: true);
 
             // Assert.
             Assert.Throws<NotSupportedException>(save);
-            Assert.Equal(OriginalContent, File.ReadAllText(_path));
+            Assert.Equal(OriginalContent, File.ReadAllText(destination.Path));
         }
 
         [Fact]
         public void SaveToFile_WhenSeekThrows_ShouldPreserveTheExistingFile()
         {
             // Arrange.
-            File.WriteAllText(_path, OriginalContent);
-            using var stream = new FailingSeekStream();
+            using var destination = TemporaryDestination.WithContent(OriginalContent);
+            using var stream = StreamSources.WithFailingSeek();
 
             // Act.
-            var save = () => stream.SaveToFile(_path, overwrite: true, seekToBegin: true);
+            var save = () => stream.SaveToFile(destination.Path, overwrite: true, seekToBegin: true);
 
             // Assert.
             Assert.Throws<IOException>(save);
-            Assert.Equal(OriginalContent, File.ReadAllText(_path));
+            Assert.Equal(OriginalContent, File.ReadAllText(destination.Path));
         }
 
         [Fact]
         public void SaveToFile_ForNonSeekableStream_ShouldLeaveThePathUnused()
         {
             // Arrange.
-            File.Delete(_path);
-            using var stream = new GZipStream(Stream.Null, CompressionMode.Decompress);
+            using var destination = TemporaryDestination.Missing();
+            using var stream = StreamSources.NonSeekable();
 
             // Act.
-            var save = () => stream.SaveToFile(_path, overwrite: false, seekToBegin: true);
+            var save = () => stream.SaveToFile(destination.Path, overwrite: false, seekToBegin: true);
 
             // Assert.
             Assert.Throws<NotSupportedException>(save);
-            Assert.False(File.Exists(_path));
+            Assert.False(File.Exists(destination.Path));
         }
 
         [Fact]
         public void SaveToFile_ExistingFileWithoutOverwrite_RejectsTheWriteAndKeepsTheContent()
         {
             // Arrange.
-            File.WriteAllText(_path, OriginalContent);
+            using var destination = TemporaryDestination.WithContent(OriginalContent);
             const long initialPosition = 1;
-            using var stream = new MemoryStream(_source, writable: false) { Position = initialPosition };
+            using var stream = StreamSources.ReadOnly(_source, position: initialPosition);
 
             // Act.
-            var save = () => stream.SaveToFile(_path);
+            var save = () => stream.SaveToFile(destination.Path);
 
             // Assert.
             Assert.Throws<IOException>(save);
-            Assert.Equal(OriginalContent, File.ReadAllText(_path));
+            Assert.Equal(OriginalContent, File.ReadAllText(destination.Path));
             Assert.Equal(initialPosition, stream.Position);
         }
 
@@ -89,22 +83,14 @@ namespace Acolyte.Tests.IO
         public void SaveToFile_WithSeekToBegin_ShouldCopyTheEntireStream()
         {
             // Arrange.
-            File.WriteAllText(_path, OriginalContent);
-            using var stream = new MemoryStream(_source, writable: false) { Position = 1 };
+            using var destination = TemporaryDestination.WithContent(OriginalContent);
+            using var stream = StreamSources.ReadOnly(_source, position: 1);
 
             // Act.
-            stream.SaveToFile(_path, overwrite: true, seekToBegin: true);
+            stream.SaveToFile(destination.Path, overwrite: true, seekToBegin: true);
 
             // Assert.
-            Assert.Equal(_source, File.ReadAllBytes(_path));
-        }
-
-        private sealed class FailingSeekStream : MemoryStream
-        {
-            public override long Seek(long offset, SeekOrigin loc)
-            {
-                throw new IOException("Cannot rewind the stream.");
-            }
+            Assert.Equal(_source, File.ReadAllBytes(destination.Path));
         }
     }
 }
