@@ -132,12 +132,11 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             var token = new CancellationToken(canceled: true);
 
             // Act.
-            var wait = Task.Run(() => source.Task.ResultWithUnwrappedExceptions(1000, token));
+            var wait = RunOnWorkerAsync(() => source.Task.ResultWithUnwrappedExceptions(1000, token));
 
             // Assert.
             try
             {
-                await AssertCompletesAsync(wait);
                 var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
                 Assert.Equal(token, error.CancellationToken);
             }
@@ -195,7 +194,8 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
             // Act.
             Task<int> wait = source.Task.CancelIfFaulted(sibling);
-            source.SetResult(Result);
+            Assert.False(wait.IsCompleted);
+            await RunOnWorkerAsync(() => source.SetResult(Result));
 
             // Assert.
             await AssertCompletesAsync(wait);
@@ -213,7 +213,8 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
             // Act.
             Task<int> wait = source.Task.CancelIfFaulted(sibling);
-            source.SetException(error);
+            Assert.False(wait.IsCompleted);
+            await RunOnWorkerAsync(() => source.SetException(error));
 
             // Assert.
             await AssertCompletesAsync(wait);
@@ -325,11 +326,16 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             int calls = 0;
 
             // Act.
-            Task<int> wait = source.Task.AwaitWithTimeoutAndFallbackAsync(
-                timeout,
-                () => Interlocked.Increment(ref calls)
-            );
-            source.SetResult(Result);
+            Task<int> wait = null!;
+            await RunOnWorkerAsync(() =>
+            {
+                wait = source.Task.AwaitWithTimeoutAndFallbackAsync(
+                    timeout,
+                    () => Interlocked.Increment(ref calls)
+                );
+                Assert.False(wait.IsCompleted);
+                source.SetResult(Result);
+            });
 
             // Assert.
             await AssertCompletesAsync(wait);
@@ -358,7 +364,7 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
                 source.Task.AwaitWithTimeoutAndExceptionAsync(timeout, token),
                 source.Task.AwaitWithTimeoutAndFallbackAsync(timeout, () => ++calls, token),
             };
-            caller.Cancel();
+            await RunOnWorkerAsync(caller.Cancel);
 
             // Assert.
             foreach (Task wait in waits)
@@ -383,7 +389,9 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             Task failure = task.AwaitWithTimeoutAsync(Timeout.InfiniteTimeSpan);
             Task<int> failedResult = source.Task.AwaitWithTimeoutAndExceptionAsync(TestLimit);
             Task<int> cancellation = canceled.AwaitWithTimeoutAsync(TimeSpan.Zero);
-            source.SetException(error);
+            Assert.False(failure.IsCompleted);
+            Assert.False(failedResult.IsCompleted);
+            await RunOnWorkerAsync(() => source.SetException(error));
 
             // Assert.
             await AssertCompletesAsync(failure);
@@ -405,7 +413,9 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             // Act.
             Task pending = task.AwaitWithTimeoutAsync(timeout);
             Task<int> pendingResult = source.Task.AwaitWithTimeoutAndExceptionAsync(timeout);
-            source.SetException(error);
+            Assert.False(pending.IsCompleted);
+            Assert.False(pendingResult.IsCompleted);
+            await RunOnWorkerAsync(() => source.SetException(error));
             Task completed = task.AwaitWithTimeoutAsync(timeout);
             Task<int> completedResult = source.Task.AwaitWithTimeoutAndExceptionAsync(timeout);
 
@@ -472,11 +482,11 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
         private static async Task AssertTimeoutAsync(Func<Task<int>, int> getResult)
         {
             var source = new TaskCompletionSource<int>();
-            var wait = Task.Run(() => getResult(source.Task));
+            var wait = RunOnWorkerAsync(() => getResult(source.Task));
             try
             {
-                await AssertCompletesAsync(wait);
                 await Assert.ThrowsAsync<TimeoutException>(() => wait);
+                Assert.False(source.Task.IsCompleted);
             }
             finally
             {
@@ -490,6 +500,26 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
             Assert.True(task.IsCanceled);
             Assert.Equal(token, error.CancellationToken);
+        }
+
+        private static async Task RunOnWorkerAsync(Action operation)
+        {
+            // A busy test pool can delay both Task.Run and continuations of a source completed under xUnit.
+            using var started = new ManualResetEventSlim();
+            Task worker = Task.Factory.StartNew(
+                () =>
+                {
+                    started.Set();
+                    operation();
+                },
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default
+            );
+
+            Assert.True(started.Wait(TestLimit));
+            await AssertCompletesAsync(worker);
+            await worker;
         }
 
         private static async Task AssertCompletesAsync(Task task)
