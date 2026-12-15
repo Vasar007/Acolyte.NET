@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Acolyte.Basic.Randomness;
+using Acolyte.Tests.Helpers.Stubs.Randomness;
 using Xunit;
 
 namespace Acolyte.Tests.Basic.Randomness
@@ -19,7 +20,7 @@ namespace Acolyte.Tests.Basic.Randomness
             string scenario, double sample, float min, float max, float expected)
         {
             // Arrange.
-            var random = new FixedRandom(sample);
+            var random = new FixedSampleRandom(sample);
 
             // Act.
             float actual = RandomExtensionMethods.NextSingle(random, min, max);
@@ -32,7 +33,7 @@ namespace Acolyte.Tests.Basic.Randomness
         public void NextSingle_NearOneSample_ReturnsLargestFloatBelowOne()
         {
             // Arrange.
-            var random = new FixedRandom(RandomSamples.NearOne);
+            var random = new FixedSampleRandom(RandomSamples.NearOne);
 
             // Act.
             float actual = RandomExtensionMethods.NextSingle(random);
@@ -47,7 +48,7 @@ namespace Acolyte.Tests.Basic.Randomness
             string scenario, double sample, float max, float expected)
         {
             // Arrange.
-            var random = new FixedRandom(sample);
+            var random = new FixedSampleRandom(sample);
 
             // Act.
             float actual = RandomExtensionMethods.NextSingle(random, max);
@@ -84,7 +85,7 @@ namespace Acolyte.Tests.Basic.Randomness
             string scenario, double sample, double min, double max, double expected)
         {
             // Arrange.
-            var random = new FixedRandom(sample);
+            var random = new FixedSampleRandom(sample);
 
             // Act.
             double actual = RandomExtensionMethods.NextDouble(random, min, max);
@@ -97,7 +98,7 @@ namespace Acolyte.Tests.Basic.Randomness
         public void NextDouble_MaxValueOnly_ReturnsMidpointFromZero()
         {
             // Arrange.
-            var random = new FixedRandom(RandomSamples.Half);
+            var random = new FixedSampleRandom(RandomSamples.Half);
 
             // Act.
             double actual = RandomExtensionMethods.NextDouble(random, 10.0);
@@ -130,21 +131,6 @@ namespace Acolyte.Tests.Basic.Randomness
         private static void AssertSample<T>(string scenario, T expected, T actual) where T : struct, IEquatable<T>
         {
             Assert.True(expected.Equals(actual), $"{scenario}: expected {expected:R}, got {actual:R}.");
-        }
-
-        private sealed class FixedRandom : Random
-        {
-            private readonly double _sample;
-
-            public FixedRandom(double sample)
-            {
-                _sample = sample;
-            }
-
-            public override double NextDouble()
-            {
-                return _sample;
-            }
         }
 
         #endregion

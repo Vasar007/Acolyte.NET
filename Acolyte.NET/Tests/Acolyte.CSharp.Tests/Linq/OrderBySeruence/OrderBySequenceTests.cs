@@ -5,6 +5,7 @@ using Acolyte.Linq;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
 using Acolyte.Tests.Creators;
+using Acolyte.Tests.Helpers.Generators.Linq;
 using MoreLinq;
 using Xunit;
 
@@ -53,7 +54,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             // Arrange.
             IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
             int count = TestDataCreator.GetRandomPositiveSmallCountNumber();
-            IReadOnlyList<int> someOrder = PrepareCollectionToUseInTests(count);
+            IReadOnlyList<int> someOrder = SequenceInputs.UniqueKeys(count);
 
             // Act & Assert.
             var actualResult = emptyCollection.OrderBySequence(someOrder);
@@ -66,7 +67,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
         {
             // Arrange.
             int count = TestDataCreator.GetRandomPositiveSmallCountNumber();
-            IReadOnlyList<int> someSource = PrepareCollectionToUseInTests(count);
+            IReadOnlyList<int> someSource = SequenceInputs.UniqueKeys(count);
             IEnumerable<int> emptyOrder = Enumerable.Empty<int>();
 
             // Act & Assert.
@@ -117,7 +118,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
         {
             // Arrange.
             IReadOnlyList<int> collectionWithSomeItems =
-                PrepareCollectionToUseInTests(count);
+                SequenceInputs.UniqueKeys(count);
             IReadOnlyList<int> randomOrder = collectionWithSomeItems
                 .Shuffle()
                 .ToReadOnlyList();
@@ -137,7 +138,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
         {
             // Arrange.
             IReadOnlyList<int> collectionWithSomeItems =
-                PrepareCollectionToUseInTests(count);
+                SequenceInputs.UniqueKeys(count);
             int orderCount = TestDataCreator.CreateRandomNonNegativeInt32(count);
             IReadOnlyList<int> randomOrder = collectionWithSomeItems
                 .Take(orderCount)
@@ -162,7 +163,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             // Arrange.
             int count = TestDataCreator.GetRandomCountNumber();
             IReadOnlyList<int> collectionWithSomeItems =
-                PrepareCollectionToUseInTests(count);
+                SequenceInputs.UniqueKeys(count);
             IReadOnlyList<int> randomOrder = collectionWithSomeItems
                 .Shuffle()
                 .ToReadOnlyList();
@@ -230,15 +231,6 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
         private static Func<T1, T2, T1> GetSourceResultSelector<T1, T2>()
         {
             return (source, order) => source;
-        }
-
-        private static IReadOnlyList<int> PrepareCollectionToUseInTests(int count)
-        {
-            // Do not use duplicated values for "Enumerable.Join" method (called in
-            // "OrderBySequence").
-            // See https://github.com/dotnet/runtime/issues/55219
-            return Enumerable.Range(0, count)
-                .ToReadOnlyList();
         }
 
         #endregion

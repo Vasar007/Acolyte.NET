@@ -6,6 +6,7 @@ using Acolyte.Linq;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
 using Acolyte.Tests.Creators;
+using Acolyte.Tests.Helpers.Generators.Linq;
 using MoreLinq;
 using Xunit;
 
@@ -94,7 +95,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             // Arrange.
             IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
             int count = TestDataCreator.GetRandomPositiveSmallCountNumber();
-            IReadOnlyList<int> someOrder = PrepareCollectionToUseInTests(count);
+            IReadOnlyList<int> someOrder = SequenceInputs.UniqueKeys(count);
             Func<int, int> sourceKeySelector = IdentityFunction<int>.Instance;
             Func<int, int> orderKeySelector = IdentityFunction<int>.Instance;
 
@@ -111,7 +112,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
         {
             // Arrange.
             int count = TestDataCreator.GetRandomPositiveSmallCountNumber();
-            IReadOnlyList<int> someSource = PrepareCollectionToUseInTests(count);
+            IReadOnlyList<int> someSource = SequenceInputs.UniqueKeys(count);
             IEnumerable<int> emptyOrder = Enumerable.Empty<int>();
             Func<int, int> sourceKeySelector = IdentityFunction<int>.Instance;
             Func<int, int> orderKeySelector = IdentityFunction<int>.Instance;
@@ -178,7 +179,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             Func<int, int> sourceKeySelector = IdentityFunction<int>.Instance;
             Func<int, int> orderKeySelector = IdentityFunction<int>.Instance;
             IReadOnlyList<int> collectionWithSomeItems =
-                PrepareCollectionToUseInTests(count)
+                SequenceInputs.UniqueKeys(count)
                 .Select(sourceKeySelector)
                 .ToReadOnlyList();
             IReadOnlyList<int> sourceOrder = collectionWithSomeItems
@@ -208,7 +209,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             Func<int, int> sourceKeySelector = IdentityFunction<int>.Instance;
             Func<int, int> orderKeySelector = IdentityFunction<int>.Instance;
             IReadOnlyList<int> collectionWithSomeItems =
-                PrepareCollectionToUseInTests(count)
+                SequenceInputs.UniqueKeys(count)
                 .Select(sourceKeySelector)
                 .ToReadOnlyList();
             int orderCount = TestDataCreator.CreateRandomNonNegativeInt32(count);
@@ -243,7 +244,7 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             Func<int, int> sourceKeySelector = IdentityFunction<int>.Instance;
             Func<int, int> orderKeySelector = IdentityFunction<int>.Instance;
             IReadOnlyList<int> collectionWithSomeItems =
-                PrepareCollectionToUseInTests(count)
+                SequenceInputs.UniqueKeys(count)
                 .Select(sourceKeySelector)
                 .ToReadOnlyList();
             IReadOnlyList<int> sourceOrder = collectionWithSomeItems

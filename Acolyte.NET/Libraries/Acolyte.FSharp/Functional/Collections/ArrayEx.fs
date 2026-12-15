@@ -13,6 +13,9 @@ let public skipSafe count (source: array<'T>) =
         |> SeqEx.skipSafe count
         |> Seq.toArray
 
+/// <summary>
+/// Returns a new array with the item after the last source element.
+/// </summary>
 let public appendSingleton item (source: array<'T>) =
     Throw.checkIfNull source (nameof source)
 

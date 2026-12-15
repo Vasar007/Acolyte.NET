@@ -4,6 +4,7 @@ using Acolyte.Functions;
 using Acolyte.Linq;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
+using Acolyte.Tests.Helpers.Generators.Linq;
 using Acolyte.Tests.Mocked;
 using Xunit;
 using Enumerable = System.Linq.Enumerable;
@@ -90,7 +91,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
         {
             // Arrange.
             var source = new[] { 3, 1, 2 };
-            var comparer = CreateKeyComparer();
+            var comparer = SequenceInputs.KeyComparer(KeyCount);
 
             // Act.
             var actual = source.DistinctBy(GetKey, comparer);
@@ -107,7 +108,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
             // Arrange.
             var source = Enumerable.ToArray(Enumerable.Range(1, count));
             var expected = Enumerable.Take(source, KeyCount);
-            var comparer = CreateKeyComparer();
+            var comparer = SequenceInputs.KeyComparer(KeyCount);
 
             // Act.
             var actual = source.DistinctBy(GetKey, comparer);
@@ -121,7 +122,8 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_WithComparer_MixedValues_MatchesFirstItemsInGroupOrder()
         {
             // Arrange.
-            var source = GenerateMixedValues();
+            var source = SequenceInputs.MixedValues();
+            Assert.True(source.Count > KeyCount, "The sample must contain repeated keys.");
             var expected = Enumerable.Select(Enumerable.GroupBy(source, GetKey), group => Enumerable.First(group));
             var comparer = EqualityComparer<long>.Default;
 
@@ -175,16 +177,6 @@ namespace Acolyte.Tests.Linq.DistinctBy
             Assert.Equal(expectedResult, actualResult);
             CustomAssert.True(explosive.VerifyOnceEnumerateWholeCollection(collection));
             keyComparer.VerifyGetHashCodeCallsOnceForEach(collection);
-        }
-
-        #endregion
-
-        #region Helper Methods
-
-        private static MockEqualityComparer<long> CreateKeyComparer()
-        {
-            var keys = Enumerable.Select(Enumerable.Range(0, KeyCount), key => (long) key);
-            return MockEqualityComparer.SetupDefaultFor(keys);
         }
 
         #endregion

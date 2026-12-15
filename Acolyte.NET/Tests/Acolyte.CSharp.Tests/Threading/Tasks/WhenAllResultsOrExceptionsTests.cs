@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Common;
 using Acolyte.Threading.Tasks;
 using Xunit;
+using static Acolyte.Tests.Threading.Tasks.TaskAssertions;
 
 namespace Acolyte.Tests.Threading.Tasks
 {
@@ -15,8 +17,9 @@ namespace Acolyte.Tests.Threading.Tasks
 
         #region WhenAllResultsOrExceptions Tests
 
-        [Fact]
-        public async Task WhenAllResultsOrExceptions_WithValues_KeepsMixedResultsInInputOrder()
+        [Theory]
+        [ClassData(typeof(TaskCollectionCases))]
+        public async Task WhenAllResultsOrExceptions_WithValues_KeepsMixedResultsInInputOrder(TaskCollection input)
         {
             // Arrange.
             const int firstValue = 17;
@@ -25,84 +28,106 @@ namespace Acolyte.Tests.Threading.Tasks
             var failure = new FormatException();
             using var cancellation = new CancellationTokenSource();
             cancellation.Cancel();
+            var token = cancellation.Token;
             var tasks = new[]
             {
                 first.Task,
                 Task.FromException<int>(failure),
-                Task.FromCanceled<int>(cancellation.Token),
+                Task.FromCanceled<int>(token),
                 Task.FromResult(lastValue),
             };
 
             // Act.
-            var pending = TaskHelper.WhenAllResultsOrExceptions(tasks);
-            var enumerable = TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task<int>>) tasks);
-            first.SetResult(firstValue);
+            Task<Result<int, Exception>[]> pending = null!;
+            try
+            {
+                await RunOnWorkerAsync(() => pending = CollectValues(input, tasks));
+                Assert.False(pending.IsCompleted);
+            }
+            finally
+            {
+                first.SetResult(firstValue);
+            }
 
             // Assert.
-            foreach (var results in await Task.WhenAll(pending, enumerable))
-            {
-                Assert.Collection(
-                    results,
-                    result => Assert.Equal(firstValue, result.Ok),
-                    result => Assert.Same(failure, result.Error),
-                    result => AssertCancellation(cancellation.Token, result.Error),
-                    result => Assert.Equal(lastValue, result.Ok)
-                );
-            }
+            await AssertCompletesAsync(pending, $"WhenAllResultsOrExceptions<int> with {input}");
+            Assert.Collection(
+                await pending,
+                result => Assert.Equal(firstValue, result.Ok),
+                result => Assert.Same(failure, result.Error),
+                result => AssertCancellation(token, result.Error),
+                result => Assert.Equal(lastValue, result.Ok)
+            );
         }
 
-        [Fact]
-        public async Task WhenAllResultsOrExceptions_WithoutValues_KeepsMixedResultsInInputOrder()
+        [Theory]
+        [ClassData(typeof(TaskCollectionCases))]
+        public async Task WhenAllResultsOrExceptions_WithoutValues_KeepsMixedResultsInInputOrder(TaskCollection input)
         {
             // Arrange.
             var failure = new FormatException();
             using var cancellation = new CancellationTokenSource();
             cancellation.Cancel();
+            var token = cancellation.Token;
             var tasks = new[]
             {
-                Task.FromCanceled(cancellation.Token),
+                Task.FromCanceled(token),
                 Task.CompletedTask,
                 Task.FromException(failure),
             };
 
             // Act.
-            var array = TaskHelper.WhenAllResultsOrExceptions(tasks);
-            var enumerable = TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task>) tasks);
+            var pending = CollectTasks(input, tasks);
 
             // Assert.
-            foreach (var results in await Task.WhenAll(array, enumerable))
-            {
-                Assert.Collection(
-                    results,
-                    result => AssertCancellation(cancellation.Token, result.Error),
-                    result => Assert.True(result.IsSuccess),
-                    result => Assert.Same(failure, result.Error)
-                );
-            }
+            await AssertCompletesAsync(pending, $"WhenAllResultsOrExceptions with {input}");
+            Assert.Collection(
+                await pending,
+                result => AssertCancellation(token, result.Error),
+                result => Assert.True(result.IsSuccess),
+                result => Assert.Same(failure, result.Error)
+            );
         }
 
-        [Fact]
-        public async Task WhenAllResultsOrExceptions_WithNullTasks_ThrowsArgumentNullException()
+        [Theory]
+        [ClassData(typeof(TaskCollectionCases))]
+        public async Task WhenAllResultsOrExceptions_NullTasksWithValues_RejectsTasks(TaskCollection input)
         {
             // Arrange.
-            var calls = new List<Func<Task>>
-            {
-                () => TaskHelper.WhenAllResultsOrExceptions((Task<int>[]) null!),
-                () => TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task<int>>) null!),
-                () => TaskHelper.WhenAllResultsOrExceptions((Task[]) null!),
-                () => TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task>) null!),
-            };
+            var collect = () => CollectValues(input, null!);
 
             // Act & Assert.
-            foreach (var call in calls)
-            {
-                await Assert.ThrowsAsync<ArgumentNullException>("tasks", call);
-            }
+            await AssertRejectsNullAsync("tasks", collect);
+        }
+
+        [Theory]
+        [ClassData(typeof(TaskCollectionCases))]
+        public async Task WhenAllResultsOrExceptions_NullTasksWithoutValues_RejectsTasks(TaskCollection input)
+        {
+            // Arrange.
+            var collect = () => CollectTasks(input, null!);
+
+            // Act & Assert.
+            await AssertRejectsNullAsync("tasks", collect);
         }
 
         #endregion
 
         #region Helper Methods
+
+        private static Task<Result<int, Exception>[]> CollectValues(TaskCollection input, Task<int>[] tasks)
+        {
+            return input == TaskCollection.Array
+                ? TaskHelper.WhenAllResultsOrExceptions(tasks)
+                : TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task<int>>) tasks);
+        }
+
+        private static Task<Result<NoneResult, Exception>[]> CollectTasks(TaskCollection input, Task[] tasks)
+        {
+            return input == TaskCollection.Array
+                ? TaskHelper.WhenAllResultsOrExceptions(tasks)
+                : TaskHelper.WhenAllResultsOrExceptions((IEnumerable<Task>) tasks);
+        }
 
         private static void AssertCancellation(CancellationToken expected, Exception? error)
         {

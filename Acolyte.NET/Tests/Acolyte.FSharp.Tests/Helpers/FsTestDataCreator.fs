@@ -2,6 +2,7 @@
 
 open Acolyte.Tests.Creators
 open Acolyte.Functional
+open Acolyte.Functional.Tests.Cases.Utils.CastAs
 
 
 /// region: Create String List
@@ -48,17 +49,19 @@ let internal createRandomOptionStringArray (count: int32) =
 
 /// region: Create Int32 List
 
-let internal createRandomInt32Seq (count: int32) =
-    TestDataCreator.CreateRandomInt32List count
-        |> seq
-
 let internal createRandomInt32List (count: int32) =
     TestDataCreator.CreateRandomInt32List count
         |> Seq.toList
 
-let internal createRandomInt32Array (count: int32) =
-    TestDataCreator.CreateRandomInt32List count
+let internal createCastArray input count =
+    match input with
+    | ArrayInput.Empty -> Array.zeroCreate<int> count
+    | ArrayInput.Predefined -> [| 1..count |]
+    | ArrayInput.PositiveSize
+    | ArrayInput.SeededSize ->
+        TestDataCreator.CreateRandomInt32List(count, System.Random(127))
         |> Seq.toArray
+    | _ -> invalidArg (nameof input) "Unknown array input."
 
 let internal createRandomNullableInt32Seq (count: int32) =
     TestDataCreator.CreateRandomNullableInt32List count
@@ -80,10 +83,5 @@ let internal createRandomOptionInt32List (count: int32) =
     TestDataCreator.CreateRandomNullableInt32List count
         |> Seq.map Utils.nullableValueToOption
         |> Seq.toList
-
-let internal createRandomOptionInt32Array (count: int32) =
-    TestDataCreator.CreateRandomNullableInt32List count
-        |> Seq.map Utils.nullableValueToOption
-        |> Seq.toArray
 
 /// endregion

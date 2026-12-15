@@ -10,6 +10,20 @@ namespace Acolyte.Tests.Collections.Concurrent
 
         public static void Run<T>(T item, Action<Func<T>> write, Action competingOperation)
         {
+            void WriteAfterStart(Action start)
+            {
+                write(() =>
+                {
+                    start();
+                    return item;
+                });
+            }
+
+            Run(WriteAfterStart, competingOperation);
+        }
+
+        public static void Run(Action<Action> write, Action competingOperation)
+        {
             Exception? error = null;
             var worker = new Thread(() => error = Record.Exception(competingOperation))
             {
@@ -17,7 +31,7 @@ namespace Acolyte.Tests.Collections.Concurrent
             };
             bool started = false;
 
-            T StartCompetingOperation()
+            void StartCompetingOperation()
             {
                 worker.Start();
                 started = true;
@@ -27,7 +41,6 @@ namespace Acolyte.Tests.Collections.Concurrent
                     Timeout
                 );
                 Assert.True(blockedOrFinished, $"The competing operation did not block or finish within {Timeout}.");
-                return item;
             }
 
             bool finished = false;
