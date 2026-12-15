@@ -1,6 +1,4 @@
-﻿// Copyright (c) Veeam Software Group GmbH
-
-using System;
+﻿using System;
 using System.Threading;
 using Acolyte.Assertions;
 using Acolyte.Basic.Disposal;
@@ -9,9 +7,7 @@ namespace Acolyte.Basic.Laziness
 {
     public sealed class ResetableLazy<T>
     {
-        private const LazyThreadSafetyMode DefaultMode = LazyThreadSafetyMode.ExecutionAndPublication;
-
-        private readonly object _lock;
+        private readonly object _lock = new object();
         private readonly Func<T> _valueFactory;
         private readonly LazyThreadSafetyMode _mode;
         private readonly Action<T>? _valueChecker;
@@ -19,24 +15,26 @@ namespace Acolyte.Basic.Laziness
 
         private Lazy<T> _lazy;
 
-
         public ResetableLazy(
             Func<T> valueFactory)
-            : this(valueFactory, DefaultMode)
+            : this(valueFactory, isThreadSafe: true)
         {
         }
 
         public ResetableLazy(
             Func<T> valueFactory,
             bool isThreadSafe)
-            : this(valueFactory, GetModeFromBoolean(isThreadSafe), valueChecker: null, DefaultDisposeAction)
+            : this(
+                valueFactory,
+                isThreadSafe ? LazyThreadSafetyMode.ExecutionAndPublication : LazyThreadSafetyMode.None
+            )
         {
         }
 
         public ResetableLazy(
             Func<T> valueFactory,
             LazyThreadSafetyMode mode)
-            : this(valueFactory, mode, valueChecker: null, DefaultDisposeAction)
+            : this(valueFactory, mode, valueChecker: null)
         {
         }
 
@@ -54,24 +52,23 @@ namespace Acolyte.Basic.Laziness
             Action<T>? valueChecker,
             Action<T> disposeAction)
         {
-            _lock = new object();
-
-            _valueFactory = valueFactory.ThrowIfNull(nameof(valueChecker));
+            _valueFactory = valueFactory.ThrowIfNull(nameof(valueFactory));
             _mode = mode.ThrowIfUndefined(nameof(mode));
             _valueChecker = valueChecker;
             _disposeAction = disposeAction.ThrowIfNull(nameof(disposeAction));
-
-            _lazy = CreateLazy(valueFactory);
+            _lazy = new Lazy<T>(_valueFactory, _mode);
         }
 
         public void Reset()
         {
             lock (_lock)
             {
-                if (IsValueCreated)
-                    _disposeAction(Value);
+                if (_lazy.IsValueCreated)
+                {
+                    _disposeAction(_lazy.Value);
+                }
 
-                _lazy = CreateLazy(_valueFactory);
+                _lazy = new Lazy<T>(_valueFactory, _mode);
             }
         }
 
@@ -80,14 +77,18 @@ namespace Acolyte.Basic.Laziness
             get
             {
                 lock (_lock)
+                {
                     return GetProtectedValue();
+                }
             }
             set
             {
                 _valueChecker?.Invoke(value);
 
                 lock (_lock)
-                    _lazy = CreateLazy(() => value);
+                {
+                    _lazy = new Lazy<T>(() => value, _mode);
+                }
             }
         }
 
@@ -138,21 +139,12 @@ namespace Acolyte.Basic.Laziness
             }
         }
 
-        private static LazyThreadSafetyMode GetModeFromBoolean(bool isThreadSafe)
-        {
-            return isThreadSafe
-                ? DefaultMode
-                : LazyThreadSafetyMode.None;
-        }
-
-        private Lazy<T> CreateLazy(Func<T> valueFactory)
-        {
-            return new Lazy<T>(valueFactory, _mode);
-        }
-
         private static void DefaultDisposeAction<TIn>(TIn value)
         {
-            (value as IDisposable).DisposeSafe();
+            if (value is IDisposable disposable)
+            {
+                disposable.DisposeSafe();
+            }
         }
     }
 }
