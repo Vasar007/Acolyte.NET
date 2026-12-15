@@ -1,5 +1,9 @@
 # Acolyte.NET
 
+![Acolyte.NET](Media/AcolyteIcon.png)
+
+[NuGet](https://www.nuget.org/packages/Acolyte.NET) · [Builds](https://ci.appveyor.com/project/Vasar007/acolyte-net/branch/develop) · [Releases](https://github.com/Vasar007/Acolyte.NET/releases) · [FOSSA](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET?ref=badge_shield)
+
 Acolyte.NET provides C# and F# helpers for sequences, argument checks and asynchronous work.
 For example, `MinMax` finds both ends of a range in one pass.
 
@@ -30,14 +34,12 @@ Run `dotnet run`. The output is `5`. The [integer overload](Acolyte.NET/Librarie
 requires at least one element.
 
 For F# helpers, use [Acolyte.FSharp](https://www.nuget.org/packages/Acolyte.FSharp).
-The [Acolyte.NET package](https://www.nuget.org/packages/Acolyte.NET) brings in both libraries.
+The `Acolyte.NET` package brings in both libraries.
 
 ## Build and test the source
 
-The `develop` branch can contain changes that NuGet packages do not yet include.
-For example, the [console example](Acolyte.Examples/Applications/Acolyte.Examples.ConsoleApp/Samples.cs)
-imports `Acolyte.Threading` for `TaskHelper`. In this branch,
-[TaskHelper](Acolyte.NET/Libraries/Acolyte.CSharp/Threading/Tasks/TaskHelper.cs) uses `Acolyte.Threading.Tasks`.
+The [example package version](Acolyte.Examples/Directory.Build.props) can differ from the [current source](Acolyte.NET/Libraries).
+To try a change on `develop`, run the library tests.
 
 To run both test targets on Windows, use a current .NET SDK, the .NET 8 runtime and .NET Framework 4.7.2 or later.
 The [build properties](Acolyte.NET/Directory.Build.props) define the library and test targets.
@@ -51,7 +53,7 @@ dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -
 
 Check the output for each language and target. To run only the .NET 8 tests, add `-f net8.0` to each test command.
 The [C# tests](Acolyte.NET/Tests/Acolyte.CSharp.Tests) and [F# tests](Acolyte.NET/Tests/Acolyte.FSharp.Tests)
-show how the [libraries](Acolyte.NET/Libraries) handle boundary values and failures.
+show how the libraries handle boundary values and failures.
 
 ## License
 
