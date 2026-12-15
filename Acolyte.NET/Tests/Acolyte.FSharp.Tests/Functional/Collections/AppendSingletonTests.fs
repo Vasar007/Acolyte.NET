@@ -49,16 +49,14 @@ let public ``"appendSingleton" appends item to the empty collection``
 
 [<Theory>]
 [<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" appends item for prefefined collection``
+let public ``"appendSingleton" puts the item after all source items``
     (parameters: TestCaseParameters< int32 >) =
     // Arrange.
     let predefinedSeq = [ 1..3 ]
                         |> seq
                         |> parameters.Conversion
     let itemToAppend = 4
-    let expectedSeq = predefinedSeq
-                      |> parameters.ExpectedFactory itemToAppend
-                      |> Seq.toList
+    let expectedSeq = [ 1; 2; 3; 4 ]
 
     // Act.
     let actualSeq = predefinedSeq
@@ -121,9 +119,22 @@ let public ``"appendSingleton" skips or does not skip items for random collectio
 
 /// region: Extended Logical Coverage
 
+[<Fact>]
+let public ``"SeqEx.appendSingleton" reads the source only as needed`` () =
+    // Arrange.
+    let source = ExplosiveEnumerable.CreateNotExplosive([ 1..3 ])
+
+    // Act.
+    let result = SeqEx.appendSingleton 4 source
+
+    // Assert.
+    CustomAssert.True(source.VerifyNoIterationsNoGetEnumeratorCalls())
+    result |> Seq.head |> should equal 1
+    CustomAssert.True(source.VerifyOnce(1))
+
 [<Theory>]
 [<ClassData(typeof<AppendSingletonTestCases< int32 >>)>]
-let public ``"appendSingleton" should only append (i.g. create new seq) item without iteration``
+let public ``"appendSingleton" enumerates the source once for the full result``
     (parameters: TestCaseParameters< int32 >) =
     // Arrange.
     let originalCollection = [ 1..4 ]

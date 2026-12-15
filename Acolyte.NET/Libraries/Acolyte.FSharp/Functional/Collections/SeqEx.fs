@@ -25,5 +25,4 @@ let public skipSafe count (source: seq<'T>) =
 let public appendSingleton item source =
     Throw.checkIfNull source (nameof source)
 
-    source
-        |> Seq.append (Seq.singleton item)
+    Seq.append source (Seq.singleton item)
