@@ -6,11 +6,12 @@
     <TargetFrameworks>$(PackageTargetFrameworks)</TargetFrameworks>
     <OutputType>Library</OutputType>
     <LangVersion>$(FSharpLangVersion)</LangVersion>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>Acolyte</RootNamespace>
-    <IncludeSymbols>false</IncludeSymbols>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
     <IsPackable>true</IsPackable>
+    <IncludeSymbols>false</IncludeSymbols>
+    <DebugType>embedded</DebugType>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -22,9 +23,6 @@
     <NeutralLanguage>en-US</NeutralLanguage>
     <RepositoryUrl>https://github.com/Vasar007/Acolyte.NET.git</RepositoryUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <AssemblyVersion>2.2.0.0</AssemblyVersion>
-    <FileVersion>2.2.0.0</FileVersion>
-    <Version>2.2.0</Version>
     <PackageId>Acolyte.FSharp</PackageId>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageProjectUrl>https://github.com/Vasar007/Acolyte.NET</PackageProjectUrl>
@@ -49,12 +47,12 @@
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
     <AssemblyTitle>Acolyte.FSharp .NET Standard 2.1</AssemblyTitle>
-    <DefineConstants>$(DefineConstants);NETSTANDARD2_1</DefineConstants>
+    <DefineConstants>$(DefineConstants);NETSTANDARD2_1;ASYNC_ENUMERABLE;ASYNC_DISPOSABLE;ITUIPLE;VALUE_TASK</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\..\Media\AcolyteIcon.png" Pack="true" Visible="false" PackagePath=""/>
-    <None Include="..\..\..\LICENSE" Pack="true" Visible="false" PackagePath=""/>
+    <None Include="..\..\..\Media\AcolyteIcon.png" Pack="true" Visible="false" PackagePath="" />
+    <None Include="..\..\..\LICENSE" Pack="true" Visible="false" PackagePath="" />
   </ItemGroup>
 
   <ItemGroup>
@@ -66,11 +64,11 @@
     <Compile Include="Functional\Collections\SeqEx.fs" />
     <Compile Include="Functional\Collections\ArrayEx.fs" />
     <Compile Include="Functional\Collections\ListEx.fs" />
-    <Compile Include="Functional\SeqEx.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Update="FSharp.Core" Version="$(FSharpCorePackageVersion)" />
+    <PackageReference Include="FSharp.Core" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

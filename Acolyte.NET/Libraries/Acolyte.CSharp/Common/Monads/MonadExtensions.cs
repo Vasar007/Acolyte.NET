@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Acolyte.Assertions;
 
 namespace Acolyte.Common.Monads
@@ -17,31 +18,62 @@ namespace Acolyte.Common.Monads
         #region With
 
         public static TResult? With<TSource, TResult>(this TSource? source,
-            Func<TSource, TResult> func)
+            Func<TSource, TResult?> func)
             where TSource : class?
         {
-            func.ThrowIfNull(nameof(func));
-
-            return source is null
-                ? default
-                : func(source);
+            return With(source, func, () => default);
         }
 
         public static TResult? With<TSource, TResult>(this TSource? source,
-            Func<TSource, TResult> func)
+            Func<TSource, TResult?> func, TResult? defaultValue)
+            where TSource : class?
+        {
+            return With(source, func, () => defaultValue);
+        }
+
+        public static TResult? With<TSource, TResult>(this TSource? source,
+         Func<TSource, TResult?> func, Func<TResult?> defaultValueFunc)
+            where TSource : class?
+        {
+            func.ThrowIfNull(nameof(func));
+            defaultValueFunc.ThrowIfNull(nameof(defaultValueFunc));
+
+            return source is not null
+                ? func(source)
+                : defaultValueFunc();
+        }
+
+        public static TResult? With<TSource, TResult>(this TSource? source,
+            Func<TSource, TResult?> func)
+            where TSource : struct
+        {
+            return With(source, func, () => default);
+        }
+
+        public static TResult? With<TSource, TResult>(this TSource? source,
+            Func<TSource, TResult?> func, TResult? defaultValue)
+            where TSource : struct
+        {
+            return With(source, func, () => defaultValue);
+        }
+
+        public static TResult? With<TSource, TResult>(this TSource? source,
+            Func<TSource, TResult?> func, Func<TResult?> defaultValueFunc)
             where TSource : struct
         {
             func.ThrowIfNull(nameof(func));
+            defaultValueFunc.ThrowIfNull(nameof(defaultValueFunc));
 
-            return !source.HasValue
-                ? default
-                : func(source.Value);
+            return source.HasValue
+                ? func(source.Value)
+                : defaultValueFunc();
         }
 
         #endregion
 
         #region Do
 
+        [return: NotNullIfNotNull("source")]
         public static TSource? Do<TSource>(this TSource? source, Action<TSource> action)
             where TSource : class?
         {
@@ -55,6 +87,7 @@ namespace Acolyte.Common.Monads
             return source;
         }
 
+        [return: NotNullIfNotNull("source")]
         public static TSource? Do<TSource>(this TSource? source, Action<TSource> action)
             where TSource : struct
         {
@@ -72,25 +105,63 @@ namespace Acolyte.Common.Monads
 
         #region ApplyIf
 
+        public static TResult ApplyIf<TSource, TResult>(this TSource source, bool condition,
+            Func<TSource, TResult> func)
+            where TSource : TResult
+        {
+            return ApplyIf(source, condition, func, () => source);
+        }
+
+        public static TResult ApplyIf<TSource, TResult>(this TSource source, bool condition,
+            Func<TSource, TResult> func, TResult defaultValue)
+        {
+            func.ThrowIfNull(nameof(func));
+
+            return ApplyIf(source, condition, func, () => defaultValue);
+        }
+
+        public static TResult ApplyIf<TSource, TResult>(this TSource source, bool condition,
+           Func<TSource, TResult> func, Func<TResult> defaultValueFunc)
+        {
+            func.ThrowIfNull(nameof(func));
+            defaultValueFunc.ThrowIfNull(nameof(defaultValueFunc));
+
+            return condition
+                ? func(source)
+                : defaultValueFunc();
+        }
+
         public static TSource ApplyIf<TSource>(this TSource source, Func<TSource, bool> condition,
             Func<TSource, TSource> func)
         {
-            return ApplyIf(source, condition, func, defaultValue: source);
+            return ApplyIf(source, condition, func, () => source);
         }
 
         public static TResult ApplyIf<TSource, TResult>(this TSource source,
             Func<TSource, bool> condition, Func<TSource, TResult> func, TResult defaultValue)
         {
-            func.ThrowIfNull(nameof(func));
+            return ApplyIf(source, condition, func, () => defaultValue);
+        }
 
-            return condition(source)
-                ? func(source)
-                : defaultValue;
+        public static TResult ApplyIf<TSource, TResult>(this TSource source,
+            Func<TSource, bool> condition, Func<TSource, TResult> func,
+            Func<TResult> defaultValueFunc)
+        {
+            condition.ThrowIfNull(nameof(condition));
+
+            return ApplyIf(source, condition(source), func, defaultValueFunc);
         }
 
         #endregion
 
         #region To
+
+        public static TResult To<TSource, TResult>(this TSource source, Func<TSource, TResult> func)
+        {
+            func.ThrowIfNull(nameof(func));
+
+            return func(source);
+        }
 
         public static TResult? To<TResult>(this object? value)
         {

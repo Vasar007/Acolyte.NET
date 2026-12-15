@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Acolyte.Functions;
 using Acolyte.Linq;
 using Acolyte.Tests.Cases.Parameterized;
@@ -25,7 +24,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
 
             // Act & Assert.
             Assert.Throws<ArgumentNullException>(
-                "source", () => nullValue!.DistinctBy(discardKeySelector, keyComparer).ToList()
+                "source", () => nullValue!.DistinctBy(discardKeySelector, keyComparer).ToReadOnlyList()
             );
             keyComparer.VerifyNoCalls();
         }
@@ -34,13 +33,13 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_WithComparer_ForNullKeySelector_ShouldFail()
         {
             // Arrange.
-            IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
+            IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
             const Func<int, bool>? keySelector = null;
             var keyComparer = MockEqualityComparer<bool>.Default;
 
             // Act & Assert.
             Assert.Throws<ArgumentNullException>(
-                "keySelector", () => emptyCollection.DistinctBy(keySelector!, keyComparer).ToList()
+                "keySelector", () => emptyCollection.DistinctBy(keySelector!, keyComparer).ToReadOnlyList()
             );
             keyComparer.VerifyNoCalls();
         }
@@ -71,7 +70,7 @@ namespace Acolyte.Tests.Linq.DistinctBy
         public void DistinctBy_WithComparer_ForEmptyCollection_ShouldDoNothing()
         {
             // Arrange.
-            IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
+            IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
             Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
             var keyComparer = MockEqualityComparer<bool>.Default;
 
@@ -160,6 +159,28 @@ namespace Acolyte.Tests.Linq.DistinctBy
         #endregion
 
         #region Extended Logical Coverage
+
+        [Fact]
+        public void DistinctBy_WithOverlappingEnumerations_ShouldKeepSeparateKeys()
+        {
+            // Arrange.
+            var source = new[] { "ab", "AC", "bc" };
+            var expected = new[] { source[0], source[2] };
+            var query = source.DistinctBy(item => item[0].ToString(), StringComparer.OrdinalIgnoreCase);
+
+            // Act.
+            using var first = query.GetEnumerator();
+            Assert.True(first.MoveNext());
+            var second = query.ToReadOnlyList();
+
+            // Assert.
+            Assert.Equal(expected, second);
+            Assert.Equal(expected[0], first.Current);
+            Assert.True(first.MoveNext());
+            Assert.Equal(expected[1], first.Current);
+            Assert.False(first.MoveNext());
+            Assert.Equal(expected, query);
+        }
 
         [Fact]
         public void DistinctBy_WithComparer_ShouldLookWholeCollectionToSelectUniqueItemsByKeySelector()

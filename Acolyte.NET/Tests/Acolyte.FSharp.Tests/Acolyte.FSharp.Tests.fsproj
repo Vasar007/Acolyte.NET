@@ -6,12 +6,10 @@
     <TargetFrameworks>$(TestTargetFrameworks)</TargetFrameworks>
     <OutputType>Library</OutputType>
     <LangVersion>$(FSharpLangVersion)</LangVersion>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <GenerateProgramFile>false</GenerateProgramFile>
     <RootNamespace>Acolyte.Tests</RootNamespace>
     <IncludeSymbols>false</IncludeSymbols>
     <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -30,19 +28,13 @@
   <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
     <AssemblyTitle>Acolyte.FSharp Tests .NET Standard 2.0 (.NET Framework 4.7.2)</AssemblyTitle>
     <ReferringTargetFrameworkForProjectReferences>.NETStandard,Version=v2.0</ReferringTargetFrameworkForProjectReferences>
-    <DefineConstants>NETSTANDARD2_0</DefineConstants>
+    <DefineConstants>$(DefineConstants);NETFRAMEWORK4_7_2</DefineConstants>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
-    <AssemblyTitle>Acolyte.FSharp Tests .NET Standard 2.0 (.NET Core 3.1)</AssemblyTitle>
-    <ReferringTargetFrameworkForProjectReferences>.NETStandard,Version=v2.0</ReferringTargetFrameworkForProjectReferences>
-    <DefineConstants>NETSTANDARD2_0</DefineConstants>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net5.0'">
-    <AssemblyTitle>Acolyte.FSharp Tests .NET Standard 2.1 (.NET 5.0)</AssemblyTitle>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <AssemblyTitle>Acolyte.FSharp Tests .NET Standard 2.1 (.NET 8.0)</AssemblyTitle>
     <ReferringTargetFrameworkForProjectReferences>.NETStandard,Version=v2.1</ReferringTargetFrameworkForProjectReferences>
-    <DefineConstants>NETSTANDARD2_1</DefineConstants>
+    <DefineConstants>$(DefineConstants);NET8;ASYNC_ENUMERABLE</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -56,31 +48,26 @@
     <Compile Include="Functional\Throw\ThrowModuleTests.fs" />
     <Compile Include="Functional\Collections\AppendSingletonTests.fs" />
     <Compile Include="Functional\Collections\SkipSafeTests.fs" />
+    <Compile Include="Functional\Core\OptionTests.fs" />
+    <Compile Include="Functional\Core\ResultTests.fs" />
     <Compile Include="Functional\Utils\NullableValueToOptionTests.fs" />
     <Compile Include="Functional\Utils\NullableReferenceToOptionTests.fs" />
     <Compile Include="Functional\Utils\CastAsTests.fs" />
-    <Compile Include="Program.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)Libraries\Acolyte.FSharp\Acolyte.FSharp.fsproj" />
-    <ProjectReference Include="$(SolutionDir)Tests\Acolyte.Tests.Common\Acolyte.Tests.Common.csproj" />
+    <ProjectReference Include="..\..\Libraries\Acolyte.FSharp\Acolyte.FSharp.fsproj" />
+    <ProjectReference Include="..\Acolyte.Tests.Common\Acolyte.Tests.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Update="FSharp.Core" Version="$(FSharpCorePackageVersion)" />
-    <PackageReference Include="FsUnit.xUnit" Version="$(FsUnitxUnitPackageVersion)" />
-    <PackageReference Include="Unquote" Version="$(UnquotePackageVersion)" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNETTestSdkPackageVersion)" />
-    <PackageReference Include="xunit" Version="$(XunitPackageVersion)" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioPackageVersion)">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="coverlet.collector" Version="$(CoverletCollectorPackageVersion)">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+    <PackageReference Include="FSharp.Core" />
+    <PackageReference Include="FsUnit.xUnit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Unquote" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

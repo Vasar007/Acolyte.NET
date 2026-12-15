@@ -1,10 +1,11 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using Acolyte.Assertions;
+using Acolyte.Basic.Disposal;
 
 namespace Acolyte.Ranges
 {
-    public sealed class RangeEnumerator<T> : IEnumerator<T?>, IEnumerator
+    public sealed class RangeEnumerator<T> : Disposable, IEnumerator<T?>, IEnumerator
     {
         // TODO: optimize this enumerator for small ranges (store all values in cache).
         // TODO: accept configuration instead of raw parameters.
@@ -35,15 +36,11 @@ namespace Acolyte.Ranges
         {
             if (!_originalEnumerator.MoveNext())
             {
-                // If range is infinite, recreate enumerator and start enumeration again.
-                if (ShouldContinue())
-                {
-                    _originalEnumerator.Dispose();
-                    _originalEnumerator = _originalRange.GetEnumerator();
-                    return MoveNext();
-                }
+                if (!IsInfinite) return false;
 
-                return false;
+                _originalEnumerator.Dispose();
+                _originalEnumerator = _originalRange.GetEnumerator();
+                if (!_originalEnumerator.MoveNext()) return false;
             }
 
             Current = _originalEnumerator.Current;
@@ -58,26 +55,12 @@ namespace Acolyte.Ranges
 
         #region IDisposable Implementation
 
-        /// <summary>
-        /// Boolean flag used to show that object has already been disposed.
-        /// </summary>
-        private bool _disposed;
-
-        public void Dispose()
+        protected override void DisposeInternal()
         {
-            if (_disposed) return;
-
             _originalEnumerator.Dispose();
-
-            _disposed = true;
         }
 
         #endregion
-
-        private bool ShouldContinue()
-        {
-            return IsInfinite;
-        }
     }
 
 

@@ -1,4 +1,4 @@
-﻿#if NETSTANDARD2_1
+﻿#if ASYNC_ENUMERABLE
 
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Linq.Operators;
-using Acolyte.Threading;
+using Acolyte.Threading.Tasks;
 
 namespace Acolyte.Linq
 {
@@ -56,7 +56,7 @@ namespace Acolyte.Linq
 
             var results = new List<Task>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
-                .ConfigureAwait(continueOnCapturedContext: false))
+                .ConfigureAwait(false))
             {
                 var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                     item, function, cancellationToken
@@ -65,7 +65,7 @@ namespace Acolyte.Linq
             }
 
             return await TaskHelper.WhenAllResultsOrExceptions(results)
-                .ConfigureAwait(continueOnCapturedContext: false);
+                .ConfigureAwait(false);
         }
 
         /// <summary>
@@ -114,7 +114,7 @@ namespace Acolyte.Linq
             var results = new List<Task>();
             int index = 0;
             await foreach (TSource item in source.WithCancellation(cancellationToken)
-                .ConfigureAwait(continueOnCapturedContext: false))
+                .ConfigureAwait(false))
             {
                 var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                     item, index, function, cancellationToken
@@ -124,7 +124,7 @@ namespace Acolyte.Linq
             }
 
             return await TaskHelper.WhenAllResultsOrExceptions(results)
-                .ConfigureAwait(continueOnCapturedContext: false);
+                .ConfigureAwait(false);
         }
 
         /// <summary>
@@ -173,7 +173,7 @@ namespace Acolyte.Linq
 
             var results = new List<Task<TResult>>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
-                .ConfigureAwait(continueOnCapturedContext: false))
+                .ConfigureAwait(false))
             {
                 var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                     item, function, cancellationToken
@@ -182,7 +182,7 @@ namespace Acolyte.Linq
             }
 
             return await TaskHelper.WhenAllResultsOrExceptions(results)
-                .ConfigureAwait(continueOnCapturedContext: false);
+                .ConfigureAwait(false);
         }
 
         /// <summary>
@@ -234,7 +234,7 @@ namespace Acolyte.Linq
             var results = new List<Task<TResult>>();
             int index = 0;
             await foreach (TSource item in source.WithCancellation(cancellationToken)
-                .ConfigureAwait(continueOnCapturedContext: false))
+                .ConfigureAwait(false))
             {
                 var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                     item, index, function, cancellationToken
@@ -244,7 +244,7 @@ namespace Acolyte.Linq
             }
 
             return await TaskHelper.WhenAllResultsOrExceptions(results)
-                .ConfigureAwait(continueOnCapturedContext: false);
+                .ConfigureAwait(false);
         }
     }
 }

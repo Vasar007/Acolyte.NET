@@ -26,7 +26,6 @@ type public TestCaseParametersWithCount<'T> = {
 
 type internal IAppendSingletonTestCase<'T> =
     abstract member Convert : seqToConvert: seq<'T> -> seq<'T>
-    abstract member GetExpectedValue : itemToAppend: 'T -> initialSeq: seq<'T> -> seq<'T>
     abstract member GetActualValue : itemToAppend: 'T -> initialSeq: seq<'T> -> seq<'T>
 
 /// endregion
@@ -38,11 +37,6 @@ type internal SeqExAppendSingletonTestCase<'T>() =
 
         member this.Convert (seqToConvert: seq<'T>) =
             seqToConvert |> this.SeqToSeqForce
-
-        member this.GetExpectedValue (itemToAppend: 'T) (initialSeq: seq<'T>) =
-            initialSeq
-                |> this.SeqToSeqForce
-                |> Seq.append (Seq.singleton itemToAppend)
 
         member this.GetActualValue (itemToAppend: 'T) (initialSeq: seq<'T>) =
             initialSeq
@@ -58,12 +52,6 @@ type internal ListExAppendSingletonTestCase<'T>() =
         override this.Convert (seqToConvert: seq<'T>) =
             seqToConvert
                 |> this.SeqToList
-                |> seq
-
-        override this.GetExpectedValue (itemToAppend: 'T) (initialSeq: seq<'T>) =
-            initialSeq
-                |> this.SeqToList
-                |> List.append (List.singleton itemToAppend)
                 |> seq
 
         override this.GetActualValue (itemToAppend: 'T) (initialSeq: seq<'T>) =
@@ -83,12 +71,6 @@ type internal ArrayExAppendSingletonTestCase<'T>() =
         member this.Convert (seqToConvert: seq<'T>) =
             seqToConvert
                 |> this.SeqToArray
-                |> seq
-
-        member this.GetExpectedValue (itemToAppend: 'T) (initialSeq: seq<'T>) =
-            initialSeq
-                |> this.SeqToArray
-                |> Array.append (Array.singleton itemToAppend)
                 |> seq
 
         member this.GetActualValue (itemToAppend: 'T) (initialSeq: seq<'T>) =
@@ -112,10 +94,16 @@ let private activeTestCases<'T> = [
     ArrayExAppendSingletonTestCase<'T>() :> IAppendSingletonTestCase<'T>
 ]
 
+let private getExpectedValue itemToAppend (initialSeq: seq<'T>) =
+    seq {
+        yield! initialSeq
+        yield itemToAppend
+    }
+
 let private getParametersFactory (testCase: IAppendSingletonTestCase<'T>) =
     let parameters = {
         Conversion = testCase.Convert
-        ExpectedFactory = testCase.GetExpectedValue
+        ExpectedFactory = getExpectedValue
         ActualFactory = testCase.GetActualValue
     }
     parameters

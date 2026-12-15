@@ -2,12 +2,14 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Threading;
 
 namespace Acolyte.Collections.Concurrent
 {
     public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, TValue>
     {
+        private delegate void HandleKeyWithSameItemDelegate<T1, T2>(T1 newSource,
+            TwoWayDictionaryAddFlags flags, T2 value);
+
         private readonly object _lock;
 
         protected readonly IEqualityComparer<TKey> KeyComparer;
@@ -91,59 +93,77 @@ namespace Acolyte.Collections.Concurrent
             ConcurrentDictionary<T2, T1> revConcurrentDictionary,
             HandleKeyWithSameItemDelegate<T1, T2> errorHandler)
         {
-            if (fwdConcurrentDictionary.TryGetValue(source, out T2 newTarget))
+            if (fwdConcurrentDictionary.TryGetValue(source, out T2 existing))
             {
-                return newTarget;
+                return existing;
             }
 
-            bool isBlocking = flags.HasFlag(TwoWayDictionaryAddFlags.Blocking);
-            if (isBlocking)
+            if (flags.HasFlag(TwoWayDictionaryAddFlags.Blocking))
             {
-                Monitor.Enter(_lock);
-            }
-
-            try
-            {
-                newTarget = targetFactory(source);
-
-                if (newTarget is IDisposable)
-                {
-                    if (!isBlocking)
-                    {
-                        throw new NotSupportedException(
-                            "Use blocking ConcurrentTwoWayDictionary to store disposable items."
-                        );
-                    }
-                }
-
                 lock (_lock)
                 {
-                    if (fwdConcurrentDictionary.TryGetValue(source, out T2 existed))
+                    if (fwdConcurrentDictionary.TryGetValue(source, out existing))
                     {
-                        return existed;
+                        return existing;
                     }
 
-                    fwdConcurrentDictionary.TryAdd(source, newTarget);
-
-                    if (!revConcurrentDictionary.TryAdd(newTarget, source))
-                    {
-                        errorHandler(source, flags, newTarget);
-                    }
-
-                    return newTarget;
+                    return StoreOrGetExisting(targetFactory(source));
                 }
             }
-            finally
+
+            T2 target = targetFactory(source);
+            ThrowIfDisposable(target);
+            lock (_lock)
             {
-                if (isBlocking)
+                return StoreOrGetExisting(target);
+            }
+
+            T2 StoreOrGetExisting(T2 newTarget)
+            {
+                // A competing writer or the factory itself can add the source.
+                if (fwdConcurrentDictionary.TryGetValue(source, out T2 current))
                 {
-                    Monitor.Exit(_lock);
+                    return current;
                 }
+
+                if (revConcurrentDictionary.ContainsKey(newTarget))
+                {
+                    errorHandler(source, flags, newTarget);
+                    return newTarget;
+                }
+
+                AddPair(fwdConcurrentDictionary, revConcurrentDictionary, source, newTarget);
+                return newTarget;
             }
         }
 
-        private delegate void HandleKeyWithSameItemDelegate<T1, T2>(T1 newSource,
-            TwoWayDictionaryAddFlags flags, T2 value);
+        private static void ThrowIfDisposable<T>(T target)
+        {
+            if (target is IDisposable)
+            {
+                throw new NotSupportedException(
+                    "Use blocking ConcurrentTwoWayDictionary to store disposable items."
+                );
+            }
+        }
+
+        private static void AddPair<T1, T2>(
+            IDictionary<T1, T2> forward,
+            IDictionary<T2, T1> reverse,
+            T1 source,
+            T2 target)
+        {
+            forward.Add(source, target);
+            try
+            {
+                reverse.Add(target, source);
+            }
+            catch
+            {
+                forward.Remove(source);
+                throw;
+            }
+        }
 
         private void HandleKeyWithSameValue(TKey newKey, TwoWayDictionaryAddFlags flags,
             TValue value)
@@ -181,7 +201,38 @@ namespace Acolyte.Collections.Concurrent
 
         public override void Add(TKey key, TValue value)
         {
-            GetOrAddValue(key, k => value, TwoWayDictionaryAddFlags.None);
+            lock (_lock)
+            {
+                if (FwdConcurrentDictionary.TryGetValue(key, out TValue existingValue))
+                {
+                    if (ValueComparer.Equals(existingValue, value))
+                    {
+                        throw new ArgumentException(TwoWayDictionaryExceptions.PairAlreadyAdded(key, value));
+                    }
+
+                    throw new InvalidOperationException(
+                        TwoWayDictionaryExceptions.ItemWithSameKey(existingValue, key, value)
+                    );
+                }
+
+                if (RevConcurrentDictionary.TryGetValue(value, out TKey existingKey))
+                {
+                    throw new InvalidOperationException(
+                        TwoWayDictionaryExceptions.KeyWithSameValue(existingKey, key, value)
+                    );
+                }
+
+                ThrowIfDisposable(value);
+                AddPair(FwdDictionary, RevDictionary, key, value);
+            }
+        }
+
+        public override void Clear()
+        {
+            lock (_lock)
+            {
+                base.Clear();
+            }
         }
 
         public override void RemoveByKey(TKey key)

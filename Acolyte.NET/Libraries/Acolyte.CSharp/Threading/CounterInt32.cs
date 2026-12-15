@@ -92,7 +92,7 @@ namespace Acolyte.Threading
 
         public int ExchangeIncrement()
         {
-            return Interlocked.Exchange(ref _counter, _counter + 1);
+            return unchecked(Interlocked.Increment(ref _counter) - 1);
         }
 
         public CounterInt32 Decrement()
@@ -103,18 +103,18 @@ namespace Acolyte.Threading
 
         public int ExchangeDecrement()
         {
-            return Interlocked.Exchange(ref _counter, _counter - 1);
+            return unchecked(Interlocked.Decrement(ref _counter) + 1);
         }
 
         public CounterInt32 Add(int value)
         {
-            Interlocked.Exchange(ref _counter, _counter + value);
+            Interlocked.Add(ref _counter, value);
             return this;
         }
 
         public CounterInt32 Subtract(int value)
         {
-            Interlocked.Exchange(ref _counter, _counter - value);
+            Interlocked.Add(ref _counter, unchecked(-value));
             return this;
         }
 

@@ -1,9 +1,10 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Acolyte.Basic.Disposal;
 
 namespace Acolyte.Ranges
 {
-    public sealed class LoopedEnumerator<T> : IEnumerator<T?>, IEnumerator
+    public sealed class LoopedEnumerator<T> : Disposable, IEnumerator<T?>, IEnumerator
     {
         private readonly RangeEnumerator<T> _rangeEnumerator;
 
@@ -21,7 +22,6 @@ namespace Acolyte.Ranges
 
         public bool MoveNext()
         {
-            // "MoveNext" method will always be true.
             if (!_rangeEnumerator.MoveNext()) return false;
 
             Current = _rangeEnumerator.Current;
@@ -36,18 +36,9 @@ namespace Acolyte.Ranges
 
         #region IDisposable Implementation
 
-        /// <summary>
-        /// Boolean flag used to show that object has already been disposed.
-        /// </summary>
-        private bool _disposed;
-
-        public void Dispose()
+        protected override void DisposeInternal()
         {
-            if (_disposed) return;
-
             _rangeEnumerator.Dispose();
-
-            _disposed = true;
         }
 
         #endregion
