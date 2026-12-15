@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="FluentAssertions" Version="[7.2.2]" /> <!-- DO NOT UPDATE TO 8.0.0+ because it has a new license. -->
+    <PackageVersion Include="FluentAssertions" Version="[8.11.0]" /> <!-- DO NOT UPDATE TO 8.0.0+ because it has a new license. -->
     <PackageVersion Include="FSharp.Core" Version="11.0.102" />
     <!-- SDK 8.0.428 adds this version to F# consumers. A higher minimum causes NU1605. -->
     <PackageVersion Update="FSharp.Core" Version="8.0.403" Condition="'$(MSBuildProjectName)' == 'Acolyte.FSharp'" />
