@@ -78,6 +78,44 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
         }
 
         [Fact]
+        public void ResultWithUnwrappedExceptions_AlreadyCanceledZeroWait_PreservesCallerToken()
+        {
+            // Arrange.
+            var source = new TaskCompletionSource<int>();
+            var token = new CancellationToken(canceled: true);
+
+            // Act.
+            var wait = () =>
+            {
+                _ = source.Task.ResultWithUnwrappedExceptions(0, token);
+            };
+
+            // Assert.
+            var error = Assert.ThrowsAny<OperationCanceledException>(wait);
+            Assert.Equal(token, error.CancellationToken);
+            Assert.False(source.Task.IsCompleted);
+        }
+
+        [Fact]
+        public void ResultWithUnwrappedExceptions_CanceledToken_PreservesValidationAndCompletedResult()
+        {
+            // Arrange.
+            var source = new TaskCompletionSource<int>();
+            var token = new CancellationToken(canceled: true);
+            var completed = Task.FromResult(Result);
+
+            // Act.
+            var invalidWait = () =>
+            {
+                _ = source.Task.ResultWithUnwrappedExceptions(-2, token);
+            };
+
+            // Assert.
+            Assert.Throws<ArgumentOutOfRangeException>(invalidWait);
+            Assert.Equal(Result, completed.ResultWithUnwrappedExceptions(0, token));
+        }
+
+        [Fact]
         public async Task ResultWithUnwrappedExceptions_CanceledWait_PreservesCallerToken()
         {
             // Arrange.

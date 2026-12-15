@@ -423,10 +423,19 @@ namespace Acolyte.Threading.Tasks
         /// <exception cref="TimeoutException">
         /// The task did not finish before the timeout.
         /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The caller canceled the wait. Prior cancellation takes precedence over a timeout on a pending task.
+        /// </exception>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, int millisecondsTimeout,
             CancellationToken cancellationToken)
         {
             task.ThrowIfNullDiscard(nameof(task));
+
+            // Task.Wait can exhaust a short timeout before it observes cancellation.
+            if (millisecondsTimeout >= Timeout.Infinite && !task.IsCompleted)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
 
             if (!task.WaitWithUnwrappedExceptions(millisecondsTimeout, cancellationToken))
             {
