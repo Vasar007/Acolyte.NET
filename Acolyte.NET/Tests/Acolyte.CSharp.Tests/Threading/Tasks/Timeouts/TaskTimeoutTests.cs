@@ -10,6 +10,7 @@ using TaskExtensions = Acolyte.Threading.Tasks.TaskExtensions;
 
 namespace Acolyte.Tests.Threading.Tasks.Timeouts
 {
+    [Collection(nameof(TaskTimeoutCollection))]
     public sealed class TaskTimeoutTests
     {
         private const int Result = 42;
