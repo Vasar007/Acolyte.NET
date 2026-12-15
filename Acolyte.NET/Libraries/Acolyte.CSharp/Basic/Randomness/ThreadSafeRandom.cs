@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading;
 
 namespace Acolyte.Basic.Randomness
 {
@@ -10,14 +9,8 @@ namespace Acolyte.Basic.Randomness
     /// </summary>
     public sealed class ThreadSafeRandom : Random
     {
-        /// <summary>
-        /// Spin-lock object to make random thread-safe.
-        /// </summary>
-        /// <remarks>
-        /// Don't make it read-only because it can lead to shadow copies!
-        /// <see cref="SpinLock" /> is a <see langword="struct" />!
-        /// </remarks>
-        private SpinLock _spinLock;
+        // Random can call another virtual overload on this instance. The lock must allow reentry.
+        private readonly object _lock = new();
 
 
         /// <inheritdoc cref="Random()" />
@@ -31,7 +24,6 @@ namespace Acolyte.Basic.Randomness
             int Seed)
             : base(Seed)
         {
-            _spinLock = new SpinLock();
         }
 
         #region Random Overridden Methods
@@ -39,90 +31,90 @@ namespace Acolyte.Basic.Randomness
         /// <inheritdoc cref="Random.Next()" />
         public override int Next()
         {
-            bool lockTaken = false;
-            _spinLock.Enter(ref lockTaken);
-            try
+            lock (_lock)
             {
                 return base.Next();
-            }
-            finally
-            {
-                if (lockTaken)
-                {
-                    _spinLock.Exit();
-                }
             }
         }
 
         /// <inheritdoc cref="Random.Next(int)" />
         public override int Next(int maxValue)
         {
-            bool lockTaken = false;
-            _spinLock.Enter(ref lockTaken);
-            try
+            lock (_lock)
             {
                 return base.Next(maxValue);
-            }
-            finally
-            {
-                if (lockTaken)
-                {
-                    _spinLock.Exit();
-                }
             }
         }
 
         /// <inheritdoc cref="Random.Next(int, int)" />
         public override int Next(int minValue, int maxValue)
         {
-            bool lockTaken = false;
-            _spinLock.Enter(ref lockTaken);
-            try
+            lock (_lock)
             {
                 return base.Next(minValue, maxValue);
             }
-            finally
+        }
+
+        /// <inheritdoc />
+        public override long NextInt64()
+        {
+            lock (_lock)
             {
-                if (lockTaken)
-                {
-                    _spinLock.Exit();
-                }
+                return base.NextInt64();
+            }
+        }
+
+        /// <inheritdoc />
+        public override long NextInt64(long maxValue)
+        {
+            lock (_lock)
+            {
+                return base.NextInt64(maxValue);
+            }
+        }
+
+        /// <inheritdoc />
+        public override long NextInt64(long minValue, long maxValue)
+        {
+            lock (_lock)
+            {
+                return base.NextInt64(minValue, maxValue);
+            }
+        }
+
+        /// <inheritdoc />
+        public override float NextSingle()
+        {
+            lock (_lock)
+            {
+                return base.NextSingle();
             }
         }
 
         /// <inheritdoc cref="Random.NextDouble" />
         public override double NextDouble()
         {
-            bool lockTaken = false;
-            _spinLock.Enter(ref lockTaken);
-            try
+            lock (_lock)
             {
                 return base.NextDouble();
-            }
-            finally
-            {
-                if (lockTaken)
-                {
-                    _spinLock.Exit();
-                }
             }
         }
 
         /// <inheritdoc cref="Random.NextBytes(byte[])" />
         public override void NextBytes(byte[] buffer)
         {
-            bool lockTaken = false;
-            _spinLock.Enter(ref lockTaken);
-            try
+            lock (_lock)
             {
                 base.NextBytes(buffer);
             }
-            finally
+        }
+
+        /// <inheritdoc />
+        public override void NextBytes(Span<byte> buffer)
+        {
+            lock (_lock)
             {
-                if (lockTaken)
-                {
-                    _spinLock.Exit();
-                }
+                base.NextBytes(buffer);
             }
         }
 

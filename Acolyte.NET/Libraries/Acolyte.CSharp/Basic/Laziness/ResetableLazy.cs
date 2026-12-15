@@ -5,6 +5,13 @@ using Acolyte.Basic.Disposal;
 
 namespace Acolyte.Basic.Laziness
 {
+    /// <summary>
+    /// Creates a value on demand and lets the caller replace or reset it.
+    /// </summary>
+    /// <remarks>
+    /// A lock protects access to the lazy value. The optional validator runs outside the lock.
+    /// </remarks>
+    /// <typeparam name="T">The type of value to create.</typeparam>
     public sealed class ResetableLazy<T>
     {
         private readonly object _lock = new object();
@@ -15,12 +22,27 @@ namespace Acolyte.Basic.Laziness
 
         private Lazy<T> _lazy;
 
+        /// <summary>
+        /// Creates a lazy value with execution and publication synchronization.
+        /// </summary>
+        /// <param name="valueFactory">The factory for the first read and each read after a reset.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="valueFactory" /> is <see langword="null" />.
+        /// </exception>
         public ResetableLazy(
             Func<T> valueFactory)
             : this(valueFactory, isThreadSafe: true)
         {
         }
 
+        /// <summary>
+        /// Selects whether the underlying lazy value uses synchronization.
+        /// </summary>
+        /// <param name="valueFactory">The factory for the first read and each read after a reset.</param>
+        /// <param name="isThreadSafe">Use <see langword="true" /> for execution and publication or <see langword="false" /> for no inner synchronization.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="valueFactory" /> is <see langword="null" />.
+        /// </exception>
         public ResetableLazy(
             Func<T> valueFactory,
             bool isThreadSafe)
@@ -31,6 +53,17 @@ namespace Acolyte.Basic.Laziness
         {
         }
 
+        /// <summary>
+        /// Applies a thread safety mode to initial creation and each reset.
+        /// </summary>
+        /// <param name="valueFactory">The factory for the first read and each read after a reset.</param>
+        /// <param name="mode">The thread safety mode for each new lazy value.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="valueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="mode" /> is not a defined thread safety mode.
+        /// </exception>
         public ResetableLazy(
             Func<T> valueFactory,
             LazyThreadSafetyMode mode)
@@ -38,6 +71,18 @@ namespace Acolyte.Basic.Laziness
         {
         }
 
+        /// <summary>
+        /// Adds optional validation for values that the caller assigns.
+        /// </summary>
+        /// <param name="valueFactory">The factory for the first read and each read after a reset.</param>
+        /// <param name="mode">The thread safety mode for each new lazy value.</param>
+        /// <param name="valueChecker">An optional action that validates a replacement before assignment.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="valueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="mode" /> is not a defined thread safety mode.
+        /// </exception>
         public ResetableLazy(
             Func<T> valueFactory,
             LazyThreadSafetyMode mode,
@@ -46,6 +91,20 @@ namespace Acolyte.Basic.Laziness
         {
         }
 
+        /// <summary>
+        /// Specifies how to validate replacements and release a created value on reset.
+        /// </summary>
+        /// <param name="valueFactory">The factory for the first read and each read after a reset.</param>
+        /// <param name="mode">The thread safety mode for each new lazy value.</param>
+        /// <param name="valueChecker">An optional action that validates a replacement before assignment.</param>
+        /// <param name="disposeAction">The action to run on the current value during a reset.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="valueFactory" /> is <see langword="null" />. -or-
+        /// <paramref name="disposeAction" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="mode" /> is not a defined thread safety mode.
+        /// </exception>
         public ResetableLazy(
             Func<T> valueFactory,
             LazyThreadSafetyMode mode,
@@ -59,6 +118,12 @@ namespace Acolyte.Basic.Laziness
             _lazy = new Lazy<T>(_valueFactory, _mode);
         }
 
+        /// <summary>
+        /// Releases the current value if it exists and defers the next factory call until the next read.
+        /// </summary>
+        /// <remarks>
+        /// If the disposal action throws, the current value stays in place.
+        /// </remarks>
         public void Reset()
         {
             lock (_lock)
@@ -72,6 +137,12 @@ namespace Acolyte.Basic.Laziness
             }
         }
 
+        /// <summary>
+        /// Gets the lazy value or schedules a validated replacement for the next read.
+        /// </summary>
+        /// <remarks>
+        /// Assignment bypasses the disposal action. After cancellation or a thread interruption, the getter resets and retries once.
+        /// </remarks>
         public T Value
         {
             get
@@ -112,6 +183,12 @@ namespace Acolyte.Basic.Laziness
             return _lazy.Value;
         }
 
+        /// <summary>
+        /// Gets or sets whether the lazy value exists.
+        /// </summary>
+        /// <remarks>
+        /// Setting this property to <see langword="true" /> forces creation. Setting it to <see langword="false" /> resets a created value.
+        /// </remarks>
         public bool IsValueCreated
         {
             get

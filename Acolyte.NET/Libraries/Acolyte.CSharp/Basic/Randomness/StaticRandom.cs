@@ -77,7 +77,7 @@ namespace Acolyte.Basic.Randomness
         {
             lock (_lock)
             {
-                return _random.NextInt64(minValue, maxValue);
+                return RandomExtensionMethods.NextInt64(_random, minValue, maxValue);
             }
         }
 
@@ -86,7 +86,7 @@ namespace Acolyte.Basic.Randomness
         {
             lock (_lock)
             {
-                return _random.NextInt64(maxValue);
+                return RandomExtensionMethods.NextInt64(_random, maxValue);
             }
         }
 
@@ -95,7 +95,7 @@ namespace Acolyte.Basic.Randomness
         {
             lock (_lock)
             {
-                return _random.NextInt64();
+                return RandomExtensionMethods.NextInt64(_random);
             }
         }
 
@@ -122,7 +122,7 @@ namespace Acolyte.Basic.Randomness
         {
             lock (_lock)
             {
-                return _random.NextSingle();
+                return RandomExtensionMethods.NextSingle(_random);
             }
         }
 

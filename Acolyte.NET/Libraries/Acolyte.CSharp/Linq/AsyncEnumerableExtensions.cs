@@ -1,6 +1,4 @@
-﻿#if ASYNC_ENUMERABLE
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Acolyte.Linq
 {
@@ -12,5 +10,3 @@ namespace Acolyte.Linq
         // This file contains just documentation.
     }
 }
-
-#endif

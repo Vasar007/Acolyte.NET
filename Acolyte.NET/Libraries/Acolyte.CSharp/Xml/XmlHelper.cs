@@ -42,7 +42,9 @@ namespace Acolyte.Xml
         /// </summary>
         /// <typeparam name="T">Type of the value to deserialize.</typeparam>
         /// <param name="xmlData">XML data to deserialize.</param>
-        /// <returns>Deserialized type of specified class.</returns>
+        /// <returns>
+        /// The deserialized value, or null for a nil element of a nullable type.
+        /// </returns>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="xmlData" /> is <see langword="null" />.
         /// </exception>
@@ -50,13 +52,13 @@ namespace Acolyte.Xml
         /// An error occurred during deserialization. The original exception is available using the
         /// <see cref="Exception.InnerException" /> property.
         /// </exception>
-        public static T DeserializeFromStringXml<T>(string xmlData)
+        public static T? DeserializeFromStringXml<T>(string xmlData)
         {
             xmlData.ThrowIfNull(nameof(xmlData));
 
             var xmlSerializer = new XmlSerializer(typeof(T));
 
-            object result;
+            object? result;
 
             using (var sww = new StringReader(xmlData))
             using (var reader = XmlReader.Create(sww))
@@ -64,7 +66,7 @@ namespace Acolyte.Xml
                 result = xmlSerializer.Deserialize(reader);
             }
 
-            return (T) result;
+            return (T?) result;
         }
     }
 }

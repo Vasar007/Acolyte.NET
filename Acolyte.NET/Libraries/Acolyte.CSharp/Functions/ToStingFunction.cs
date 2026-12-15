@@ -19,7 +19,7 @@ namespace Acolyte.Functions
         /// returned. Otherwise, result of call <see cref="object.ToString" /> will be returned.
         /// </returns>
         public static Func<TElement, string> Simple { get; }
-            = x => x is null ? string.Empty : x.ToString();
+            = x => x is null ? string.Empty : x.ToString() ?? string.Empty;
 
         /// <summary>
         /// Selector function that add single quotes to result of string conversion.

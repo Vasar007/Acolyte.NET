@@ -5,10 +5,17 @@ using Acolyte.Basic.Laziness;
 
 namespace Acolyte.Basic.Disposal
 {
+    /// <summary>
+    /// Provides disposal helpers for optional resources and sequences.
+    /// </summary>
     public static class DisposableExtensions
     {
         private const string ErrorFormat = "Failed to dispose: {0} \"{1}\"{2}Full call stack:{2}{3}";
 
+        /// <summary>
+        /// Disposes the resource and reports disposal exceptions as trace warnings.
+        /// </summary>
+        /// <param name="self">The resource to dispose, or <see langword="null" /> to skip disposal.</param>
         public static void DisposeSafe(this IDisposable? self)
         {
             try
@@ -27,6 +34,11 @@ namespace Acolyte.Basic.Disposal
             }
         }
 
+        /// <summary>
+        /// Disposes the lazy value only if it exists.
+        /// </summary>
+        /// <typeparam name="T">The resource type.</typeparam>
+        /// <param name="self">The lazy resource. A missing wrapper or value requires no action.</param>
         public static void DisposeSafe<T>(this Lazy<T?>? self)
             where T : IDisposable
         {
@@ -36,6 +48,12 @@ namespace Acolyte.Basic.Disposal
             self.Value.DisposeSafe();
         }
 
+        /// <summary>
+        /// Disposes the current value of a resettable lazy resource.
+        /// Prevent concurrent resets and assignments during this call.
+        /// </summary>
+        /// <typeparam name="T">The resource type.</typeparam>
+        /// <param name="self">The lazy resource. A missing wrapper or value requires no action.</param>
         public static void DisposeSafe<T>(this ResetableLazy<T?>? self)
             where T : IDisposable
         {
@@ -45,6 +63,10 @@ namespace Acolyte.Basic.Disposal
             self.Value.DisposeSafe();
         }
 
+        /// <summary>
+        /// Disposes non-null resources in sequence order and continues after disposal errors.
+        /// </summary>
+        /// <param name="self">The sequence of resources. A null sequence requires no action.</param>
         public static void DisposeSafe(this IEnumerable<IDisposable?>? self)
         {
             if (self is null) return;
@@ -55,8 +77,16 @@ namespace Acolyte.Basic.Disposal
             }
         }
 
-#if ASYNC_DISPOSABLE
-
+        /// <summary>
+        /// Selects the disposal method for a resource that supports both methods.
+        /// </summary>
+        /// <remarks>
+        /// Exceptions from the selected method propagate to the caller.
+        /// </remarks>
+        /// <typeparam name="TDisposable">The resource type.</typeparam>
+        /// <param name="self">The resource to dispose, or <see langword="null" /> to skip disposal.</param>
+        /// <param name="isAsync">Use <see langword="true" /> to await <c>DisposeAsync</c> or <see langword="false" /> to call <c>Dispose</c>.</param>
+        /// <returns>A task that represents the selected disposal operation.</returns>
         public static async System.Threading.Tasks.Task DisposeSyncOrAsync<TDisposable>(
             this TDisposable? self, bool isAsync)
             where TDisposable : IDisposable, IAsyncDisposable
@@ -73,6 +103,5 @@ namespace Acolyte.Basic.Disposal
                 self.Dispose();
             }
         }
-#endif
     }
 }

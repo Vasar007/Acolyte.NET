@@ -1,8 +1,4 @@
-﻿#pragma warning disable format // dotnet format fails indentation for regions :(
-
-#if ASYNC_DISPOSABLE
-
-using System;
+﻿using System;
 using System.Threading.Tasks;
 
 namespace Acolyte.Basic.Disposal
@@ -87,5 +83,3 @@ namespace Acolyte.Basic.Disposal
         #endregion
     }
 }
-
-#endif

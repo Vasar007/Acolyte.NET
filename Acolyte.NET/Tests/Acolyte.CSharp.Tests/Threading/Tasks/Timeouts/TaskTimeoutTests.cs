@@ -474,11 +474,7 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
             // Assert.
             await AssertCompletesAsync(wait, nameof(TaskExtensions.AwaitWithTimeoutAsync));
-#if NETFRAMEWORK
-            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => wait);
-#else
             await wait;
-#endif
         }
 
         #endregion

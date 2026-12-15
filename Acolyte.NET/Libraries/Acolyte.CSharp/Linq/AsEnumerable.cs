@@ -1,6 +1,4 @@
-﻿#if ASYNC_ENUMERABLE
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -52,5 +50,3 @@ namespace Acolyte.Linq
         }
     }
 }
-
-#endif

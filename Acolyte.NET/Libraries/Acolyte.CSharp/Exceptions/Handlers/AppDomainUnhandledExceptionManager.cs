@@ -14,6 +14,16 @@ namespace Acolyte.Exceptions.Handlers
         private static readonly object Lock = new();
 
 
+        /// <summary>
+        /// Subscribes a handler to unhandled exceptions in the current application domain.
+        /// </summary>
+        /// <remarks>
+        /// Each call adds a subscription, even for the same handler.
+        /// </remarks>
+        /// <param name="handler">The handler to register.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="handler" /> is <see langword="null" />.
+        /// </exception>
         public static void RegisterHandler(IUnhandledExceptionHandler handler)
         {
             handler.ThrowIfNull(nameof(handler));
@@ -25,6 +35,13 @@ namespace Acolyte.Exceptions.Handlers
             }
         }
 
+        /// <summary>
+        /// Removes one subscription if this manager registered the handler.
+        /// </summary>
+        /// <param name="handler">The handler to unsubscribe.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="handler" /> is <see langword="null" />.
+        /// </exception>
         public static void UnregisterHandler(IUnhandledExceptionHandler handler)
         {
             handler.ThrowIfNull(nameof(handler));
@@ -38,6 +55,9 @@ namespace Acolyte.Exceptions.Handlers
             }
         }
 
+        /// <summary>
+        /// Removes all subscriptions that this manager added to the current application domain.
+        /// </summary>
         public static void UnregisterAllHandlers()
         {
             lock (Lock)

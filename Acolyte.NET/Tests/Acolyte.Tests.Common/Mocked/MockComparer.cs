@@ -30,7 +30,7 @@ namespace Acolyte.Tests.Mocked
 
         #region IComparer<T> Implementation
 
-        public int Compare(T x, T y)
+        public int Compare(T? x, T? y)
         {
             return _mockedComparer.Object.Compare(x, y);
         }
@@ -101,7 +101,7 @@ namespace Acolyte.Tests.Mocked
 
             // Setup functions.
             mock.Setup(GetSetupCompareFunction(source, sourceComparer))
-                .Returns((T x, T y) => originalComparer.Compare(x, y));
+                .Returns((T? x, T? y) => originalComparer.Compare(x, y));
 
             // Return wrapper.
             return new MockComparer<T>(mock, source, sourceComparer);

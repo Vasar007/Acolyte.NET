@@ -27,6 +27,9 @@ namespace Acolyte.Collections.Concurrent
 
         #region Public Properties
 
+        /// <summary>
+        /// Gets the number of distinct elements at the time of the read.
+        /// </summary>
         public int Count
         {
             get
@@ -49,11 +52,21 @@ namespace Acolyte.Collections.Concurrent
 
         #region Constructors
 
+        /// <summary>
+        /// Creates an empty set with the default equality comparer.
+        /// </summary>
         public ConcurrentHashSet()
         {
             _set = new HashSet<T>();
         }
 
+        /// <summary>
+        /// Creates a set from a sequence with the default equality comparer.
+        /// </summary>
+        /// <param name="collection">The sequence whose distinct elements form the set.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="collection" /> is <see langword="null" />.
+        /// </exception>
         public ConcurrentHashSet(IEnumerable<T> collection)
         {
             collection.ThrowIfNull(nameof(collection));
@@ -61,6 +74,13 @@ namespace Acolyte.Collections.Concurrent
             _set = new HashSet<T>(collection);
         }
 
+        /// <summary>
+        /// Creates an empty set with a custom equality comparer.
+        /// </summary>
+        /// <param name="comparer">The comparer that determines whether two elements are equal.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="comparer" /> is <see langword="null" />.
+        /// </exception>
         public ConcurrentHashSet(IEqualityComparer<T> comparer)
         {
             comparer.ThrowIfNull(nameof(comparer));
@@ -68,6 +88,14 @@ namespace Acolyte.Collections.Concurrent
             _set = new HashSet<T>(comparer);
         }
 
+        /// <summary>
+        /// Creates a set from a sequence with a custom equality comparer.
+        /// </summary>
+        /// <param name="collection">The sequence whose distinct elements form the set.</param>
+        /// <param name="comparer">The comparer that determines whether two elements are equal.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="collection" /> or <paramref name="comparer" /> is <see langword="null" />.
+        /// </exception>
         public ConcurrentHashSet(IEnumerable<T> collection, IEqualityComparer<T> comparer)
         {
             collection.ThrowIfNull(nameof(collection));
@@ -76,13 +104,29 @@ namespace Acolyte.Collections.Concurrent
             _set = new HashSet<T>(collection, comparer);
         }
 
-#if NETSTANDARD2_1
-
+        /// <summary>
+        /// Creates an empty set with the specified initial capacity.
+        /// </summary>
+        /// <param name="capacity">The number of elements the set can hold before it needs more space.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="capacity" /> is negative.
+        /// </exception>
         public ConcurrentHashSet(int capacity)
         {
             _set = new HashSet<T>(capacity);
         }
 
+        /// <summary>
+        /// Creates an empty set with the specified capacity and equality comparer.
+        /// </summary>
+        /// <param name="capacity">The number of elements the set can hold before it needs more space.</param>
+        /// <param name="comparer">The comparer that determines whether two elements are equal.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="comparer" /> is <see langword="null" />.
+        /// </exception>
         public ConcurrentHashSet(int capacity, IEqualityComparer<T> comparer)
         {
             capacity.ThrowIfValueIsOutOfRange(nameof(capacity), 0, int.MaxValue);
@@ -91,12 +135,14 @@ namespace Acolyte.Collections.Concurrent
             _set = new HashSet<T>(capacity, comparer);
         }
 
-#endif
-
         #endregion
 
         #region Additional Methods
 
+        /// <summary>
+        /// Copies the elements into an array under the set lock.
+        /// </summary>
+        /// <returns>A snapshot that does not reflect later changes to the set.</returns>
         public T[] ToArray()
         {
             lock (_lock)
@@ -105,6 +151,10 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Copies the elements into a list under the set lock.
+        /// </summary>
+        /// <returns>A snapshot that does not reflect later changes to the set.</returns>
         public List<T> ToList()
         {
             lock (_lock)
@@ -113,6 +163,10 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Copies the elements into a read-only list under the set lock.
+        /// </summary>
+        /// <returns>A snapshot that does not reflect later changes to the set.</returns>
         public IReadOnlyList<T> ToReadOnlyList()
         {
             lock (_lock)
@@ -122,6 +176,10 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Copies the elements into a read-only collection under the set lock.
+        /// </summary>
+        /// <returns>A snapshot that does not reflect later changes to the set.</returns>
         public IReadOnlyCollection<T> ToReadOnlyCollection()
         {
             lock (_lock)
@@ -135,6 +193,11 @@ namespace Acolyte.Collections.Concurrent
 
         #region ISet<T> Implementation
 
+        /// <summary>
+        /// Adds an element if the set does not already contain it.
+        /// </summary>
+        /// <param name="item">The element to add, which can be <see langword="null" />.</param>
+        /// <returns><see langword="true" /> if the call added the element.</returns>
         public bool Add(T? item)
         {
             lock (_lock)
@@ -144,6 +207,13 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Removes every element that also occurs in the supplied sequence.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public void ExceptWith(IEnumerable<T> other)
         {
             lock (_lock)
@@ -152,6 +222,13 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Keeps only elements that also occur in the supplied sequence.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public void IntersectWith(IEnumerable<T> other)
         {
             lock (_lock)
@@ -160,6 +237,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Tests whether this set is a proper subset of the supplied elements.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <returns><see langword="true" /> if the sequence contains every set element and at least one other element.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public bool IsProperSubsetOf(IEnumerable<T> other)
         {
             lock (_lock)
@@ -168,6 +253,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Tests whether this set is a proper superset of the supplied elements.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <returns><see langword="true" /> if the set contains every sequence element and at least one other element.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public bool IsProperSupersetOf(IEnumerable<T> other)
         {
             lock (_lock)
@@ -176,6 +269,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Tests whether this set is a subset of the supplied elements.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <returns><see langword="true" /> if the sequence contains every element in this set.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public bool IsSubsetOf(IEnumerable<T> other)
         {
             lock (_lock)
@@ -184,6 +285,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Tests whether this set is a superset of the supplied elements.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <returns><see langword="true" /> if the set contains every element in the sequence.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public bool IsSupersetOf(IEnumerable<T> other)
         {
             lock (_lock)
@@ -192,6 +301,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Tests whether this set and the sequence share any elements.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <returns><see langword="true" /> if at least one element belongs to both.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public bool Overlaps(IEnumerable<T> other)
         {
             lock (_lock)
@@ -200,6 +317,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Compares the distinct elements without regard to order.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <returns><see langword="true" /> if both collections contain the same distinct elements.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public bool SetEquals(IEnumerable<T> other)
         {
             lock (_lock)
@@ -208,6 +333,13 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Keeps elements that occur in either collection and removes those that occur in both.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public void SymmetricExceptWith(IEnumerable<T> other)
         {
             lock (_lock)
@@ -216,6 +348,13 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Adds each element of the supplied sequence that the set does not already contain.
+        /// </summary>
+        /// <param name="other">The sequence to examine under the set lock.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="other" /> is <see langword="null" />.
+        /// </exception>
         public void UnionWith(IEnumerable<T> other)
         {
             lock (_lock)
@@ -224,6 +363,16 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Adds the distinct elements of a sequence under one lock.
+        /// </summary>
+        /// <remarks>
+        /// If enumeration fails, the set retains the elements it already added.
+        /// </remarks>
+        /// <param name="values">The sequence to enumerate while the set holds its lock.</param>
+        /// <exception cref="NullReferenceException">
+        /// <paramref name="values" /> is <see langword="null" />.
+        /// </exception>
         public void AddRange(IEnumerable<T> values)
         {
             lock (_lock)
@@ -235,6 +384,11 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Removes an element from the set.
+        /// </summary>
+        /// <param name="item">The element to remove, which can be <see langword="null" />.</param>
+        /// <returns><see langword="true" /> if the call removed the element.</returns>
         public bool Remove(T? item)
         {
             lock (_lock)
@@ -244,6 +398,14 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Removes all elements that satisfy a condition.
+        /// </summary>
+        /// <param name="match">The predicate to evaluate under the set lock.</param>
+        /// <returns>The number of elements removed.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="match" /> is <see langword="null" />.
+        /// </exception>
         public int RemoveWhere(Predicate<T> match)
         {
             lock (_lock)
@@ -252,6 +414,11 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Tests whether an element belongs to the set.
+        /// </summary>
+        /// <param name="item">The element to find, which can be <see langword="null" />.</param>
+        /// <returns><see langword="true" /> if the set contains the element.</returns>
         public bool Contains(T? item)
         {
             lock (_lock)
@@ -265,6 +432,9 @@ namespace Acolyte.Collections.Concurrent
 
         #region ICollection<T> Implementation
 
+        /// <summary>
+        /// Removes all elements from the set.
+        /// </summary>
         public void Clear()
         {
             lock (_lock)
@@ -273,6 +443,20 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Copies all elements into an array under the set lock.
+        /// </summary>
+        /// <param name="array">The destination array.</param>
+        /// <param name="arrayIndex">The zero-based index of the first destination slot.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="array" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="arrayIndex" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        /// The array has too little space for the set at <paramref name="arrayIndex" />.
+        /// </exception>
         public void CopyTo(T[] array, int arrayIndex)
         {
             lock (_lock)
@@ -294,6 +478,10 @@ namespace Acolyte.Collections.Concurrent
 
         #region IEnumerable<T> Implementation
 
+        /// <summary>
+        /// Copies the elements under the set lock and releases the lock before iteration.
+        /// </summary>
+        /// <returns>An enumerator over the copy. Later changes to the set do not affect it.</returns>
         public IEnumerator<T> GetEnumerator()
         {
             lock (_lock)

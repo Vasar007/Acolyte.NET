@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using Acolyte.Assertions;
@@ -31,12 +32,12 @@ namespace Acolyte.Tests.Mocked
 
         #region IEqualityComparer<T> Implementation
 
-        public bool Equals(T x, T y)
+        public bool Equals(T? x, T? y)
         {
             return _mockedComparer.Object.Equals(x, y);
         }
 
-        public int GetHashCode(T obj)
+        public int GetHashCode([DisallowNull] T obj)
         {
             return _mockedComparer.Object.GetHashCode(obj);
         }
@@ -136,10 +137,10 @@ namespace Acolyte.Tests.Mocked
 
             // Setup functions.
             mock.Setup(GetSetupEqualsFunction(source, originalComparer))
-                .Returns((T x, T y) => originalComparer.Equals(x, y));
+                .Returns((T? x, T? y) => originalComparer.Equals(x, y));
 
             mock.Setup(GetSetupGetHashCodeFunction(source, originalComparer))
-                .Returns((T obj) => originalComparer.GetHashCode(obj));
+                .Returns((T obj) => obj is null ? 0 : originalComparer.GetHashCode(obj));
 
             // Return wrapper.
             return new MockEqualityComparer<T>(mock, source, originalComparer);
@@ -165,10 +166,10 @@ namespace Acolyte.Tests.Mocked
         {
             if (source is null)
             {
-                return comparer => comparer.GetHashCode(It.IsAny<T>());
+                return comparer => comparer.GetHashCode(It.IsAny<T>()!);
             }
 
-            return comparer => comparer.GetHashCode(It.IsIn(source, sourceComparer));
+            return comparer => comparer.GetHashCode(It.IsIn(source, sourceComparer)!);
         }
 
         #endregion

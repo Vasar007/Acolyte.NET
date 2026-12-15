@@ -7,10 +7,8 @@ using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Collections;
 using Acolyte.Tests.Creators;
 using Acolyte.Tests.Helpers.Generators.Linq;
-using Acolyte.Tests.Internal;
 using Acolyte.Tests.Mocked;
 using Acolyte.Tests.Objects;
-using MoreLinq;
 using Xunit;
 
 namespace Acolyte.Tests.Linq.OrderBySeruence
@@ -509,20 +507,6 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
             MockEqualityComparer<T> comparer, IReadOnlyList<T> source, IReadOnlyList<T> order,
             IReadOnlyList<T> expected)
         {
-            if (TestDotNetPlatformHelper.IsNetFramework())
-            {
-                VerifyCallsForOrderBySequenceForNetFramework(comparer, source, order, expected);
-            }
-            else
-            {
-                VerifyCallsForOrderBySequenceForNetCore(comparer, source, order, expected);
-            }
-        }
-
-        private static void VerifyCallsForOrderBySequenceForNetFramework<T>(
-            MockEqualityComparer<T> comparer, IReadOnlyList<T> source, IReadOnlyList<T> order,
-            IReadOnlyList<T> expected)
-        {
             if (expected.Count > 0 && order.Count > 0)
             {
                 int expectedNumberOfCalls = Math.Max(expected.Count, order.Count);
@@ -533,32 +517,6 @@ namespace Acolyte.Tests.Linq.OrderBySeruence
                 comparer.VerifyEqualsNoCalls();
             }
 
-            if (source.Count > 0 || order.Count > 0)
-            {
-                int expectedNumberOfCalls = source.Count + order.Count;
-                comparer.VerifyGetHashCodeCalls(expectedNumberOfCalls);
-            }
-            else
-            {
-                comparer.VerifyGetHashCodeNoCalls();
-            }
-        }
-
-        private static void VerifyCallsForOrderBySequenceForNetCore<T>(
-            MockEqualityComparer<T> comparer, IReadOnlyList<T> source, IReadOnlyList<T> order,
-            IReadOnlyList<T> expected)
-        {
-            if (expected.Count > 0 && order.Count > 0)
-            {
-                int expectedNumberOfCalls = Math.Max(expected.Count, order.Count);
-                comparer.VerifyEqualsCalls(expectedNumberOfCalls);
-            }
-            else
-            {
-                comparer.VerifyEqualsNoCalls();
-            }
-
-            // .NET Core optimize cases for empty collections.
             if (source.Count > 0 && order.Count > 0)
             {
                 int expectedNumberOfCalls = source.Count + order.Count;

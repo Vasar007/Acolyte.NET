@@ -1,6 +1,4 @@
-﻿#pragma warning disable format // dotnet format fails indentation for regions :(
-
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -43,6 +41,9 @@ namespace Acolyte.Collections.Concurrent
 
         #region Public Properties
 
+        /// <summary>
+        /// Gets the maximum age of an entry. Reading this property also removes expired entries.
+        /// </summary>
         public TimeSpan LifeTime
         {
             get
@@ -52,6 +53,17 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Removes expired entries before a read or a write. A write adds or replaces the value.
+        /// </summary>
+        /// <param name="key">The key to read or update.</param>
+        /// <returns>The value for <paramref name="key" />.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="key" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="KeyNotFoundException">
+        /// A read found no entry for <paramref name="key" /> after cleanup.
+        /// </exception>
         public TValue this[[DisallowNull] TKey key]
         {
             get
@@ -71,6 +83,9 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Gets a value that indicates whether the dictionary is empty after an expiration scan.
+        /// </summary>
         public bool IsEmpty
         {
             get
@@ -80,6 +95,9 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Gets the number of entries after an expiration scan.
+        /// </summary>
         public int Count
         {
             get
@@ -89,6 +107,9 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Gets a snapshot of the keys after an expiration scan.
+        /// </summary>
         public ICollection<TKey> Keys
         {
             get
@@ -98,6 +119,9 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
+        /// <summary>
+        /// Gets a snapshot of the values after an expiration scan.
+        /// </summary>
         public ICollection<TValue> Values
         {
             get
@@ -144,7 +168,7 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
-        object IDictionary.this[[DisallowNull] object key]
+        object? IDictionary.this[[DisallowNull] object key]
         {
             get
             {
@@ -304,8 +328,6 @@ namespace Acolyte.Collections.Concurrent
             }
         }
 
-#if NETSTANDARD2_1
-
         /// <inheritdoc />
         public TValue AddOrUpdate<TArg>([DisallowNull] TKey key,
             Func<TKey, TArg, TValue> addValueFactory,
@@ -319,8 +341,6 @@ namespace Acolyte.Collections.Concurrent
                 (k, current) => updateValueFactory(k, current, factoryArgument)
             );
         }
-
-#endif
 
         /// <inheritdoc />
         public TValue GetOrAdd([DisallowNull] TKey key, TValue value)
@@ -336,8 +356,6 @@ namespace Acolyte.Collections.Concurrent
             return _dictionary.GetOrAdd(key, valueFactory);
         }
 
-#if NETSTANDARD2_1
-
         /// <inheritdoc />
         public TValue GetOrAdd<TArg>([DisallowNull] TKey key, Func<TKey, TArg, TValue> valueFactory,
             TArg factoryArgument)
@@ -345,8 +363,6 @@ namespace Acolyte.Collections.Concurrent
             CleanupExpiredObjects();
             return _dictionary.GetOrAdd(key, valueFactory, factoryArgument);
         }
-
-#endif
 
         /// <inheritdoc />
         public bool TryAdd([DisallowNull] TKey key, TValue value)
@@ -395,6 +411,9 @@ namespace Acolyte.Collections.Concurrent
 
         #region ICollection<KeyValuePair<TKey, TValue>> Implementation
 
+        /// <summary>
+        /// Removes all entries without inspecting their creation times.
+        /// </summary>
         public void Clear()
         {
             lock (_mutationLock)
@@ -455,12 +474,8 @@ namespace Acolyte.Collections.Concurrent
             return _dictionary.ContainsKey(key);
         }
 
-        // Suppress warning because IDictionary from .NET does not have
-        // nullable attributes.
         /// <inheritdoc />
-#pragma warning disable CS8767 // Nullability of reference types in type of parameter doesn't match implicitly implemented member (possibly because of nullability attributes).
         public bool TryGetValue([DisallowNull] TKey key, [MaybeNullWhen(false)] out TValue value)
-#pragma warning restore CS8767 // Nullability of reference types in type of parameter doesn't match implicitly implemented member (possibly because of nullability attributes).
         {
             CleanupExpiredObjects();
             return _dictionary.TryGetValue(key, out value);
@@ -484,7 +499,7 @@ namespace Acolyte.Collections.Concurrent
         #region IDictionary Implementation
 
         /// <inheritdoc />
-        void IDictionary.Add([DisallowNull] object key, object value)
+        void IDictionary.Add([DisallowNull] object key, object? value)
         {
             CleanupExpiredObjects();
             ((IDictionary) _dictionary).Add(key, value);
@@ -540,6 +555,13 @@ namespace Acolyte.Collections.Concurrent
 
         #region Protected Implementation Details
 
+        /// <summary>
+        /// Removes entries whose age exceeds <see cref="LifeTime" /> at the start of this scan.
+        /// </summary>
+        /// <remarks>
+        /// Before removal, the scan tests the current value again against the same UTC time.
+        /// A replacement within the lifetime survives the scan.
+        /// </remarks>
         protected void CleanupExpiredObjects()
         {
             DateTime now = DateTime.UtcNow;

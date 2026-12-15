@@ -1,8 +1,14 @@
-﻿using System.Collections.Concurrent;
+﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 
 namespace Acolyte.Collections.Concurrent
 {
+    /// <summary>
+    /// Exposes <see cref="ConcurrentDictionary{TKey, TValue}" /> through <see cref="IConcurrentDictionary{TKey, TValue}" />.
+    /// </summary>
+    /// <typeparam name="TKey">The type of the keys.</typeparam>
+    /// <typeparam name="TValue">The type of the values.</typeparam>
     public class ConcurrentDictionaryWrapper<TKey, TValue> :
         ConcurrentDictionary<TKey, TValue>,
         IConcurrentDictionary<TKey, TValue>
@@ -65,5 +71,22 @@ namespace Acolyte.Collections.Concurrent
         }
 
         #endregion
+
+        TValue IConcurrentDictionary<TKey, TValue>.AddOrUpdate<TArg>(
+            TKey key,
+            Func<TKey, TArg, TValue> addValueFactory,
+            Func<TKey, TValue, TArg, TValue> updateValueFactory,
+            TArg factoryArgument)
+        {
+            return AddOrUpdate(key, addValueFactory, updateValueFactory, factoryArgument);
+        }
+
+        TValue IConcurrentDictionary<TKey, TValue>.GetOrAdd<TArg>(
+            TKey key,
+            Func<TKey, TArg, TValue> valueFactory,
+            TArg factoryArgument)
+        {
+            return GetOrAdd(key, valueFactory, factoryArgument);
+        }
     }
 }

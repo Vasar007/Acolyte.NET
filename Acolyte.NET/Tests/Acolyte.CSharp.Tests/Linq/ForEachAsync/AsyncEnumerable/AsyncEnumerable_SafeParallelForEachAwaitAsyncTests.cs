@@ -1,8 +1,4 @@
-﻿#pragma warning disable format // dotnet format fails indentation for regions :(
-
-#if ASYNC_ENUMERABLE
-
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -300,5 +296,3 @@ namespace Acolyte.Tests.Linq
         #endregion
     }
 }
-
-#endif
