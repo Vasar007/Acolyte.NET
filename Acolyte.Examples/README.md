@@ -1,82 +1,19 @@
-# Acolyte.Examples
+# Run the console example
 
-## Acolyte.ConsoleSample
+The example filters strings, finds the distance between two values and collects errors from several tasks.
+It uses the published package in the [example build properties](Directory.Build.props).
+Changes to the [library source](../Acolyte.NET/Libraries) do not affect this run.
 
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using Acolyte.Assertions;
-using Acolyte.Collections;
-using Acolyte.Common;
-using Acolyte.Threading;
+Use a terminal with a .NET SDK and the .NET 5 runtime. The example targets .NET 5, which is out of support.
+For a new project, use the [short C# example](../README.md#try-the-package).
 
-namespace Acolyte.Examples
-{
-    internal static class Samples
-    {
-        internal static IEnumerable<T> GenerateCollection<T>(Func<T> generator, int count)
-        {
-            generator.ThrowIfNull(nameof(generator));
-            count.ThrowIfValueIsOutOfRange(
-                nameof(count), includedLowerBound: 1, includedUpperBound: 1000
-            );
+From the repository root, run the following command in an interactive console.
 
-            return Enumerable
-                .Range(0, count)
-                .Select(_ => generator());
-        }
-
-        internal static IEnumerable<string> GetItemsByPattern(IEnumerable<string> source,
-            string pattern)
-        {
-            source.ThrowIfNull(nameof(source));
-            pattern.ThrowIfNullOrEmpty(nameof(pattern));
-
-            return source.Where(item => Regex.IsMatch(item, pattern));
-        }
-
-        internal static void OutputCollection<T>(IEnumerable<T> collection)
-        {
-            collection.ThrowIfNull(nameof(collection));
-
-            Console.WriteLine($"Collection: [{collection.ToSingleString()}].");
-        }
-
-        internal static int DistanceBetweenMinAndMax(IEnumerable<int> source)
-        {
-            source.ThrowIfNullOrEmpty(nameof(source));
-
-            (int minValue, int maxValue) = source.MinMax();
-            return maxValue - minValue;
-        }
-
-        internal static async Task ExecuteAllTasksSafe(params Task[] tasks)
-        {
-            IReadOnlyList<Result<NoneResult, Exception>> resultObjects =
-                await TaskHelper.WhenAllResultsOrExceptions(tasks);
-
-            IReadOnlyList<Exception> exceptions = resultObjects.UnwrapResultsOrExceptions();
-
-            string separator = Environment.NewLine;
-            const string emptyCollectionMessage = "No exceptions occurred.";
-            string exceptionsToLog = exceptions.ToSingleString(
-                emptyCollectionMessage, separator, selector: ex => ex.ToString()
-            );
-
-            Console.WriteLine($"{separator}{exceptionsToLog}{separator}");
-        }
-    }
-}
-
+```shell
+dotnet run --project Acolyte.Examples/Applications/Acolyte.Examples.ConsoleApp -c Release
 ```
 
-## Dependencies
-
-Target .NET Standard versions are 2.0 and 2.1 for libraries. Version of C# is 9.0, version of F# is 5.0.
-
-## License information
-
-This project is licensed under the terms of the [Apache License 2.0](LICENSE).
+Look for `Distance between min and max: 14.` The three task errors are intentional.
+[Program.cs](Applications/Acolyte.Examples.ConsoleApp/Program.cs) starts the failing tasks.
+[Samples.cs](Applications/Acolyte.Examples.ConsoleApp/Samples.cs) collects their exceptions and prints them.
+Press a key to exit. The final key read requires an interactive console.
