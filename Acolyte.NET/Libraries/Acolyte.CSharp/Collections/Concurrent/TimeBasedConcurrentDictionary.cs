@@ -11,9 +11,8 @@ using Acolyte.Common;
 namespace Acolyte.Collections.Concurrent
 {
     /// <summary>
-    /// Extends the standard <see cref="ConcurrentDictionary{TKey, TValue}" /> class with time-based
-    /// logic. This collection cleanup expired objects when calling any method, i.g. expired objects
-    /// will be removed on next collection access.
+    /// Removes expired entries on the next access to the dictionary.
+    /// Each scan compares creation times with the time at the start of the scan.
     /// </summary>
     /// <typeparam name="TKey">The type of the keys in the dictionary.</typeparam>
     /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
@@ -35,6 +34,10 @@ namespace Acolyte.Collections.Concurrent
         private readonly TimeSpan _lifeTime;
 
         private readonly ConcurrentDictionary<TKey, TValue> _dictionary;
+
+        // Equal values can have different creation times. Track changes across calls to the getter.
+        private readonly object _mutationLock = new();
+        private long _revision;
 
         #endregion
 
@@ -60,7 +63,11 @@ namespace Acolyte.Collections.Concurrent
             set
             {
                 CleanupExpiredObjects();
-                _dictionary[key] = value;
+                lock (_mutationLock)
+                {
+                    _dictionary[key] = value;
+                    ++_revision;
+                }
             }
         }
 
@@ -148,7 +155,11 @@ namespace Acolyte.Collections.Concurrent
             set
             {
                 CleanupExpiredObjects();
-                ((IDictionary) _dictionary)[key] = value;
+                lock (_mutationLock)
+                {
+                    ((IDictionary) _dictionary)[key] = value;
+                    ++_revision;
+                }
             }
         }
         #endregion
@@ -259,8 +270,7 @@ namespace Acolyte.Collections.Concurrent
         public TValue AddOrUpdate([DisallowNull] TKey key, TValue addValue,
             Func<TKey, TValue, TValue> updateValueFactory)
         {
-            CleanupExpiredObjects();
-            return _dictionary.AddOrUpdate(key, addValue, updateValueFactory);
+            return AddOrUpdate(key, _ => addValue, updateValueFactory);
         }
 
         /// <inheritdoc />
@@ -268,7 +278,24 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TValue, TValue> updateValueFactory)
         {
             CleanupExpiredObjects();
-            return _dictionary.AddOrUpdate(key, addValueFactory, updateValueFactory);
+            key.ThrowIfNullValue(nameof(key));
+            addValueFactory.ThrowIfNull(nameof(addValueFactory));
+            updateValueFactory.ThrowIfNull(nameof(updateValueFactory));
+
+            // Factories can block or call back into this dictionary. Run them outside the lock.
+            while (true)
+            {
+                if (_dictionary.TryGetValue(key, out var current))
+                {
+                    TValue updated = updateValueFactory(key, current);
+                    if (TryUpdateCore(key, updated, current)) return updated;
+                }
+                else
+                {
+                    TValue added = addValueFactory(key);
+                    if (_dictionary.TryAdd(key, added)) return added;
+                }
+            }
         }
 
 #if NETSTANDARD2_1
@@ -278,9 +305,12 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TArg, TValue> addValueFactory,
             Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument)
         {
-            CleanupExpiredObjects();
-            return _dictionary.AddOrUpdate(
-                key, addValueFactory, updateValueFactory, factoryArgument
+            addValueFactory.ThrowIfNull(nameof(addValueFactory));
+            updateValueFactory.ThrowIfNull(nameof(updateValueFactory));
+            return AddOrUpdate(
+                key,
+                k => addValueFactory(k, factoryArgument),
+                (k, current) => updateValueFactory(k, current, factoryArgument)
             );
         }
 
@@ -323,14 +353,29 @@ namespace Acolyte.Collections.Concurrent
         public bool TryRemove([DisallowNull] TKey key, [MaybeNullWhen(false)] out TValue value)
         {
             CleanupExpiredObjects();
-            return _dictionary.TryRemove(key, out value);
+            lock (_mutationLock)
+            {
+                if (!_dictionary.TryRemove(key, out value)) return false;
+                ++_revision;
+                return true;
+            }
         }
 
         /// <inheritdoc />
         public bool TryUpdate([DisallowNull] TKey key, TValue newValue, TValue comparisonValue)
         {
             CleanupExpiredObjects();
-            return _dictionary.TryUpdate(key, newValue, comparisonValue);
+            return TryUpdateCore(key, newValue, comparisonValue);
+        }
+
+        private bool TryUpdateCore(TKey key, TValue newValue, TValue comparisonValue)
+        {
+            lock (_mutationLock)
+            {
+                if (!_dictionary.TryUpdate(key, newValue, comparisonValue)) return false;
+                ++_revision;
+                return true;
+            }
         }
 
         #endregion
@@ -339,7 +384,11 @@ namespace Acolyte.Collections.Concurrent
 
         public void Clear()
         {
-            _dictionary.Clear();
+            lock (_mutationLock)
+            {
+                _dictionary.Clear();
+                ++_revision;
+            }
         }
 
         void ICollection<KeyValuePair<TKey, TValue>>.Add(KeyValuePair<TKey, TValue> item)
@@ -364,7 +413,12 @@ namespace Acolyte.Collections.Concurrent
         bool ICollection<KeyValuePair<TKey, TValue>>.Remove(KeyValuePair<TKey, TValue> item)
         {
             CleanupExpiredObjects();
-            return ((ICollection<KeyValuePair<TKey, TValue>>) _dictionary).Remove(item);
+            lock (_mutationLock)
+            {
+                if (!((ICollection<KeyValuePair<TKey, TValue>>) _dictionary).Remove(item)) return false;
+                ++_revision;
+                return true;
+            }
         }
 
         #endregion
@@ -409,8 +463,7 @@ namespace Acolyte.Collections.Concurrent
         /// <inheritdoc />
         bool IDictionary<TKey, TValue>.Remove([DisallowNull] TKey key)
         {
-            CleanupExpiredObjects();
-            return ((IDictionary<TKey, TValue>) _dictionary).Remove(key);
+            return TryRemove(key, out _);
         }
 
         #endregion
@@ -442,7 +495,11 @@ namespace Acolyte.Collections.Concurrent
         void IDictionary.Remove([DisallowNull] object key)
         {
             CleanupExpiredObjects();
-            ((IDictionary) _dictionary).Remove(key);
+            lock (_mutationLock)
+            {
+                ((IDictionary) _dictionary).Remove(key);
+                ++_revision;
+            }
         }
 
         #endregion
@@ -472,20 +529,38 @@ namespace Acolyte.Collections.Concurrent
 
         protected void CleanupExpiredObjects()
         {
-            var keysToRemove = new List<TKey>();
+            DateTime now = DateTime.UtcNow;
             foreach (var kvp in _dictionary)
             {
-                TimeSpan timeDifference = DateTime.UtcNow - kvp.Value.CreationTimeUtc;
-                if (timeDifference > _lifeTime)
+                if (now - kvp.Value.CreationTimeUtc > _lifeTime)
                 {
-                    keysToRemove.Add(kvp.Key);
+                    RemoveIfExpired(kvp.Key, now);
                 }
             }
+        }
 
-            keysToRemove.ForEach(key =>
+        private void RemoveIfExpired(TKey key, DateTime now)
+        {
+            while (true)
             {
-                _dictionary.TryRemove(key, out TValue forgetAboutMe);
-            });
+                long revision;
+                TValue current;
+                lock (_mutationLock)
+                {
+                    if (!_dictionary.TryGetValue(key, out current!)) return;
+                    revision = _revision;
+                }
+
+                if (now - current.CreationTimeUtc <= _lifeTime) return;
+
+                lock (_mutationLock)
+                {
+                    if (_revision != revision) continue;
+                    _dictionary.TryRemove(key, out _);
+                    ++_revision;
+                    return;
+                }
+            }
         }
 
         #endregion
