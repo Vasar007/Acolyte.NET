@@ -4,13 +4,16 @@ using System.Threading.Tasks;
 using Acolyte.Exceptions;
 using Acolyte.Threading.Tasks;
 using Xunit;
+using static Acolyte.Tests.Threading.Tasks.TaskAssertions;
+using TaskExtensions = Acolyte.Threading.Tasks.TaskExtensions;
 
 namespace Acolyte.Tests.Threading.Tasks.Timeouts
 {
     public sealed class TaskTimeoutTests
     {
         private const int Result = 42;
-        private static readonly TimeSpan TestLimit = TimeSpan.FromSeconds(5);
+        private const int InvalidMilliseconds = -2;
+        private static readonly TimeSpan InvalidDelay = TimeSpan.FromMilliseconds(InvalidMilliseconds);
 
         public TaskTimeoutTests()
         {
@@ -18,67 +21,67 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
         #region ResultWithUnwrappedExceptions Tests
 
-        [Fact]
-        public void ResultWithUnwrappedExceptions_NullTask_ThrowsImmediately()
+        [Theory]
+        [ClassData(typeof(ResultOverloadCases))]
+        public void ResultWithUnwrappedExceptions_NullTask_ThrowsImmediately(ResultOverload overload)
         {
             // Arrange.
-            Task<int> task = null!;
-            var calls = new Action[]
-            {
-                () => task.ResultWithUnwrappedExceptions(TimeSpan.Zero),
-                () => task.ResultWithUnwrappedExceptions(0),
-                () => task.ResultWithUnwrappedExceptions(0, CancellationToken.None),
-            };
+            var read = () => { _ = ReadAtZero(null!, overload); };
 
             // Act & Assert.
-            foreach (Action call in calls)
+            Assert.Throws<ArgumentNullException>("task", read);
+        }
+
+        [Theory]
+        [ClassData(typeof(ResultOverloadCases))]
+        public async Task ResultWithUnwrappedExceptions_ZeroTimeout_StopsWaiting(ResultOverload overload)
+        {
+            // Arrange.
+            var source = new TaskCompletionSource<int>();
+
+            // Act.
+            var wait = RunOnWorkerAsync(() => ReadAtZero(source.Task, overload));
+
+            // Assert.
+            try
             {
-                Assert.Throws<ArgumentNullException>("task", call);
+                await Assert.ThrowsAsync<TimeoutException>(() => wait);
+                Assert.False(source.Task.IsCompleted);
+            }
+            finally
+            {
+                source.TrySetResult(Result);
             }
         }
 
         [Fact]
-        public Task ResultWithUnwrappedExceptions_ZeroTimeSpan_StopsWaiting()
-        {
-            // Arrange, Act & Assert.
-            return AssertTimeoutAsync(task => task.ResultWithUnwrappedExceptions(TimeSpan.Zero));
-        }
-
-        [Fact]
-        public Task ResultWithUnwrappedExceptions_ZeroMilliseconds_StopsWaiting()
-        {
-            // Arrange, Act & Assert.
-            return AssertTimeoutAsync(task => task.ResultWithUnwrappedExceptions(0));
-        }
-
-        [Fact]
-        public Task ResultWithUnwrappedExceptions_ZeroMillisecondsWithToken_StopsWaiting()
-        {
-            // Arrange, Act & Assert.
-            return AssertTimeoutAsync(task => task.ResultWithUnwrappedExceptions(0, CancellationToken.None));
-        }
-
-        [Fact]
-        public void ResultWithUnwrappedExceptions_CompletedTask_ReturnsResultOrOriginalFault()
+        public void ResultWithUnwrappedExceptions_CompletedTask_ReturnsResult()
         {
             // Arrange.
-            var error = new InvalidOperationException();
-            var failed = Task.FromException<int>(error);
             var completed = Task.FromResult(Result);
-
-            var act = () =>
-            {
-                _ = failed.ResultWithUnwrappedExceptions(0, CancellationToken.None);
-            };
 
             // Act & Assert.
             Assert.Equal(Result, completed.ResultWithUnwrappedExceptions(TimeSpan.Zero));
             Assert.Equal(Result, completed.ResultWithUnwrappedExceptions(Timeout.Infinite));
-            Assert.Same(error, Assert.Throws<InvalidOperationException>(act));
         }
 
         [Fact]
-        public void ResultWithUnwrappedExceptions_AlreadyCanceledZeroWait_PreservesCallerToken()
+        public void ResultWithUnwrappedExceptions_FaultedTask_ThrowsOriginalException()
+        {
+            // Arrange.
+            var error = new InvalidOperationException();
+            var failed = Task.FromException<int>(error);
+
+            // Act.
+            var read = () => { _ = failed.ResultWithUnwrappedExceptions(0, CancellationToken.None); };
+
+            // Assert.
+            Assert.Same(error, Assert.Throws<InvalidOperationException>(read));
+        }
+
+        [Theory]
+        [ClassData(typeof(CanceledWaitCases))]
+        public async Task ResultWithUnwrappedExceptions_CanceledWait_PreservesCallerToken(int milliseconds)
         {
             // Arrange.
             var source = new TaskCompletionSource<int>();
@@ -87,63 +90,57 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             var token = caller.Token;
 
             // Act.
-            var wait = () =>
-            {
-                _ = source.Task.ResultWithUnwrappedExceptions(0, token);
-            };
-
-            // Assert.
-            var error = Assert.ThrowsAny<OperationCanceledException>(wait);
-            Assert.Equal(token, error.CancellationToken);
-            Assert.False(source.Task.IsCompleted);
-        }
-
-        [Fact]
-        public void ResultWithUnwrappedExceptions_CanceledToken_PreservesValidationAndCompletedResult()
-        {
-            // Arrange.
-            var source = new TaskCompletionSource<int>();
-            var token = new CancellationToken(canceled: true);
-            var completed = Task.FromResult(Result);
-            var failure = new InvalidOperationException();
-            var faulted = Task.FromException<int>(failure);
-
-            // Act.
-            var invalidWait = () =>
-            {
-                _ = source.Task.ResultWithUnwrappedExceptions(-2, token);
-            };
-            var faultedWait = () =>
-            {
-                _ = faulted.ResultWithUnwrappedExceptions(0, token);
-            };
-
-            // Assert.
-            Assert.Throws<ArgumentOutOfRangeException>(invalidWait);
-            Assert.Equal(Result, completed.ResultWithUnwrappedExceptions(0, token));
-            Assert.Same(failure, Assert.Throws<InvalidOperationException>(faultedWait));
-        }
-
-        [Fact]
-        public async Task ResultWithUnwrappedExceptions_CanceledWait_PreservesCallerToken()
-        {
-            // Arrange.
-            var source = new TaskCompletionSource<int>();
-            var token = new CancellationToken(canceled: true);
-
-            // Act.
-            var wait = RunOnWorkerAsync(() => source.Task.ResultWithUnwrappedExceptions(1000, token));
+            var wait = RunOnWorkerAsync(() => source.Task.ResultWithUnwrappedExceptions(milliseconds, token));
 
             // Assert.
             try
             {
                 var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
                 Assert.Equal(token, error.CancellationToken);
+                Assert.False(source.Task.IsCompleted);
             }
             finally
             {
                 source.TrySetResult(Result);
             }
+        }
+
+        [Fact]
+        public async Task ResultWithUnwrappedExceptions_CanceledToken_ValidatesTimeoutFirst()
+        {
+            // Arrange.
+            var source = new TaskCompletionSource<int>();
+            var token = new CancellationToken(canceled: true);
+
+            // Act.
+            var wait = RunOnWorkerAsync(() => source.Task.ResultWithUnwrappedExceptions(InvalidMilliseconds, token));
+
+            // Assert.
+            try
+            {
+                await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => wait);
+            }
+            finally
+            {
+                source.TrySetResult(Result);
+            }
+        }
+
+        [Fact]
+        public void ResultWithUnwrappedExceptions_CanceledToken_PreservesCompletedResultAndFault()
+        {
+            // Arrange.
+            var token = new CancellationToken(canceled: true);
+            var completed = Task.FromResult(Result);
+            var failure = new InvalidOperationException();
+            var faulted = Task.FromException<int>(failure);
+
+            // Act.
+            var faultedWait = () => { _ = faulted.ResultWithUnwrappedExceptions(0, token); };
+
+            // Assert.
+            Assert.Equal(Result, completed.ResultWithUnwrappedExceptions(0, token));
+            Assert.Same(failure, Assert.Throws<InvalidOperationException>(faultedWait));
         }
 
         #endregion
@@ -156,17 +153,15 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             // Arrange.
             using var sibling = new CancellationTokenSource();
             Task<int> missing = null!;
-            var calls = new Action[]
-            {
-                () => missing.CancelIfFaulted(sibling),
-                () => Task.FromResult(Result).CancelIfFaulted(null!),
-            };
+            var completed = Task.FromResult(Result);
 
-            // Act & Assert.
-            foreach (Action call in calls)
-            {
-                Assert.Throws<ArgumentNullException>(call);
-            }
+            // Act.
+            var missingTask = () => { _ = missing.CancelIfFaulted(sibling); };
+            var missingSource = () => { _ = completed.CancelIfFaulted(null!); };
+
+            // Assert.
+            Assert.Throws<ArgumentNullException>("task", missingTask);
+            Assert.Throws<ArgumentNullException>("cancellationTokenSource", missingSource);
         }
 
         [Fact]
@@ -174,14 +169,16 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
         {
             // Arrange.
             using var sibling = new CancellationTokenSource();
-            var token = new CancellationToken(canceled: true);
+            using var caller = new CancellationTokenSource();
+            caller.Cancel();
+            var token = caller.Token;
             var task = Task.FromCanceled<int>(token);
 
             // Act.
             Task<int> wait = task.CancelIfFaulted(sibling);
 
             // Assert.
-            await AssertCanceledAsync(wait, token);
+            await AssertCanceledAsync(wait, token, nameof(TaskExtensions.CancelIfFaulted));
             Assert.False(sibling.IsCancellationRequested);
         }
 
@@ -198,7 +195,7 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             await RunOnWorkerAsync(() => source.SetResult(Result));
 
             // Assert.
-            await AssertCompletesAsync(wait);
+            await AssertCompletesAsync(wait, nameof(TaskExtensions.CancelIfFaulted));
             Assert.Equal(Result, await wait);
             Assert.False(sibling.IsCancellationRequested);
         }
@@ -217,8 +214,9 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             await RunOnWorkerAsync(() => source.SetException(error));
 
             // Assert.
-            await AssertCompletesAsync(wait);
+            await AssertCompletesAsync(wait, nameof(TaskExtensions.CancelIfFaulted));
             var fault = await Assert.ThrowsAsync<TaskFaultedException>(() => wait);
+            Assert.True(wait.IsFaulted);
             Assert.Same(error, fault.InnerException);
             Assert.True(sibling.IsCancellationRequested);
         }
@@ -227,60 +225,63 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
         #region AwaitWithTimeout Tests
 
-        [Fact]
-        public async Task AwaitWithTimeout_NullArgument_RejectsEachMissingInput()
+        [Theory]
+        [ClassData(typeof(TimeoutOverloadCases))]
+        public async Task AwaitWithTimeout_NullTask_RejectsTask(TimeoutOverload overload)
         {
             // Arrange.
-            Task missing = null!;
-            Task<int> missingResult = null!;
-            var calls = new Func<Task>[]
-            {
-                () => missing.AwaitWithTimeoutAsync(TimeSpan.Zero),
-                () => missing.AwaitWithTimeoutAndExceptionAsync(TimeSpan.Zero),
-                () => missingResult.AwaitWithTimeoutAsync(TimeSpan.Zero),
-                () => missingResult.AwaitWithTimeoutAndExceptionAsync(TimeSpan.Zero),
-                () => missingResult.AwaitWithTimeoutAndFallbackAsync(TimeSpan.Zero, () => Result),
-                () => Task.FromResult(Result).AwaitWithTimeoutAndFallbackAsync(TimeSpan.Zero, null!),
-            };
+            var start = () => StartWait(null!, overload, TimeSpan.Zero, () => Result);
 
             // Act & Assert.
-            foreach (Func<Task> call in calls)
-            {
-                await Assert.ThrowsAsync<ArgumentNullException>(call);
-            }
+            await AssertRejectsNullAsync("task", start);
         }
 
         [Fact]
-        public async Task AwaitWithTimeout_ZeroTimeoutOnPendingTask_AppliesEachTimeoutPolicy()
+        public async Task AwaitWithTimeoutAndFallbackAsync_NullFactory_RejectsFactoryEvenForCompletedTask()
+        {
+            // Arrange.
+            var completed = Task.FromResult(Result);
+
+            // Act.
+            var start = () => completed.AwaitWithTimeoutAndFallbackAsync(TimeSpan.Zero, null!);
+
+            // Assert.
+            await AssertRejectsNullAsync("fallbackFactory", start);
+        }
+
+        [Theory]
+        [ClassData(typeof(TimeoutOverloadCases))]
+        public async Task AwaitWithTimeout_ZeroTimeoutOnPendingTask_AppliesTimeoutPolicy(TimeoutOverload overload)
         {
             // Arrange.
             var source = new TaskCompletionSource<int>();
-            Task task = source.Task;
             int calls = 0;
 
             // Act.
-            Task silent = task.AwaitWithTimeoutAsync(TimeSpan.Zero);
-            Task<int> value = source.Task.AwaitWithTimeoutAsync(TimeSpan.Zero);
-            Task failure = task.AwaitWithTimeoutAndExceptionAsync(TimeSpan.Zero);
-            Task<int> failedResult = source.Task.AwaitWithTimeoutAndExceptionAsync(TimeSpan.Zero);
-            Task<int> fallback = source.Task.AwaitWithTimeoutAndFallbackAsync(
-                TimeSpan.Zero,
-                () => ++calls
-            );
+            Task wait = StartWait(source.Task, overload, TimeSpan.Zero, () => ++calls);
 
             // Assert.
-            foreach (Task wait in new Task[] { silent, value, failure, failedResult, fallback })
+            await AssertCompletesAsync(wait, overload.ToString());
+            switch (overload)
             {
-                await AssertCompletesAsync(wait);
+                case TimeoutOverload.Task:
+                    await wait;
+                    break;
+                case TimeoutOverload.Result:
+                    Assert.Equal(default, await (Task<int>) wait);
+                    break;
+                case TimeoutOverload.TaskWithException:
+                case TimeoutOverload.ResultWithException:
+                    await Assert.ThrowsAsync<TimeoutException>(() => wait);
+                    break;
+                case TimeoutOverload.ResultWithFallback:
+                    Assert.Equal(1, await (Task<int>) wait);
+                    Assert.Equal(1, calls);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(overload));
             }
-
-            await silent;
-            Assert.Equal(default, await value);
-            await Assert.ThrowsAsync<TimeoutException>(() => failure);
-            await Assert.ThrowsAsync<TimeoutException>(() => failedResult);
-            Assert.Equal(1, await fallback);
-            Assert.Equal(1, calls);
-            Assert.False(task.IsCompleted);
+            Assert.False(source.Task.IsCompleted);
         }
 
         [Fact]
@@ -313,7 +314,7 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             );
 
             // Assert.
-            await AssertCompletesAsync(wait);
+            await AssertCompletesAsync(wait, nameof(TaskExtensions.AwaitWithTimeoutAndFallbackAsync));
             Assert.Same(error, await Assert.ThrowsAsync<InvalidOperationException>(() => wait));
         }
 
@@ -338,122 +339,127 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             });
 
             // Assert.
-            await AssertCompletesAsync(wait);
+            await AssertCompletesAsync(wait, nameof(TaskExtensions.AwaitWithTimeoutAndFallbackAsync));
             Assert.Equal(Result, await wait);
             await Task.Delay(timeout + timeout);
             Assert.Equal(0, Volatile.Read(ref calls));
         }
 
-        [Fact]
-        public async Task AwaitWithTimeout_CallerCancelsInfiniteWait_PreservesTokenAndSkipsFallback()
+        [Theory]
+        [ClassData(typeof(TimeoutOverloadCases))]
+        public async Task AwaitWithTimeout_CallerCancelsInfiniteWait_PreservesTokenAndSkipsFallback(
+            TimeoutOverload overload)
         {
             // Arrange.
             using var caller = new CancellationTokenSource();
             var source = new TaskCompletionSource<int>();
-            Task task = source.Task;
-            TimeSpan timeout = Timeout.InfiniteTimeSpan;
-            CancellationToken token = caller.Token;
+            var token = caller.Token;
             int calls = 0;
 
             // Act.
-            var waits = new Task[]
-            {
-                task.AwaitWithTimeoutAsync(timeout, token),
-                task.AwaitWithTimeoutAndExceptionAsync(timeout, token),
-                source.Task.AwaitWithTimeoutAsync(timeout, token),
-                source.Task.AwaitWithTimeoutAndExceptionAsync(timeout, token),
-                source.Task.AwaitWithTimeoutAndFallbackAsync(timeout, () => ++calls, token),
-            };
+            Task wait = StartWait(source.Task, overload, Timeout.InfiniteTimeSpan, () => ++calls, token);
+            Assert.False(wait.IsCompleted);
             await RunOnWorkerAsync(caller.Cancel);
+            // A canceled delay can queue its continuation. Resume the test before timing the result.
+            await Task.Yield();
 
             // Assert.
-            foreach (Task wait in waits)
-            {
-                await AssertCanceledAsync(wait, token);
-            }
+            await AssertCanceledAsync(wait, token, overload.ToString());
             Assert.Equal(0, calls);
-            Assert.False(task.IsCompleted);
+            Assert.False(source.Task.IsCompleted);
         }
 
-        [Fact]
-        public async Task AwaitWithTimeout_OriginalTaskFailsOrCancels_PreservesOutcome()
+        [Theory]
+        [ClassData(typeof(TimeoutOverloadCases))]
+        public async Task AwaitWithTimeout_PendingTaskFails_PropagatesOriginalFault(TimeoutOverload overload)
         {
             // Arrange.
             var source = new TaskCompletionSource<int>();
             var error = new InvalidOperationException();
-            var token = new CancellationToken(canceled: true);
-            var canceled = Task.FromCanceled<int>(token);
-            Task task = source.Task;
+            // Exercise a fault before the deadline as well as waits with no deadline.
+            var timeout = overload == TimeoutOverload.ResultWithException ? TestLimit : Timeout.InfiniteTimeSpan;
 
             // Act.
-            Task failure = task.AwaitWithTimeoutAsync(Timeout.InfiniteTimeSpan);
-            Task<int> failedResult = source.Task.AwaitWithTimeoutAndExceptionAsync(TestLimit);
-            Task<int> cancellation = canceled.AwaitWithTimeoutAsync(TimeSpan.Zero);
-            Assert.False(failure.IsCompleted);
-            Assert.False(failedResult.IsCompleted);
+            Task wait = StartWait(source.Task, overload, timeout, () => Result);
+            Assert.False(wait.IsCompleted);
             await RunOnWorkerAsync(() => source.SetException(error));
 
             // Assert.
-            await AssertCompletesAsync(failure);
-            await AssertCompletesAsync(failedResult);
-            Assert.Same(error, await Assert.ThrowsAsync<InvalidOperationException>(() => failure));
-            Assert.Same(error, await Assert.ThrowsAsync<InvalidOperationException>(() => failedResult));
-            await AssertCanceledAsync(cancellation, token);
+            await AssertCompletesAsync(wait, overload.ToString());
+            Assert.Same(error, await Assert.ThrowsAsync<InvalidOperationException>(() => wait));
+            Assert.True(wait.IsFaulted);
         }
 
         [Fact]
-        public async Task AwaitWithTimeout_CancellationExceptionAsFault_PreservesFaultedState()
+        public async Task AwaitWithTimeoutAsync_CanceledTaskAtZero_PreservesToken()
+        {
+            // Arrange.
+            using var caller = new CancellationTokenSource();
+            caller.Cancel();
+            var token = caller.Token;
+            var canceled = Task.FromCanceled<int>(token);
+
+            // Act.
+            var wait = canceled.AwaitWithTimeoutAsync(TimeSpan.Zero);
+
+            // Assert.
+            await AssertCanceledAsync(wait, token, nameof(TaskExtensions.AwaitWithTimeoutAsync));
+        }
+
+        [Theory]
+        [ClassData(typeof(TimeoutOverloadCases))]
+        public async Task AwaitWithTimeout_CancellationExceptionAsFault_PreservesFaultedState(TimeoutOverload overload)
         {
             // Arrange.
             var source = new TaskCompletionSource<int>();
             var error = new OperationCanceledException();
-            Task task = source.Task;
             var timeout = Timeout.InfiniteTimeSpan;
 
             // Act.
-            Task pending = task.AwaitWithTimeoutAsync(timeout);
-            Task<int> pendingResult = source.Task.AwaitWithTimeoutAndExceptionAsync(timeout);
+            Task pending = StartWait(source.Task, overload, timeout, () => Result);
             Assert.False(pending.IsCompleted);
-            Assert.False(pendingResult.IsCompleted);
             await RunOnWorkerAsync(() => source.SetException(error));
-            Task completed = task.AwaitWithTimeoutAsync(timeout);
-            Task<int> completedResult = source.Task.AwaitWithTimeoutAndExceptionAsync(timeout);
+            Task completed = StartWait(source.Task, overload, timeout, () => Result);
 
             // Assert.
-            foreach (Task wait in new[] { pending, pendingResult, completed, completedResult })
-            {
-                await AssertCompletesAsync(wait);
-                Assert.Same(error, await Assert.ThrowsAsync<OperationCanceledException>(() => wait));
-                Assert.True(wait.IsFaulted);
-            }
+            await AssertCancellationFaultAsync(pending, error, $"Pending {overload}");
+            await AssertCancellationFaultAsync(completed, error, $"Completed {overload}");
+        }
+
+        [Theory]
+        [ClassData(typeof(TimeoutOverloadCases))]
+        public async Task AwaitWithTimeout_InvalidDelay_RejectsDelay(TimeoutOverload overload)
+        {
+            // Arrange.
+            // Only the plain Task overload validates the delay before returning a completed task.
+            var task = overload == TimeoutOverload.Task
+                ? Task.FromResult(Result)
+                : new TaskCompletionSource<int>().Task;
+            var timeout = overload == TimeoutOverload.ResultWithException ? TimeSpan.MaxValue : InvalidDelay;
+
+            // Act.
+            Task wait = StartWait(task, overload, timeout, () => Result);
+
+            // Assert.
+            await AssertCompletesAsync(wait, overload.ToString());
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => wait);
         }
 
         [Fact]
-        public async Task AwaitWithTimeout_InvalidDelay_PreservesValidationOrder()
+        public async Task AwaitWithTimeout_CompletedResult_SkipsDelayValidation()
         {
             // Arrange.
-            var invalid = TimeSpan.FromMilliseconds(-2);
-            var source = new TaskCompletionSource<int>();
             var completed = Task.FromResult(Result);
-            var calls = new Func<Task>[]
-            {
-                () => ((Task) completed).AwaitWithTimeoutAsync(invalid),
-                () => source.Task.AwaitWithTimeoutAndExceptionAsync(TimeSpan.MaxValue),
-                () => source.Task.AwaitWithTimeoutAndFallbackAsync(invalid, () => Result),
-                () => source.Task.AwaitWithTimeoutAsync(invalid),
-                () => ((Task) source.Task).AwaitWithTimeoutAndExceptionAsync(invalid),
-            };
 
-            // Act & Assert.
-            foreach (Func<Task> call in calls)
-            {
-                Task wait = call();
-                await AssertCompletesAsync(wait);
-                await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => wait);
-            }
+            // Act.
+            var withException = completed.AwaitWithTimeoutAndExceptionAsync(InvalidDelay);
+            var withFallback = completed.AwaitWithTimeoutAndFallbackAsync(InvalidDelay, () => 0);
 
-            Assert.Equal(Result, await completed.AwaitWithTimeoutAndExceptionAsync(invalid));
-            Assert.Equal(Result, await completed.AwaitWithTimeoutAndFallbackAsync(invalid, () => 0));
+            // Assert.
+            await AssertCompletesAsync(withException, nameof(TaskExtensions.AwaitWithTimeoutAndExceptionAsync));
+            await AssertCompletesAsync(withFallback, nameof(TaskExtensions.AwaitWithTimeoutAndFallbackAsync));
+            Assert.Equal(Result, await withException);
+            Assert.Equal(Result, await withFallback);
         }
 
         [Fact]
@@ -467,7 +473,7 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
             Task wait = task.AwaitWithTimeoutAsync(timeout);
 
             // Assert.
-            await AssertCompletesAsync(wait);
+            await AssertCompletesAsync(wait, nameof(TaskExtensions.AwaitWithTimeoutAsync));
 #if NETFRAMEWORK
             await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => wait);
 #else
@@ -479,55 +485,47 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
 
         #region Helper Methods
 
-        private static async Task AssertTimeoutAsync(Func<Task<int>, int> getResult)
+        private static int ReadAtZero(Task<int> task, ResultOverload overload)
         {
-            var source = new TaskCompletionSource<int>();
-            var wait = RunOnWorkerAsync(() => getResult(source.Task));
-            try
+            return overload switch
             {
-                await Assert.ThrowsAsync<TimeoutException>(() => wait);
-                Assert.False(source.Task.IsCompleted);
-            }
-            finally
-            {
-                source.TrySetResult(Result);
-            }
+                ResultOverload.TimeSpan => task.ResultWithUnwrappedExceptions(TimeSpan.Zero),
+                ResultOverload.Milliseconds => task.ResultWithUnwrappedExceptions(0),
+                ResultOverload.MillisecondsWithToken => task.ResultWithUnwrappedExceptions(0, CancellationToken.None),
+                _ => throw new ArgumentOutOfRangeException(nameof(overload)),
+            };
         }
 
-        private static async Task AssertCanceledAsync(Task task, CancellationToken token)
+        private static Task StartWait(
+            Task<int> task, TimeoutOverload overload, TimeSpan timeout,
+            Func<int> fallback, CancellationToken token = default)
         {
-            await AssertCompletesAsync(task);
+            Task withoutResult = task;
+            return overload switch
+            {
+                TimeoutOverload.Task => withoutResult.AwaitWithTimeoutAsync(timeout, token),
+                TimeoutOverload.TaskWithException => withoutResult.AwaitWithTimeoutAndExceptionAsync(timeout, token),
+                TimeoutOverload.Result => task.AwaitWithTimeoutAsync(timeout, token),
+                TimeoutOverload.ResultWithException => task.AwaitWithTimeoutAndExceptionAsync(timeout, token),
+                TimeoutOverload.ResultWithFallback => task.AwaitWithTimeoutAndFallbackAsync(timeout, fallback, token),
+                _ => throw new ArgumentOutOfRangeException(nameof(overload)),
+            };
+        }
+
+        private static async Task AssertCancellationFaultAsync(
+            Task task, OperationCanceledException error, string operation)
+        {
+            await AssertCompletesAsync(task, operation);
+            Assert.Same(error, await Assert.ThrowsAsync<OperationCanceledException>(() => task));
+            Assert.True(task.IsFaulted, $"{operation} was {task.Status}.");
+        }
+
+        private static async Task AssertCanceledAsync(Task task, CancellationToken token, string operation)
+        {
+            await AssertCompletesAsync(task, operation);
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
             Assert.True(task.IsCanceled);
             Assert.Equal(token, error.CancellationToken);
-        }
-
-        private static async Task RunOnWorkerAsync(Action operation)
-        {
-            // A busy test pool can delay both Task.Run and continuations of a source completed under xUnit.
-            using var started = new ManualResetEventSlim();
-            Task worker = Task.Factory.StartNew(
-                () =>
-                {
-                    started.Set();
-                    operation();
-                },
-                CancellationToken.None,
-                TaskCreationOptions.LongRunning,
-                TaskScheduler.Default
-            );
-
-            Assert.True(started.Wait(TestLimit));
-            await AssertCompletesAsync(worker);
-            await worker;
-        }
-
-        private static async Task AssertCompletesAsync(Task task)
-        {
-            using var limit = new CancellationTokenSource();
-            Task winner = await Task.WhenAny(task, Task.Delay(TestLimit, limit.Token));
-            limit.Cancel();
-            Assert.Same(task, winner);
         }
 
         #endregion
