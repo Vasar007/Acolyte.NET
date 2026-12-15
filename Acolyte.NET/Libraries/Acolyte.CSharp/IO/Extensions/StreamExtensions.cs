@@ -24,11 +24,11 @@ namespace Acolyte.IO
         {
             stream.ThrowIfNull(nameof(stream));
 
-            FileMode mode = overwrite
-                ? FileMode.Create
-                : FileMode.CreateNew;
-
-            using var str = new FileStream(path, mode, FileAccess.Write);
+            if (!stream.CanRead)
+            {
+                if (!stream.CanWrite && !stream.CanSeek) throw new ObjectDisposedException(nameof(stream));
+                throw new NotSupportedException("The source stream does not support reading.");
+            }
 
             if (seekToBegin)
             {
@@ -41,7 +41,9 @@ namespace Acolyte.IO
                 stream.Seek(0, SeekOrigin.Begin);
             }
 
-            stream.CopyTo(str);
+            FileMode mode = overwrite ? FileMode.Create : FileMode.CreateNew;
+            using var destination = new FileStream(path, mode, FileAccess.Write);
+            stream.CopyTo(destination);
         }
     }
 }

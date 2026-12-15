@@ -161,6 +161,28 @@ namespace Acolyte.Tests.Linq.DistinctBy
         #region Extended Logical Coverage
 
         [Fact]
+        public void DistinctBy_WithOverlappingEnumerations_ShouldKeepSeparateKeys()
+        {
+            // Arrange.
+            var source = new[] { "ab", "AC", "bc" };
+            var expected = new[] { source[0], source[2] };
+            var query = source.DistinctBy(item => item[0].ToString(), StringComparer.OrdinalIgnoreCase);
+
+            // Act.
+            using var first = query.GetEnumerator();
+            Assert.True(first.MoveNext());
+            var second = query.ToReadOnlyList();
+
+            // Assert.
+            Assert.Equal(expected, second);
+            Assert.Equal(expected[0], first.Current);
+            Assert.True(first.MoveNext());
+            Assert.Equal(expected[1], first.Current);
+            Assert.False(first.MoveNext());
+            Assert.Equal(expected, query);
+        }
+
+        [Fact]
         public void DistinctBy_WithComparer_ShouldLookWholeCollectionToSelectUniqueItemsByKeySelector()
         {
             // Arrange.

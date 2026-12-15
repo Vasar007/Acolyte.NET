@@ -267,7 +267,10 @@ namespace Acolyte.Collections.Concurrent
 
         public void Clear()
         {
-            _set.Clear();
+            lock (_lock)
+            {
+                _set.Clear();
+            }
         }
 
         public void CopyTo(T[] array, int arrayIndex)

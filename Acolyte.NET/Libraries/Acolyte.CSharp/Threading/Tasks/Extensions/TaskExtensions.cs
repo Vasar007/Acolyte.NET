@@ -132,37 +132,24 @@ namespace Acolyte.Threading.Tasks
             task.ThrowIfNullDiscard(nameof(task));
             cancellationTokenSource.ThrowIfNull(nameof(cancellationTokenSource));
 
-            return task.ContinueWith(
-                p =>
-                {
-                    switch (p.Status)
-                    {
-                        case TaskStatus.RanToCompletion:
-                        {
-                            return p.Result;
-                        }
+            return CancelIfFaultedAsync(task, cancellationTokenSource);
+        }
 
-                        case TaskStatus.Faulted:
-                        {
-                            cancellationTokenSource.Cancel();
-
-                            Exception? exception = null;
-                            if (p.Exception is not null)
-                                exception = ExceptionsHelper.UnwrapAggregateExceptionIfSingle(p.Exception);
-
-                            throw new TaskFaultedException(
-                                "Request cancellation because a task is in the faulted state.",
-                                exception
-                            );
-                        }
-
-                        default:
-                        {
-                            return default!;
-                        }
-                    }
-                }
-            );
+        private static async Task<TResult> CancelIfFaultedAsync<TResult>(
+            Task<TResult> task, CancellationTokenSource cancellationTokenSource)
+        {
+            try
+            {
+                return await task.ConfigureAwait(false);
+            }
+            catch (Exception ex) when (task.IsFaulted)
+            {
+                cancellationTokenSource.Cancel();
+                throw new TaskFaultedException(
+                    "Request cancellation because a task is in the faulted state.",
+                    ex
+                );
+            }
         }
 
         #endregion
@@ -386,11 +373,18 @@ namespace Acolyte.Threading.Tasks
         /// <param name="task">The task to wait for.</param>
         /// <param name="timeout"><inheritdoc cref="WaitWithUnwrappedExceptions(Task, TimeSpan)" path="/param[@name='timeout']"/></param>
         /// <returns>The result of the completed task.</returns>
+        /// <exception cref="TimeoutException">
+        /// The task did not finish before the timeout.
+        /// </exception>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, TimeSpan timeout)
         {
             task.ThrowIfNullDiscard(nameof(task));
 
-            task.WaitWithUnwrappedExceptions(timeout);
+            if (!task.WaitWithUnwrappedExceptions(timeout))
+            {
+                throw new TimeoutException();
+            }
+
             return task.Result;
         }
 
@@ -402,11 +396,18 @@ namespace Acolyte.Threading.Tasks
         /// <param name="task">The task to wait for.</param>
         /// <param name="millisecondsTimeout"><inheritdoc cref="WaitWithUnwrappedExceptions(Task, int)" path="/param[@name='millisecondsTimeout']"/></param>
         /// <returns>The result of the completed task.</returns>
+        /// <exception cref="TimeoutException">
+        /// The task did not finish before the timeout.
+        /// </exception>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, int millisecondsTimeout)
         {
             task.ThrowIfNullDiscard(nameof(task));
 
-            task.WaitWithUnwrappedExceptions(millisecondsTimeout);
+            if (!task.WaitWithUnwrappedExceptions(millisecondsTimeout))
+            {
+                throw new TimeoutException();
+            }
+
             return task.Result;
         }
 
@@ -419,12 +420,28 @@ namespace Acolyte.Threading.Tasks
         /// <param name="millisecondsTimeout"><inheritdoc cref="WaitWithUnwrappedExceptions(Task, int, CancellationToken)" path="/param[@name='millisecondsTimeout']"/></param>
         /// <param name="cancellationToken"><inheritdoc cref="WaitWithUnwrappedExceptions(Task, int, CancellationToken)" path="/param[@name='cancellationToken']"/></param>
         /// <returns>The result of the completed task.</returns>
+        /// <exception cref="TimeoutException">
+        /// The task did not finish before the timeout.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The caller canceled the wait. Prior cancellation takes precedence over a timeout on a pending task.
+        /// </exception>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, int millisecondsTimeout,
             CancellationToken cancellationToken)
         {
             task.ThrowIfNullDiscard(nameof(task));
 
-            task.WaitWithUnwrappedExceptions(millisecondsTimeout, cancellationToken);
+            // Task.Wait can exhaust a short timeout before it observes cancellation.
+            if (millisecondsTimeout >= Timeout.Infinite && !task.IsCompleted)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            if (!task.WaitWithUnwrappedExceptions(millisecondsTimeout, cancellationToken))
+            {
+                throw new TimeoutException();
+            }
+
             return task.Result;
         }
 
@@ -449,81 +466,99 @@ namespace Acolyte.Threading.Tasks
 
         #region Timeout
 
-        public static async Task AwaitWithTimeoutAsync(this Task task, TimeSpan timeout,
+        public static Task AwaitWithTimeoutAsync(this Task task, TimeSpan timeout,
             CancellationToken cancellationToken = default)
+        {
+            // Only this overload validates the delay before it checks for a completed task.
+            return task is { IsCompleted: true } && IsDelayValidOnAllRuntimes(timeout)
+                ? task
+                : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: false).Unwrap();
+        }
+
+        public static Task AwaitWithTimeoutAndExceptionAsync(this Task task, TimeSpan timeout,
+            CancellationToken cancellationToken = default)
+        {
+            return task is { IsCompleted: true }
+                ? task
+                : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: true).Unwrap();
+        }
+
+        private static async Task<Task> WaitWithTimeoutAsync(Task task, TimeSpan timeout,
+            CancellationToken cancellationToken, bool throwOnTimeout)
         {
             task.ThrowIfNullDiscard(nameof(task));
 
-            var completion = await Task.WhenAny(task, DelayedResultTask(timeout, cancellationToken))
-                .ConfigureAwait(false);
+            if (await CompletedBeforeTimeoutAsync(task, timeout, cancellationToken).ConfigureAwait(false))
+            {
+                // Awaiting a faulted task here can turn an OperationCanceledException into cancellation.
+                return task;
+            }
 
-            await completion.ConfigureAwait(false);
-        }
-
-        public static async Task AwaitWithTimeoutAndExceptionAsync(this Task task, TimeSpan timeout,
-            CancellationToken cancellationToken = default)
-        {
-            task.ThrowIfNullDiscard(nameof(task));
-
-            var completion = await Task.WhenAny(task, DelayedTimeoutExceptionTask(timeout, cancellationToken))
-                .ConfigureAwait(false);
-
-            await completion.ConfigureAwait(false);
-        }
-
-        private static Task DelayedResultTask(TimeSpan delay, CancellationToken cancellationToken)
-        {
-            return Task.Delay(delay, cancellationToken);
-        }
-
-        private static async Task DelayedTimeoutExceptionTask(TimeSpan delay,
-            CancellationToken cancellationToken)
-        {
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-            throw new TimeoutException();
+            if (throwOnTimeout) throw new TimeoutException();
+            return Task.CompletedTask;
         }
 
         public static Task<T?> AwaitWithTimeoutAsync<T>(this Task<T> task, TimeSpan timeout,
             CancellationToken cancellationToken = default)
         {
-            return task.AwaitWithTimeoutAndFallbackAsync(timeout, () => default!, cancellationToken)!;
+            return task.AwaitWithTimeoutAndFallbackAsync(timeout, static () => default!, cancellationToken)!;
         }
 
-        public static async Task<T> AwaitWithTimeoutAndFallbackAsync<T>(this Task<T> task,
+        public static Task<T> AwaitWithTimeoutAndExceptionAsync<T>(this Task<T> task,
+            TimeSpan timeout, CancellationToken cancellationToken = default)
+        {
+            return task.AwaitWithTimeoutAndFallbackAsync(
+                timeout,
+                static () => throw new TimeoutException(),
+                cancellationToken
+            );
+        }
+
+        public static Task<T> AwaitWithTimeoutAndFallbackAsync<T>(this Task<T> task,
             TimeSpan timeout, Func<T> fallbackFactory, CancellationToken cancellationToken = default)
+        {
+            return task is { IsCompleted: true } && fallbackFactory is not null
+                ? task
+                : WaitWithTimeoutAsync(task, timeout, fallbackFactory, cancellationToken).Unwrap();
+        }
+
+        private static async Task<Task<T>> WaitWithTimeoutAsync<T>(Task<T> task, TimeSpan timeout,
+            Func<T>? fallbackFactory, CancellationToken cancellationToken)
         {
             task.ThrowIfNullDiscard(nameof(task));
             fallbackFactory.ThrowIfNull(nameof(fallbackFactory));
 
-            var completion = await Task.WhenAny(task, DelayedResultTask(timeout, fallbackFactory, cancellationToken))
-                .ConfigureAwait(false);
-
-            return await completion.ConfigureAwait(false);
+            return await CompletedBeforeTimeoutAsync(task, timeout, cancellationToken).ConfigureAwait(false)
+                ? task
+                : Task.FromResult(fallbackFactory());
         }
 
-        public static async Task<T> AwaitWithTimeoutAndExceptionAsync<T>(this Task<T> task,
-            TimeSpan timeout, CancellationToken cancellationToken = default)
+        private static bool IsDelayValidOnAllRuntimes(TimeSpan timeout)
         {
-            task.ThrowIfNullDiscard(nameof(task));
-
-            var completion = await Task.WhenAny(task, DelayedTimeoutExceptionTask<T>(timeout, cancellationToken))
-                .ConfigureAwait(false);
-
-            return await completion.ConfigureAwait(false);
+            // Let Task.Delay validate values outside the range that all runtimes accept.
+            return timeout >= Timeout.InfiniteTimeSpan && timeout.TotalMilliseconds <= int.MaxValue;
         }
 
-        private static async Task<T> DelayedResultTask<T>(TimeSpan delay, Func<T> fallbackFactory,
+        private static async Task<bool> CompletedBeforeTimeoutAsync(Task task, TimeSpan timeout,
             CancellationToken cancellationToken)
         {
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-            return fallbackFactory();
-        }
+            using var timer = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
+                : new CancellationTokenSource();
+            var delay = Task.Delay(timeout, timer.Token);
+            Task winner = await Task.WhenAny(task, delay).ConfigureAwait(false);
+            if (winner == task)
+            {
+                timer.Cancel();
+                return true;
+            }
 
-        private static async Task<T> DelayedTimeoutExceptionTask<T>(TimeSpan delay,
-            CancellationToken cancellationToken)
-        {
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-            throw new TimeoutException();
+            if (delay.IsCanceled)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            return false;
         }
 
         #endregion

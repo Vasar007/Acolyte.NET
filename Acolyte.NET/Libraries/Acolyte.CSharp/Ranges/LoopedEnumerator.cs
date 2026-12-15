@@ -22,7 +22,6 @@ namespace Acolyte.Ranges
 
         public bool MoveNext()
         {
-            // "MoveNext" method will always be true.
             if (!_rangeEnumerator.MoveNext()) return false;
 
             Current = _rangeEnumerator.Current;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Acolyte.Common
 {
@@ -46,7 +47,7 @@ namespace Acolyte.Common
             : this()
         {
             _value = value;
-            HasValue = value is null;
+            HasValue = value is not null;
         }
 
         /// <summary>
@@ -104,11 +105,9 @@ namespace Acolyte.Common
         /// <inheritdoc />
         public bool Equals(Option<T> other)
         {
-            if (!HasValue.Equals(other.HasValue)) return false;
+            if (HasValue != other.HasValue) return false;
 
-            return HasValue && _value is not null
-                ? _value.Equals(other._value)
-                : other._value is null;
+            return !HasValue || EqualityComparer<T?>.Default.Equals(_value, other._value);
         }
 
         #endregion

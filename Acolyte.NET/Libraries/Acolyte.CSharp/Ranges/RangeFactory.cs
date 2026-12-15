@@ -22,7 +22,11 @@ namespace Acolyte.Ranges
 
         public static IEnumerable<int> For(int start, int end)
         {
-            for (int item = start; item <= end; ++item) yield return item;
+            for (int item = start; item <= end; ++item)
+            {
+                yield return item;
+                if (item == end) yield break;
+            }
         }
 
         #endregion
@@ -42,7 +46,11 @@ namespace Acolyte.Ranges
 
         public static IEnumerable<long> For(long start, long end)
         {
-            for (long item = start; item <= end; ++item) yield return item;
+            for (long item = start; item <= end; ++item)
+            {
+                yield return item;
+                if (item == end) yield break;
+            }
         }
 
         #endregion
@@ -59,12 +67,22 @@ namespace Acolyte.Ranges
                 nameof(count), (BigInteger) float.MinValue, (BigInteger) float.MaxValue
             );
 
-            for (float i = 0; i < count; ++i) yield return start + i;
+            for (int i = 0; i < count; ++i) yield return (float) ((double) start + i);
         }
 
         public static IEnumerable<float> For(float start, float end)
         {
-            for (float item = start; item <= end; ++item) yield return item;
+            float item = start;
+            while (item <= end)
+            {
+                yield return item;
+                if (item == end) yield break;
+
+                // Round before comparing. The x86 JIT can keep extra precision until the next yield.
+                float next = (float) (item + 1);
+                if (next == item) yield break;
+                item = next;
+            }
         }
 
         #endregion
@@ -81,12 +99,21 @@ namespace Acolyte.Ranges
                 nameof(count), (BigInteger) double.MinValue, (BigInteger) double.MaxValue
             );
 
-            for (double i = 0; i < count; ++i) yield return start + i;
+            for (int i = 0; i < count; ++i) yield return start + i;
         }
 
         public static IEnumerable<double> For(double start, double end)
         {
-            for (double item = start; item <= end; ++item) yield return item;
+            double item = start;
+            while (item <= end)
+            {
+                yield return item;
+                if (item == end) yield break;
+
+                double next = (double) (item + 1);
+                if (next == item) yield break;
+                item = next;
+            }
         }
 
         #endregion
@@ -108,7 +135,11 @@ namespace Acolyte.Ranges
 
         public static IEnumerable<decimal> For(decimal start, decimal end)
         {
-            for (decimal item = start; item <= end; ++item) yield return item;
+            for (decimal item = start; item <= end; ++item)
+            {
+                yield return item;
+                if (item == end) yield break;
+            }
         }
 
         #endregion
