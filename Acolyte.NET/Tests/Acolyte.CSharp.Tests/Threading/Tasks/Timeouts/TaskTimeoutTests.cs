@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Acolyte.Exceptions;
+using Acolyte.Tests.Helpers.Stubs.Tasks;
 using Acolyte.Threading.Tasks;
 using Xunit;
 using static Acolyte.Tests.Threading.Tasks.TaskAssertions;
@@ -323,26 +324,25 @@ namespace Acolyte.Tests.Threading.Tasks.Timeouts
         {
             // Arrange.
             var source = new TaskCompletionSource<int>();
-            var timeout = TimeSpan.FromMilliseconds(100);
-            int calls = 0;
+            var timeout = TimeSpan.FromSeconds(1);
+            var fallback = new FallbackProbe();
 
             // Act.
             Task<int> wait = null!;
+            bool completedBeforeResult = false;
             await RunOnWorkerAsync(() =>
             {
-                wait = source.Task.AwaitWithTimeoutAndFallbackAsync(
-                    timeout,
-                    () => Interlocked.Increment(ref calls)
-                );
-                Assert.False(wait.IsCompleted);
+                wait = source.Task.AwaitWithTimeoutAndFallbackAsync(timeout, fallback.Invoke);
+                completedBeforeResult = wait.IsCompleted;
                 source.SetResult(Result);
             });
 
             // Assert.
+            Assert.False(completedBeforeResult, "The wait finished before the source supplied its result.");
             await AssertCompletesAsync(wait, nameof(TaskExtensions.AwaitWithTimeoutAndFallbackAsync));
             Assert.Equal(Result, await wait);
-            await Task.Delay(timeout + timeout);
-            Assert.Equal(0, Volatile.Read(ref calls));
+            await fallback.ObserveAsync(timeout + timeout);
+            Assert.Equal(0, fallback.Calls);
         }
 
         [Theory]
