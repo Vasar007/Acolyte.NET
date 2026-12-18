@@ -1,15 +1,16 @@
 # Acolyte.NET
 
-![Acolyte.NET](Media/AcolyteIcon.png)
+[![Stable NuGet version][version]][gallery] [![Build on master][build]][ci]
 
-[NuGet](https://www.nuget.org/packages/Acolyte.NET) · [Builds](https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml) · [Releases](https://github.com/Vasar007/Acolyte.NET/releases) · [FOSSA](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET?ref=badge_shield)
+![Acolyte.NET](https://raw.githubusercontent.com/Vasar007/Acolyte.NET/master/Media/AcolyteIcon.png)
 
 Acolyte.NET provides C# and F# helpers for sequences, argument checks and asynchronous work.
 For example, `MinMax` finds both ends of a range in one pass.
 
 - [Try the package](#try-the-package)
-- [Run the console example](Acolyte.Examples/README.md)
+- [Run the console example](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.Examples/README.md)
 - [Build and test the source](#build-and-test-the-source)
+- [Read the release notes](https://github.com/Vasar007/Acolyte.NET/releases)
 
 ## Try the package
 
@@ -31,7 +32,7 @@ var (min, max) = values.MinMax();
 Console.WriteLine(max - min);
 ```
 
-Run `dotnet run`. The output is `5`. The [integer overload](Acolyte.NET/Libraries/Acolyte.CSharp/Linq/MinMax.cs)
+Run `dotnet run`. The output is `5`. The [integer overload][minmax]
 requires at least one element.
 
 For F# helpers, use [Acolyte.FSharp](https://www.nuget.org/packages/Acolyte.FSharp).
@@ -40,7 +41,7 @@ The `Acolyte.NET` package brings in both libraries.
 ## Build and test the source
 
 Install the .NET 10 SDK. Start each branch from `master` and open a pull request to `master`.
-The [build properties](Acolyte.NET/Directory.Build.props) define the library and test targets.
+The [build properties][properties] define the library and test targets.
 From the repository root, build once and run each suite separately.
 
 ```shell
@@ -49,9 +50,9 @@ dotnet test Acolyte.NET/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -
 dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c Release --no-build
 ```
 
-The [C# tests](Acolyte.NET/Tests/Acolyte.CSharp.Tests) and [F# tests](Acolyte.NET/Tests/Acolyte.FSharp.Tests)
+The [C# tests][csharp-tests] and [F# tests][fsharp-tests]
 show how the libraries handle boundary values and failures.
-See [CI and NuGet releases](RELEASING.md#follow-a-build) to find build
+See [CI and NuGet releases][release] to find build
 artifacts, publish a version or recover a partial upload.
 
 ## Upgrade to version 3
@@ -66,4 +67,16 @@ The exception types no longer support legacy formatter serialization.
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[![Apache License 2.0](https://img.shields.io/github/license/Vasar007/Acolyte.NET)](https://github.com/Vasar007/Acolyte.NET/blob/master/LICENSE)
+
+[FOSSA report](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET)
+
+[version]: https://img.shields.io/nuget/v/Acolyte.NET.svg
+[build]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml/badge.svg?branch=master
+[gallery]: https://www.nuget.org/packages/Acolyte.NET
+[ci]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml?query=branch%3Amaster
+[minmax]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.NET/Libraries/Acolyte.CSharp/Linq/MinMax.cs
+[properties]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.NET/Directory.Build.props
+[csharp-tests]: https://github.com/Vasar007/Acolyte.NET/tree/master/Acolyte.NET/Tests/Acolyte.CSharp.Tests
+[fsharp-tests]: https://github.com/Vasar007/Acolyte.NET/tree/master/Acolyte.NET/Tests/Acolyte.FSharp.Tests
+[release]: https://github.com/Vasar007/Acolyte.NET/blob/master/RELEASING.md#follow-a-build
