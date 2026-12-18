@@ -67,9 +67,12 @@ The exception types no longer support legacy formatter serialization.
 
 ## License
 
-[![Apache License 2.0](https://img.shields.io/github/license/Vasar007/Acolyte.NET)](https://github.com/Vasar007/Acolyte.NET/blob/master/LICENSE)
+[![Apache License 2.0][license-badge]][license] [![FOSSA Status][fossa]][report]
 
-[FOSSA report](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET)
+[license-badge]: https://img.shields.io/github/license/Vasar007/Acolyte.NET
+[license]: https://github.com/Vasar007/Acolyte.NET/blob/master/LICENSE
+[fossa]: https://app.fossa.io/api/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET.svg?type=shield
+[report]: https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET?ref=badge_shield
 
 [version]: https://img.shields.io/nuget/v/Acolyte.NET.svg
 [build]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml/badge.svg?branch=master
