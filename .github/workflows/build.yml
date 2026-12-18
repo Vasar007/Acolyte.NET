@@ -64,16 +64,34 @@ jobs:
           foreach ($id in 'Acolyte.CSharp', 'Acolyte.FSharp', 'Acolyte.NET') {
             $local = Get-FileHash "artifacts/$id.$version.nupkg"
             $name = $id.ToLowerInvariant()
-            $restored = Get-FileHash "$env:NUGET_PACKAGES/$name/$version/$name.$version.nupkg"
+            $normalized = $version.ToLowerInvariant()
+            $restored = Get-FileHash "$env:NUGET_PACKAGES/$name/$normalized/$name.$normalized.nupkg"
             if ($local.Hash -ne $restored.Hash) { throw "The example did not use the local $id package." }
           }
           '' | dotnet run --project $example -c Release --no-build
+      - uses: ./.github/actions/nuget-tools
+        if: matrix.configuration == 'Release'
       - name: Verify portable symbols and Source Link
         if: matrix.configuration == 'Release'
-        run: dotnet run --file .github/scripts/VerifySymbols.cs -- artifacts
+        run: dotnet run --file .tools/Sources/NuGet/VerifySymbols.cs -- artifacts --bundle Acolyte.NET
+      - name: Inspect the build output offline
+        if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
+        shell: bash
+        run: |
+          PYTHONPATH=.tools python3 -P -B - <<'PY'
+          import os
+          from pathlib import Path
+          from Sources.NuGet.release import inspect_packages
+
+          folder = Path("artifacts")
+          package, = folder.glob("Acolyte.NET.*.nupkg")
+          version = package.stem.removeprefix("Acolyte.NET.")
+          inspect_packages(version, os.environ["GITHUB_SHA"], ["Acolyte.CSharp", "Acolyte.FSharp"], "Acolyte.NET", folder)
+          PY
       - name: Test release recovery offline
         if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
-        run: python3 -B .github/scripts/test_release.py
+        working-directory: .tools
+        run: python3 -B -m unittest discover -s Tests -p 'nuget_*_test.py'
       - name: Save packages
         if: matrix.os == 'windows-latest' && matrix.configuration == 'Release'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
