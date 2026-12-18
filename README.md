@@ -1,6 +1,6 @@
 # Acolyte.NET
 
-[![Stable NuGet version][version]][gallery] [![Build on master][build]][ci]
+[![NuGet version]][gallery] [![Build on master]][ci] [![CodeQL on master]][scan]
 
 ![Acolyte.NET](https://raw.githubusercontent.com/Vasar007/Acolyte.NET/master/Media/AcolyteIcon.png)
 
@@ -67,14 +67,19 @@ The exception types no longer support legacy formatter serialization.
 
 ## License
 
-[![Apache License 2.0](https://img.shields.io/github/license/Vasar007/Acolyte.NET)](https://github.com/Vasar007/Acolyte.NET/blob/master/LICENSE)
+[![Apache License 2.0][license-badge]][license] [![FOSSA Status][fossa]][report]
 
-[FOSSA report](https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET)
+[license-badge]: https://img.shields.io/github/license/Vasar007/Acolyte.NET
+[license]: https://github.com/Vasar007/Acolyte.NET/blob/master/LICENSE
+[fossa]: https://app.fossa.io/api/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET.svg?type=shield
+[report]: https://app.fossa.io/projects/git%2Bgithub.com%2FVasar007%2FAcolyte.NET?ref=badge_shield
 
-[version]: https://img.shields.io/nuget/v/Acolyte.NET.svg
-[build]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml/badge.svg?branch=master
+[nuget version]: https://img.shields.io/nuget/v/Acolyte.NET.svg
+[build on master]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml/badge.svg?branch=master
+[codeql on master]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/codeql-analysis.yml/badge.svg?branch=master
 [gallery]: https://www.nuget.org/packages/Acolyte.NET
 [ci]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml?query=branch%3Amaster
+[scan]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/codeql-analysis.yml?query=branch%3Amaster
 [minmax]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.NET/Libraries/Acolyte.CSharp/Linq/MinMax.cs
 [properties]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.NET/Directory.Build.props
 [csharp-tests]: https://github.com/Vasar007/Acolyte.NET/tree/master/Acolyte.NET/Tests/Acolyte.CSharp.Tests
