@@ -406,3 +406,6 @@ docs/private/
 # Anchored to the repo root so a future nested directory named "tasks"
 # (e.g. under Docs/ or Sources/) is not accidentally ignored.
 /tasks/
+
+# Local copy of the pinned release tools
+/.tools/
