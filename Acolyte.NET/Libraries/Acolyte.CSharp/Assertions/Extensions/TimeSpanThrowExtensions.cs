@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +20,17 @@ public static partial class ThrowsExtensions
     }
 
     /// <summary>
+    /// Returns null for a missing duration and rejects negative durations.
+    /// </summary>
+    [return: NotNullIfNotNull(nameof(duration))]
+    public static TimeSpan? ThrowIfNegativeDuration(
+        this TimeSpan? duration,
+        [CallerArgumentExpression(nameof(duration))] string? paramName = null)
+    {
+        return duration?.ThrowIfNegativeDuration(paramName);
+    }
+
+    /// <summary>
     /// Returns the delay or throws if <see cref="Task.Delay(TimeSpan)" /> rejects it.
     /// </summary>
     /// <remarks>
@@ -29,9 +41,27 @@ public static partial class ThrowsExtensions
         [CallerArgumentExpression(nameof(delay))] string? paramName = null)
     {
         const long maxDelayMilliseconds = uint.MaxValue - 1;
-        long milliseconds = (long) delay.TotalMilliseconds;
+        return ValidateTaskTimeout(delay, maxDelayMilliseconds, paramName);
+    }
+
+    /// <summary>
+    /// Returns the timeout or throws if <see cref="Task.WaitAny(Task[], TimeSpan)" /> rejects it.
+    /// </summary>
+    /// <remarks>
+    /// The runtime truncates the timeout to whole milliseconds and accepts -1 for an infinite wait.
+    /// </remarks>
+    public static TimeSpan ThrowIfExceedsTaskWaitAnyLimit(
+        this TimeSpan timeout,
+        [CallerArgumentExpression(nameof(timeout))] string? paramName = null)
+    {
+        return ValidateTaskTimeout(timeout, int.MaxValue, paramName);
+    }
+
+    private static TimeSpan ValidateTaskTimeout(TimeSpan timeout, long maxMilliseconds, string? paramName)
+    {
+        long milliseconds = (long) timeout.TotalMilliseconds;
         ArgumentOutOfRangeException.ThrowIfLessThan(milliseconds, Timeout.Infinite, paramName);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(milliseconds, maxDelayMilliseconds, paramName);
-        return delay;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(milliseconds, maxMilliseconds, paramName);
+        return timeout;
     }
 }

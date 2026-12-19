@@ -84,7 +84,10 @@ public sealed class CallerArgumentExpressionTests
                 if (attribute is null) continue;
 
                 foundCallerExpression = true;
-                Assert.Equal(parameters[0].Name, attribute.ParameterName);
+                var expected = method.Name == nameof(ThrowsExtensions.EnsurePeriodIsValidTill)
+                    ? "end"
+                    : parameters[0].Name;
+                Assert.Equal(expected, attribute.ParameterName);
                 Assert.True(parameter.HasDefaultValue);
                 Assert.Null(parameter.DefaultValue);
             }

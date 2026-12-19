@@ -31,8 +31,23 @@ public sealed class TimeSpanThrowExtensionsTests
         Assert.Throws<ArgumentOutOfRangeException>(null, () => interval.ThrowIfNegativeDuration(paramName: null));
     }
 
+    [Fact]
+    public void ThrowIfNegativeDuration_ForNullableDuration_ShouldAcceptMissingAndValidateSuppliedValues()
+    {
+        // Arrange.
+        TimeSpan? missing = null;
+        TimeSpan? valid = TimeSpan.FromTicks(1);
+        TimeSpan? invalid = TimeSpan.FromTicks(-1);
+
+        // Act & Assert.
+        Assert.Null(missing.ThrowIfNegativeDuration());
+        Assert.Equal(valid.Value, valid.ThrowIfNegativeDuration().Value);
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(invalid), () => invalid.ThrowIfNegativeDuration());
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => invalid.ThrowIfNegativeDuration(paramName: null));
+    }
+
     [Theory]
-    [ClassData(typeof(TaskDelayCases))]
+    [ClassData(typeof(TaskTimeoutCases))]
     public void ThrowIfExceedsTaskDelayLimit_AtTimerBoundaries_ShouldMatchTaskDelay(long ticks)
     {
         // Arrange.
@@ -51,6 +66,28 @@ public sealed class TimeSpanThrowExtensionsTests
             Assert.Throws<ArgumentOutOfRangeException>(nameof(timeout), () => timeout.ThrowIfExceedsTaskDelayLimit());
             Assert.Throws<ArgumentOutOfRangeException>("wait", () => timeout.ThrowIfExceedsTaskDelayLimit("wait"));
             Assert.Throws<ArgumentOutOfRangeException>(null, () => timeout.ThrowIfExceedsTaskDelayLimit(paramName: null));
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(TaskTimeoutCases))]
+    public void ThrowIfExceedsTaskWaitAnyLimit_AtTimerBoundaries_ShouldMatchTaskWaitAny(long ticks)
+    {
+        // Arrange.
+        var interval = TimeSpan.FromTicks(ticks);
+        var error = Record.Exception(() => Task.WaitAny([Task.CompletedTask], interval));
+
+        // Act & Assert.
+        if (error is null)
+        {
+            Assert.Equal(interval, interval.ThrowIfExceedsTaskWaitAnyLimit());
+        }
+        else
+        {
+            Assert.IsType<ArgumentOutOfRangeException>(error);
+            Assert.Throws<ArgumentOutOfRangeException>(nameof(interval), () => interval.ThrowIfExceedsTaskWaitAnyLimit());
+            Assert.Throws<ArgumentOutOfRangeException>("wait", () => interval.ThrowIfExceedsTaskWaitAnyLimit("wait"));
+            Assert.Throws<ArgumentOutOfRangeException>(null, () => interval.ThrowIfExceedsTaskWaitAnyLimit(null));
         }
     }
 }
