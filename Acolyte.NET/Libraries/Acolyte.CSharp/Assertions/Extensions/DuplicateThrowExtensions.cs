@@ -44,15 +44,35 @@ public static partial class ThrowsExtensions
         ArgumentNullException.ThrowIfNull(source, paramName);
         ArgumentNullException.ThrowIfNull(comparer);
 
+        var items = source as T[];
+        if (items is { Length: 0 }) return source;
+
         var seen = new HashSet<T>(comparer);
+        if (items is not null)
+        {
+            const int maxReservedItems = 1024;
+            const int maxReservedValueBytes = 16 * 1024;
+            int limit = Math.Min(maxReservedItems, maxReservedValueBytes / Unsafe.SizeOf<T>());
+
+            // Limit the reservation to eight times the number of distinct items seen so far.
+            int reserveAfter = items.Length <= limit ? items.Length / 8 : -1;
+            for (int i = 0; i < items.Length; ++i)
+            {
+                if (!seen.Add(items[i])) throw DuplicateItem(i, paramName);
+                if (i == reserveAfter) seen.EnsureCapacity(items.Length);
+            }
+
+            return source;
+        }
+
         foreach (T item in source)
         {
-            if (!seen.Add(item))
-            {
-                throw new ArgumentException($"Duplicate item at index {seen.Count}.", paramName);
-            }
+            if (!seen.Add(item)) throw DuplicateItem(seen.Count, paramName);
         }
 
         return source;
     }
+
+    private static ArgumentException DuplicateItem(int index, string? paramName) =>
+        new($"Duplicate item at index {index}.", paramName);
 }
