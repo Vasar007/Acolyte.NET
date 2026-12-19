@@ -42,32 +42,39 @@ public sealed class CallerArgumentExpressionTests
     [Fact]
     public void Guards_WithExplicitNullName_ShouldLeaveTheNameUnset()
     {
+        // Arrange.
         string? name = null;
         const string valid = "user";
 
+        // Act & Assert.
         Assert.Same(valid, valid.ThrowIfNull(paramName: null));
         Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNull(paramName: null));
         Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNullDiscard(paramName: null));
         Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNullValue(null, false));
         Assert.Throws<ArgumentException>(null, () => " ".ThrowIfNullOrWhiteSpace(null));
         Assert.Throws<ArgumentOutOfRangeException>(null, () => 3.ThrowIfValueIsOutOfRange(null, 0, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => 3.ThrowIfValueIsOutOfRange(0, 2, expression: null));
         Assert.Throws<ArgumentOutOfRangeException>(null, () => ((DayOfWeek) 7).ThrowIfUndefined(null, false));
     }
 
     [Fact]
     public async Task ThrowIfNullDiscard_InAsyncMethod_ShouldAllowAwaitingTheOriginalTask()
     {
+        // Arrange.
         const int expected = 42;
         Task<int>? pending = Task.FromResult(expected);
 
+        // Act.
         pending.ThrowIfNullDiscard();
 
+        // Assert.
         Assert.Equal(expected, await pending);
     }
 
     [Fact]
     public void CallerExpressions_ShouldHaveANullDefault()
     {
+        bool foundCallerExpression = false;
         foreach (var method in typeof(ThrowsExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
         {
             var parameters = method.GetParameters();
@@ -76,18 +83,23 @@ public sealed class CallerArgumentExpressionTests
                 var attribute = parameter.GetCustomAttribute<CallerArgumentExpressionAttribute>();
                 if (attribute is null) continue;
 
+                foundCallerExpression = true;
                 Assert.Equal(parameters[0].Name, attribute.ParameterName);
                 Assert.True(parameter.HasDefaultValue);
                 Assert.Null(parameter.DefaultValue);
             }
         }
+
+        Assert.True(foundCallerExpression);
     }
 
     [Fact]
     public void ThrowIfNegative_ShouldReturnNonNegativeNumbersAndReportNegativeInputs()
     {
+        // Arrange.
         const decimal amount = -1m;
 
+        // Act & Assert.
         Assert.Equal(0, 0.ThrowIfNegative());
         Assert.Equal(1m, 1m.ThrowIfNegative());
         Assert.Throws<ArgumentOutOfRangeException>(nameof(amount), () => amount.ThrowIfNegative());
@@ -102,6 +114,17 @@ public sealed class CallerArgumentExpressionTests
 
         // Act & Assert.
         Assert.Throws<ArgumentException>(nameof(count), () => count.ThrowIfNullValue(assertOnPureValueTypes: true));
+    }
+
+    [Fact]
+    public void StringGuards_WithNullInput_ShouldReportTheCallerName()
+    {
+        // Arrange.
+        string? title = null;
+
+        // Act & Assert.
+        Assert.Throws<ArgumentNullException>(nameof(title), () => title.ThrowIfNullOrEmpty());
+        Assert.Throws<ArgumentNullException>(nameof(title), () => title.ThrowIfNullOrWhiteSpace());
     }
 
     [Fact]

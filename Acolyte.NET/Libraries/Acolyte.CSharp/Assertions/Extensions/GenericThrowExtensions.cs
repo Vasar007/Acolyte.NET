@@ -239,6 +239,18 @@ namespace Acolyte.Assertions
         /// <summary>
         /// Returns the number or throws if it is negative.
         /// </summary>
+        /// <param name="value">
+        /// The number to validate.
+        /// </param>
+        /// <param name="paramName">
+        /// The name to report in the exception. By default, C# supplies the caller expression.
+        /// </param>
+        /// <returns>
+        /// The original number.
+        /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The number is negative.
+        /// </exception>
         public static T ThrowIfNegative<T>(
             this T value,
             [CallerArgumentExpression(nameof(value))] string? paramName = null)

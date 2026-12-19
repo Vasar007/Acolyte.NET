@@ -40,12 +40,26 @@ public sealed class DictionaryThrowExtensionsTests
     }
 
     [Fact]
+    public void ThrowIfContainsNullValue_WithNullDictionaryAndFlag_ShouldReportTheCallerOrLabel()
+    {
+        // Arrange.
+        Dictionary<int, string?>? names = null;
+        const string label = "aliases";
+
+        // Act & Assert.
+        Assert.Throws<ArgumentNullException>(nameof(names), () => names.ThrowIfContainsNullValue(true));
+        Assert.Throws<ArgumentNullException>(label, () => names.ThrowIfContainsNullValue(label, false));
+    }
+
+    [Fact]
     public void ThrowIfContainsNullValue_WithFlag_ShouldUseTheDictionaryValueType()
     {
+        // Arrange.
         var counts = new Dictionary<int, int> { [1] = 2 };
         IReadOnlyDictionary<int, int> view = counts;
         var nullableCounts = new Dictionary<int, int?> { [1] = 2 };
 
+        // Act & Assert.
         Assert.Same(counts, counts.ThrowIfContainsNullValue(false));
         Assert.Same(counts, view.ThrowIfContainsNullValue(false));
         Assert.Same(nullableCounts, nullableCounts.ThrowIfContainsNullValue(true));
@@ -57,10 +71,13 @@ public sealed class DictionaryThrowExtensionsTests
     [Fact]
     public void ThrowIfContainsNullValue_WithNullName_ShouldStillReportThePosition()
     {
+        // Arrange.
         var names = new Dictionary<int, string?> { [42] = null };
 
+        // Act.
         var error = Assert.Throws<ArgumentException>(() => names.ThrowIfContainsNullValue(false, expression: null));
 
+        // Assert.
         Assert.Null(error.ParamName);
         Assert.Contains("index 0", error.Message);
     }
