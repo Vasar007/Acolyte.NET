@@ -105,6 +105,15 @@ public sealed class DateTimeThrowExtensionsTests
     }
 
     [Fact]
+    public void EnsurePeriodIsValidTill_ForEarlierEndOfDifferentKind_ShouldRejectTheKindFirst()
+    {
+        var start = DateTime.UnixEpoch;
+        var earlier = DateTime.SpecifyKind(start.AddTicks(-1), DateTimeKind.Local);
+
+        Assert.Throws<ArgumentException>(nameof(earlier), () => start.EnsurePeriodIsValidTill(earlier));
+    }
+
+    [Fact]
     public void EnsurePeriodIsValidTill_ForDifferentKinds_ShouldRejectEvenEqualTicks()
     {
         // Arrange.
