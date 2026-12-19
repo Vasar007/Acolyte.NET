@@ -82,6 +82,15 @@ the first string is the name and the next two are the bounds.
 
 ## Upgrade to version 4
 
+### Type guards
+
+All seven type guards take a custom message as their first string argument.
+Replace `type.ThrowIfDisposableWithCustomError("Cannot own resources.")` with
+`type.ThrowIfDisposable("Cannot own resources.")`. To keep a parameter label,
+change `type.ThrowIfDisposable("resource")` to `type.ThrowIfDisposable(paramName: "resource")`.
+The same applies to `type.ThrowIfIsAssignableTo(target, paramName: "candidate")`.
+Omit the message to use the default. Rebuild callers after the upgrade.
+
 ### Enum validation
 
 Use `value.ThrowIfUndefined()` for any enum. Replace calls to
