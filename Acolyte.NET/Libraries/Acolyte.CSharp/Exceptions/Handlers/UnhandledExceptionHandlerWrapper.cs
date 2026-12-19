@@ -21,7 +21,7 @@ namespace Acolyte.Exceptions.Handlers
         public UnhandledExceptionHandlerWrapper(
             UnhandledExceptionEventHandler handler)
         {
-            _handler = handler.ThrowIfNull(nameof(handler));
+            _handler = handler.ThrowIfNull();
         }
 
         #region IUnhandledExceptionHandler Implementation

@@ -243,11 +243,11 @@ namespace Acolyte.Linq
         {
             // Use own null checks because we should throw "ArgumentNullException with appropriate
             // parameter name.
-            source.ThrowIfNull(nameof(source));
-            order.ThrowIfNull(nameof(order));
-            sourceKeySelector.ThrowIfNull(nameof(sourceKeySelector));
-            orderKeySelector.ThrowIfNull(nameof(orderKeySelector));
-            resultSelector.ThrowIfNull(nameof(resultSelector));
+            source.ThrowIfNull();
+            order.ThrowIfNull();
+            sourceKeySelector.ThrowIfNull();
+            orderKeySelector.ThrowIfNull();
+            resultSelector.ThrowIfNull();
 
             // Join method keeps order of the first collection, e.g. "order" in our case.
             return order.Join(

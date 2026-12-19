@@ -22,7 +22,7 @@ namespace Acolyte.Common
         /// </exception>
         public static string MakeUniqueFromHash(string? prefix, object obj)
         {
-            obj.ThrowIfNull(nameof(obj));
+            obj.ThrowIfNull();
 
             int hashCode = obj.GetHashCode();
             string hashCodeAsString = hashCode.ToString(

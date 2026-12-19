@@ -25,8 +25,8 @@ namespace Acolyte.Xml
         /// </exception>
         public XDocumentParser(XDocument document)
         {
-            document.ThrowIfNull(nameof(document));
-            document.Root.ThrowIfNull(nameof(document.Root));
+            document.ThrowIfNull();
+            document.Root.ThrowIfNull(nameof(document));
 
             _document = document;
         }
@@ -46,8 +46,8 @@ namespace Acolyte.Xml
         /// </exception>
         public static string GetAttributeValue(XElement element, string attribute)
         {
-            element.ThrowIfNull(nameof(element));
-            attribute.ThrowIfNullOrEmpty(nameof(attribute));
+            element.ThrowIfNull();
+            attribute.ThrowIfNullOrEmpty();
 
             string? value = element.Attribute(attribute)?.Value;
             return value ?? string.Empty;
@@ -86,7 +86,7 @@ namespace Acolyte.Xml
         /// </exception>
         public static string GetElementValue(XElement element)
         {
-            element.ThrowIfNull(nameof(element));
+            element.ThrowIfNull();
 
             string value = element.Value;
             return value ?? string.Empty;
@@ -125,8 +125,8 @@ namespace Acolyte.Xml
         /// </exception>
         public static XElement? FindSubelement(XElement element, string subelement)
         {
-            element.ThrowIfNull(nameof(element));
-            subelement.ThrowIfNullOrEmpty(subelement);
+            element.ThrowIfNull();
+            subelement.ThrowIfNullOrEmpty();
 
             return element.Element(subelement);
         }
@@ -141,7 +141,7 @@ namespace Acolyte.Xml
         /// </exception>
         public static IEnumerable<XElement> FindSubelements(XElement element)
         {
-            element.ThrowIfNull(nameof(element));
+            element.ThrowIfNull();
 
             return element.Elements();
         }
@@ -161,8 +161,8 @@ namespace Acolyte.Xml
         /// </exception>
         public string GetAttributeValue(string element, string attribute)
         {
-            element.ThrowIfNullOrEmpty(nameof(element));
-            attribute.ThrowIfNullOrEmpty(nameof(attribute));
+            element.ThrowIfNullOrEmpty();
+            attribute.ThrowIfNullOrEmpty();
 
             string? value = _document.Root?.Element(element)?.Attribute(attribute)?.Value;
             return value ?? string.Empty;
@@ -204,7 +204,7 @@ namespace Acolyte.Xml
         /// </exception>
         public XElement? FindElement(string element)
         {
-            element.ThrowIfNullOrEmpty(nameof(element));
+            element.ThrowIfNullOrEmpty();
 
             return _document.Root?.Element(element);
         }

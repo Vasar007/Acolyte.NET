@@ -21,9 +21,9 @@ namespace Acolyte.IO.ConsoleTools
             ConsoleColor consoleColor,
             ConsoleColor resetColor = ConsoleColor.White)
         {
-            consoleColor.ThrowIfUndefined(nameof(consoleColor));
+            consoleColor.ThrowIfUndefined();
 
-            _resetColor = resetColor.ThrowIfUndefined(nameof(resetColor));
+            _resetColor = resetColor.ThrowIfUndefined();
             Console.ForegroundColor = consoleColor;
         }
 

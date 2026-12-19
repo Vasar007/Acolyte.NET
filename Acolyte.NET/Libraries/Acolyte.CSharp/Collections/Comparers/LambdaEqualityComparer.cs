@@ -26,8 +26,8 @@ namespace Acolyte.Collections.Comparers
             Func<T?, T?, bool> lambdaComparer,
             Func<T, int> lambdaHash)
         {
-            _lambdaComparer = lambdaComparer.ThrowIfNull(nameof(lambdaComparer));
-            _lambdaHash = lambdaHash.ThrowIfNull(nameof(lambdaHash));
+            _lambdaComparer = lambdaComparer.ThrowIfNull();
+            _lambdaHash = lambdaHash.ThrowIfNull();
         }
 
         /// <summary>

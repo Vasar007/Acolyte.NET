@@ -28,7 +28,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (int minValue, int maxValue) MinMax(this IEnumerable<int> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             int minValue = 0;
             int maxValue = 0;
@@ -70,7 +70,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (int? minValue, int? maxValue) MinMax(this IEnumerable<int?> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             int? minValue = null;
             int? maxValue = null;
@@ -102,7 +102,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (long minValue, long maxValue) MinMax(this IEnumerable<long> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             long minValue = 0;
             long maxValue = 0;
@@ -144,7 +144,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (long? minValue, long? maxValue) MinMax(this IEnumerable<long?> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             long? minValue = null;
             long? maxValue = null;
@@ -184,7 +184,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (float minValue, float maxValue) MinMax(this IEnumerable<float> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             float minValue = 0;
             float maxValue = 0;
@@ -238,7 +238,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (float? minValue, float? maxValue) MinMax(this IEnumerable<float?> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             float? minValue = null;
             float? maxValue = null;
@@ -279,7 +279,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (double minValue, double maxValue) MinMax(this IEnumerable<double> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             double minValue = 0;
             double maxValue = 0;
@@ -328,7 +328,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (double? minValue, double? maxValue) MinMax(this IEnumerable<double?> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             double? minValue = null;
             double? maxValue = null;
@@ -362,7 +362,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (decimal minValue, decimal maxValue) MinMax(this IEnumerable<decimal> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             decimal minValue = 0;
             decimal maxValue = 0;
@@ -405,7 +405,7 @@ namespace Acolyte.Linq
         public static (decimal? minValue, decimal? maxValue) MinMax(
             this IEnumerable<decimal?> source)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             decimal? minValue = null;
             decimal? maxValue = null;
@@ -453,7 +453,7 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source,
             IComparer<TSource>? comparer)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
             comparer ??= Comparer<TSource>.Default;
 
             TSource? minValue = default;
@@ -973,8 +973,8 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
             IComparer<TKey>? comparer)
         {
-            source.ThrowIfNull(nameof(source));
-            keySelector.ThrowIfNull(nameof(keySelector));
+            source.ThrowIfNull();
+            keySelector.ThrowIfNull();
             comparer ??= Comparer<TKey>.Default;
 
             TSource? minValue = default;

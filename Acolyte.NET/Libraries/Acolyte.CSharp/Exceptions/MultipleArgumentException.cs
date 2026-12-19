@@ -103,7 +103,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         private static string FormatMessage(string message, IEnumerable<string> paramNames)
         {
-            paramNames.ThrowIfNull(nameof(paramNames));
+            paramNames.ThrowIfNull();
 
             string formattedParamNames = string.Join(
                 ", ", paramNames.Select(paramName => $"'{paramName}'")

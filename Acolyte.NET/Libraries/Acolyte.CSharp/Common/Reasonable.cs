@@ -65,7 +65,7 @@ namespace Acolyte.Common
             string reason)
         {
             Value = value;
-            Reason = reason.ThrowIfNull(nameof(reason));
+            Reason = reason.ThrowIfNull();
         }
 
         #region Object Overridden Methods
@@ -374,7 +374,7 @@ namespace Acolyte.Common
         public static Reasonable<TResult> Select<TSource, TResult>(this Reasonable<TSource> self,
             Func<TSource?, TResult> selector)
         {
-            selector.ThrowIfNull(nameof(selector));
+            selector.ThrowIfNull();
 
             return new Reasonable<TResult>(selector(self.Value), self.Reason);
         }

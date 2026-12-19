@@ -41,7 +41,7 @@ namespace Acolyte.Ranges
             IEnumerable<T> originalRange,
             bool isInfinite)
         {
-            _originalRange = originalRange.ThrowIfNull(nameof(originalRange));
+            _originalRange = originalRange.ThrowIfNull();
             IsInfinite = isInfinite;
 
             _originalEnumerator = _originalRange.GetEnumerator();

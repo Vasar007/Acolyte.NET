@@ -54,7 +54,7 @@ namespace Acolyte.Xml
         /// </exception>
         public static T? DeserializeFromStringXml<T>(string xmlData)
         {
-            xmlData.ThrowIfNull(nameof(xmlData));
+            xmlData.ThrowIfNull();
 
             var xmlSerializer = new XmlSerializer(typeof(T));
 

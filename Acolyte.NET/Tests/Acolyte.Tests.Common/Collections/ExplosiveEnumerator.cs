@@ -26,11 +26,9 @@ namespace Acolyte.Tests.Collections
             int explosiveIndex,
             CounterInt32 visitedItemsNumber)
         {
-            _originalEnumerator = originalEnumerator.ThrowIfNull(nameof(originalEnumerator));
-            ExplosiveIndex = explosiveIndex.ThrowIfValueIsOutOfRange(
-                nameof(explosiveIndex), Constants.NotFoundIndex, int.MaxValue
-            );
-            _visitedItemsNumber = visitedItemsNumber.ThrowIfNull(nameof(visitedItemsNumber));
+            _originalEnumerator = originalEnumerator.ThrowIfNull();
+            ExplosiveIndex = explosiveIndex.ThrowIfValueIsOutOfRange(Constants.NotFoundIndex, int.MaxValue);
+            _visitedItemsNumber = visitedItemsNumber.ThrowIfNull();
 
             Current = default;
         }

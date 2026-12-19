@@ -18,7 +18,7 @@ namespace Acolyte.Linq
         /// </returns>
         public static IEnumerable<T> Collapse<T>(this IEnumerable<IEnumerable<T>> sequences)
         {
-            sequences.ThrowIfNull(nameof(sequences));
+            sequences.ThrowIfNull();
 
             int position = 0;
             foreach (IEnumerable<T> sequence in sequences)

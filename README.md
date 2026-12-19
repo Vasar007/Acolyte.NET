@@ -55,6 +55,18 @@ show how the libraries handle boundary values and failures.
 See [CI and NuGet releases][release] to find build
 artifacts, publish a version or recover a partial upload.
 
+## Argument names in C# guards
+
+In the source build, you can call `name.ThrowIfNull()` or
+`count.ThrowIfValueIsOutOfRange(1, 10)`. C# supplies the expression
+for the exception's `ParamName`. For example, `names[0].ThrowIfNull()`
+reports `names[0]`. To report a shorter name, pass it explicitly,
+as in `names[0].ThrowIfNull(nameof(names))`.
+
+For string ranges, pass just the bounds, as in
+`key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
+the first string is the name and the next two are the bounds.
+
 ## Upgrade to version 3
 
 Rebuild consumers against the new packages. Use `System.HashCode` and the helpers in `Acolyte.Basic.Disposal`.

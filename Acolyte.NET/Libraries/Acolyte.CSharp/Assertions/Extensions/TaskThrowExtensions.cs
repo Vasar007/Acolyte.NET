@@ -28,7 +28,7 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static Task ThrowIfFaulted([NotNull] this Task task)
         {
-            task.ThrowIfNullDiscard(nameof(task));
+            task.ThrowIfNullDiscard();
 
             if (!task.IsCompleted)
             {

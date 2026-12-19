@@ -12,7 +12,7 @@ namespace Acolyte.Tests.Cases.Parameterized
         public WithZeroTestCases(
             BaseParameterizedTestCase<int> originalTestCases)
         {
-            _originalTestCases = originalTestCases.ThrowIfNull(nameof(originalTestCases));
+            _originalTestCases = originalTestCases.ThrowIfNull();
         }
 
         #region BaseParameterizedTestCase<int> Overridden Methods

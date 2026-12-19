@@ -26,8 +26,8 @@ namespace Acolyte.Common
             string format,
             IEnumerable<object> initialArgs)
         {
-            _format = format.ThrowIfNull(nameof(format));
-            _initialArgs = initialArgs.ThrowIfNull(nameof(initialArgs));
+            _format = format.ThrowIfNull();
+            _initialArgs = initialArgs.ThrowIfNull();
         }
 
         /// <summary>
@@ -41,7 +41,7 @@ namespace Acolyte.Common
         public ExpendableFormatString(
             string format,
             params object[] initialArgs)
-            : this(format, initialArgs.ThrowIfNull(nameof(initialArgs)).AsEnumerable())
+            : this(format, initialArgs.ThrowIfNull().AsEnumerable())
         {
         }
 

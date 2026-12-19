@@ -21,7 +21,7 @@ namespace Acolyte.Exceptions
         public static Exception UnwrapAggregateExceptionIfSingle(
             AggregateException aggregateException)
         {
-            aggregateException.ThrowIfNull(nameof(aggregateException));
+            aggregateException.ThrowIfNull();
 
             return aggregateException.InnerExceptions.FirstOrDefault() ?? aggregateException;
         }
@@ -36,7 +36,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         public static Exception UnwrapAndThrow(AggregateException aggregateException)
         {
-            aggregateException.ThrowIfNull(nameof(aggregateException));
+            aggregateException.ThrowIfNull();
 
             Exception firstException = UnwrapAggregateExceptionIfSingle(aggregateException);
             var dispatchInfo = ExceptionDispatchInfo.Capture(firstException);

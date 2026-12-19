@@ -39,8 +39,8 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
              IEqualityComparer<TKey>? keyComparer)
         {
-            keySelector.ThrowIfNull(nameof(keySelector));
-            source.ThrowIfNull(nameof(source));
+            keySelector.ThrowIfNull();
+            source.ThrowIfNull();
 
             return Enumerate();
 

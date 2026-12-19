@@ -43,8 +43,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Action<TSource> action,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
-            action.ThrowIfNull(nameof(action));
+            source.ThrowIfNull();
+            action.ThrowIfNull();
 
             var results = new List<Task>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
@@ -95,8 +95,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Action<TSource, int> action,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
-            action.ThrowIfNull(nameof(action));
+            source.ThrowIfNull();
+            action.ThrowIfNull();
 
             var results = new List<Task>();
             int index = 0;

@@ -13,8 +13,7 @@ namespace Acolyte.Assertions
         /// <typeparam name="T">Type which extension method will apply to.</typeparam>
         /// <param name="obj">Instance to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <param name="assertOnPureValueTypes">
         /// Allows to throw exception if <paramref name="obj" /> value is pure value type
@@ -56,6 +55,19 @@ namespace Acolyte.Assertions
             return obj;
         }
 
+        /// <summary>
+        /// Rejects null and optionally rejects non-nullable value types.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
+        [return: NotNull]
+        public static T ThrowIfNullValue<T>(
+            [NotNull] this T? obj,
+            bool assertOnPureValueTypes,
+            [CallerArgumentExpression(nameof(obj))] string expression = "")
+        {
+            return obj.ThrowIfNullValue(expression, assertOnPureValueTypes);
+        }
+
         /// <exception cref="ArgumentNullException">
         /// <paramref name="obj" /> is <see langword="null" />. -or-
         /// <paramref name="paramName" /> is <see langword="null" />.
@@ -66,7 +78,9 @@ namespace Acolyte.Assertions
         /// </remarks>
         /// <inheritdoc cref="ThrowIfNullValue{T}(T, string, bool)" path="//summary|//typeparam|//param|//returns" />
         [return: NotNull]
-        public static T ThrowIfNullValue<T>([NotNull] this T? obj, string paramName)
+        public static T ThrowIfNullValue<T>(
+            [NotNull] this T? obj,
+            [CallerArgumentExpression(nameof(obj))] string paramName = "")
         {
             return obj.ThrowIfNullValue(paramName, assertOnPureValueTypes: false);
         }
@@ -76,7 +90,9 @@ namespace Acolyte.Assertions
         /// </summary>
         /// <inheritdoc cref="ThrowIfNullValue{T}(T, string)" path="//*[name() != 'remarks']" />
         [return: NotNull]
-        public static T ThrowIfNull<T>([NotNull] this T? obj, string paramName)
+        public static T ThrowIfNull<T>(
+            [NotNull] this T? obj,
+            [CallerArgumentExpression(nameof(obj))] string paramName = "")
             where T : class?
         {
             return obj.ThrowIfNullValue(paramName);
@@ -87,7 +103,9 @@ namespace Acolyte.Assertions
         /// This method does not return original object to avoid compiler warnings.
         /// </summary>
         /// <inheritdoc cref="ThrowIfNull{T}(T, string)" path="//typeparam|//param|//returns|//exception" />
-        public static void ThrowIfNullDiscard<T>([NotNull] this T? obj, string paramName)
+        public static void ThrowIfNullDiscard<T>(
+            [NotNull] this T? obj,
+            [CallerArgumentExpression(nameof(obj))] string paramName = "")
             where T : class?
         {
             obj.ThrowIfNull(paramName);
@@ -100,8 +118,7 @@ namespace Acolyte.Assertions
         /// <typeparam name="T">An type of value and bounds.</typeparam>
         /// <param name="value">An value to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <param name="includedLowerBound">An included lower bound of the range.</param>
         /// <param name="includedUpperBound">An included upper bound of the range.</param>
@@ -115,7 +132,7 @@ namespace Acolyte.Assertions
         /// <paramref name="comparer" /> is <see langword="null" />.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// <paramref name="value" /> is not out of the specified range
+        /// <paramref name="value" /> is out of the specified range
         /// [<paramref name="includedLowerBound" />, <paramref name="includedUpperBound" />].
         /// </exception>
         /// <exception cref="ArgumentException">
@@ -132,11 +149,10 @@ namespace Acolyte.Assertions
             where T : notnull
         {
             // Disallow null for nullable value types (see next comment).
-            value.ThrowIfNullValue(nameof(value), assertOnPureValueTypes: false);
-            paramName.ThrowIfNull(nameof(paramName));
-            includedLowerBound.ThrowIfNullValue(nameof(includedLowerBound), assertOnPureValueTypes: false);
-            includedUpperBound.ThrowIfNullValue(nameof(includedUpperBound), assertOnPureValueTypes: false);
-            comparer.ThrowIfNull(nameof(comparer));
+            value.ThrowIfNullValue(paramName);
+            includedLowerBound.ThrowIfNullValue();
+            includedUpperBound.ThrowIfNullValue();
+            comparer.ThrowIfNull();
 
             // Be careful to compare nullable values because nullable comparer behaves
             // inconsistently with operators (<, >, <=, >=):
@@ -190,6 +206,46 @@ namespace Acolyte.Assertions
                 includedUpperBound,
                 Comparer<T>.Default
             );
+        }
+
+        /// <summary>
+        /// Rejects values outside the inclusive bounds.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
+        /// <remarks>
+        /// For three positional string arguments, pass the name first, then the two bounds.
+        /// To put the name last, use the named argument <paramref name="expression" />.
+        /// </remarks>
+        // The by-value overload takes precedence for three positional strings.
+        [return: NotNull]
+        public static T ThrowIfValueIsOutOfRange<T>(
+            [NotNull] this T value,
+            [DisallowNull] T includedLowerBound,
+            [DisallowNull] T includedUpperBound,
+            [CallerArgumentExpression(nameof(value))] in string expression = "")
+            where T : notnull
+        {
+            return value.ThrowIfValueIsOutOfRange(expression, includedLowerBound, includedUpperBound);
+        }
+
+        /// <summary>
+        /// Uses the comparer to reject values outside the inclusive bounds.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
+        /// <remarks>
+        /// If the value has type <see cref="object" /> and the bounds are strings,
+        /// use <c>comparer:</c> so the compiler cannot treat the comparer as a bound.
+        /// </remarks>
+        [return: NotNull]
+        public static T ThrowIfValueIsOutOfRange<T>(
+            [NotNull] this T value,
+            [DisallowNull] T includedLowerBound,
+            [DisallowNull] T includedUpperBound,
+            [DisallowNull] IComparer<T> comparer,
+            [CallerArgumentExpression(nameof(value))] string expression = "")
+            where T : notnull
+        {
+            return value.ThrowIfValueIsOutOfRange(expression, includedLowerBound, includedUpperBound, comparer);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

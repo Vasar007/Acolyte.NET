@@ -27,7 +27,7 @@ namespace Acolyte.Tests.Objects
             Guid id,
             int value)
         {
-            Id = id.ThrowIfEmpty(nameof(id));
+            Id = id.ThrowIfEmpty();
             Value = value;
         }
 

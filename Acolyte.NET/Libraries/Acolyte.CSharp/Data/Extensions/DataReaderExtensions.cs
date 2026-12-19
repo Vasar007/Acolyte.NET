@@ -24,8 +24,8 @@ namespace Acolyte.Data
         /// </exception>
         public static T GetClass<T>(this IDataReader dataReader, Func<IDataReader, T> reader)
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            reader.ThrowIfNull(nameof(reader));
+            dataReader.ThrowIfNull();
+            reader.ThrowIfNull();
 
             return reader(dataReader);
         }
@@ -49,8 +49,8 @@ namespace Acolyte.Data
         public static T? GetClass<T>(this IDataReader dataReader, string name)
             where T : class?
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            name.ThrowIfNull(nameof(name));
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -78,7 +78,7 @@ namespace Acolyte.Data
         public static T? GetClass<T>(this IDataReader dataReader, int index)
             where T : class?
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
+            dataReader.ThrowIfNull();
 
             object value = dataReader[index];
 
@@ -133,8 +133,8 @@ namespace Acolyte.Data
         public static T? GetNullable<T>(this IDataReader dataReader, string name, T? defaultValue)
             where T : struct
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            name.ThrowIfNull(nameof(name));
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -163,8 +163,8 @@ namespace Acolyte.Data
         public static T GetNullable<T>(this IDataReader dataReader, string name, T defaultValue)
             where T : struct
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            name.ThrowIfNull(nameof(name));
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -199,8 +199,8 @@ namespace Acolyte.Data
         public static T GetValue<T>(this IDataReader dataReader, string name)
             where T : struct
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            name.ThrowIfNull(nameof(name));
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
             if (value == Convert.DBNull)
@@ -231,8 +231,8 @@ namespace Acolyte.Data
         public static T GetValue<T>(this IDataReader dataReader, string name, T defaultValue)
             where T : struct
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            name.ThrowIfNull(nameof(name));
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -267,8 +267,8 @@ namespace Acolyte.Data
         public static DateTime GetDateTime(this IDataReader dataReader, string name,
             DateTimeKind kind)
         {
-            dataReader.ThrowIfNull(nameof(dataReader));
-            name.ThrowIfNull(nameof(name));
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             return DateTime.SpecifyKind(GetValue<DateTime>(dataReader, name), kind);
         }

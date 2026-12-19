@@ -69,7 +69,7 @@ namespace Acolyte.Collections
             where TCollection : IEnumerable<TItem?>
             where TItem : IDisposable
         {
-            disposableObjects.ThrowIfNullValue(nameof(disposableObjects));
+            disposableObjects.ThrowIfNullValue();
 
             foreach (TItem? disposable in disposableObjects)
             {

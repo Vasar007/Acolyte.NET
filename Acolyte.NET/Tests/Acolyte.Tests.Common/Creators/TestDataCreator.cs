@@ -61,7 +61,7 @@ namespace Acolyte.Tests.Creators
         public static (TSource item, int index) ChoiceWithIndex<TSource>(
             IReadOnlyList<TSource> source, Random? random = null)
         {
-            source.ThrowIfNullOrEmpty(nameof(source));
+            source.ThrowIfNullOrEmpty();
 
             random ??= RandomInstance;
 

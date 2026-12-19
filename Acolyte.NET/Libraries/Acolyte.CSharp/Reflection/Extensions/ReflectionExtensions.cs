@@ -35,7 +35,7 @@ namespace Acolyte.Reflection
         public static IEnumerable<object?> EnumeratePublicInstanceFields(
             this object objectToInspect)
         {
-            objectToInspect.ThrowIfNull(nameof(objectToInspect));
+            objectToInspect.ThrowIfNull();
 
             return objectToInspect
                 .GetType()
@@ -63,7 +63,7 @@ namespace Acolyte.Reflection
         public static IEnumerable<object?> EnumeratePublicInstanceProperties(
             this object objectToInspect)
         {
-            objectToInspect.ThrowIfNull(nameof(objectToInspect));
+            objectToInspect.ThrowIfNull();
 
             return objectToInspect
                 .GetType()

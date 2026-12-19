@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace Acolyte.Assertions
 {
@@ -11,8 +12,7 @@ namespace Acolyte.Assertions
         /// </summary>
         /// <param name="str">String to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <returns>The original string.</returns>
         /// <exception cref="ArgumentNullException">
@@ -23,9 +23,11 @@ namespace Acolyte.Assertions
         /// <paramref name="str" /> presents empty string.
         /// </exception>
         [return: NotNull]
-        public static string ThrowIfNullOrEmpty([NotNull] this string? str, string paramName)
+        public static string ThrowIfNullOrEmpty(
+            [NotNull] this string? str,
+            [CallerArgumentExpression(nameof(str))] string paramName = "")
         {
-            paramName.ThrowIfNull(nameof(paramName));
+            paramName.ThrowIfNull();
 
             if (str is null)
             {
@@ -44,8 +46,7 @@ namespace Acolyte.Assertions
         /// </summary>
         /// <param name="str">String to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <returns>The original string.</returns>
         /// <exception cref="ArgumentNullException">
@@ -56,9 +57,11 @@ namespace Acolyte.Assertions
         /// <paramref name="str" /> presents empty string or contains only whitespaces.
         /// </exception>
         [return: NotNull]
-        public static string ThrowIfNullOrWhiteSpace([NotNull] this string? str, string paramName)
+        public static string ThrowIfNullOrWhiteSpace(
+            [NotNull] this string? str,
+            [CallerArgumentExpression(nameof(str))] string paramName = "")
         {
-            paramName.ThrowIfNull(nameof(paramName));
+            paramName.ThrowIfNull();
 
             if (str is null)
             {

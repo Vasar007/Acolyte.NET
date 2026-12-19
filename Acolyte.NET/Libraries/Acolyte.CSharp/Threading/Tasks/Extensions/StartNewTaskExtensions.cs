@@ -93,8 +93,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            action.ThrowIfNull(nameof(action));
-            taskScheduler.ThrowIfNull(nameof(taskScheduler));
+            action.ThrowIfNull();
+            taskScheduler.ThrowIfNull();
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.
@@ -190,8 +190,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            function.ThrowIfNull(nameof(function));
-            taskScheduler.ThrowIfNull(nameof(taskScheduler));
+            function.ThrowIfNull();
+            taskScheduler.ThrowIfNull();
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.
@@ -283,8 +283,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            function.ThrowIfNull(nameof(function));
-            taskScheduler.ThrowIfNull(nameof(taskScheduler));
+            function.ThrowIfNull();
+            taskScheduler.ThrowIfNull();
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.
@@ -380,8 +380,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            function.ThrowIfNull(nameof(function));
-            taskScheduler.ThrowIfNull(nameof(taskScheduler));
+            function.ThrowIfNull();
+            taskScheduler.ThrowIfNull();
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.

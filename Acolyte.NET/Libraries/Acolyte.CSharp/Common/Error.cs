@@ -27,13 +27,13 @@ namespace Acolyte.Common
 
         public static Exception ArgumentNull(string paramName)
         {
-            paramName.ThrowIfNullOrWhiteSpace(nameof(paramName));
+            paramName.ThrowIfNullOrWhiteSpace();
             return new ArgumentNullException(paramName);
         }
 
         public static Exception ArgumentOutOfRange(string paramName)
         {
-            paramName.ThrowIfNullOrWhiteSpace(nameof(paramName));
+            paramName.ThrowIfNullOrWhiteSpace();
             return new ArgumentOutOfRangeException(paramName);
         }
 
