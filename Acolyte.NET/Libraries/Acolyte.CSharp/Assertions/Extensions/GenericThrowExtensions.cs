@@ -89,6 +89,21 @@ namespace Acolyte.Assertions
         }
 
         /// <summary>
+        /// Returns the underlying value or throws if the nullable input has no value.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">
+        /// The input is null.
+        /// </exception>
+        public static T ThrowIfNull<T>(
+            [NotNull] this T? obj,
+            [CallerArgumentExpression(nameof(obj))] string? paramName = null)
+            where T : struct
+        {
+            ArgumentNullException.ThrowIfNull(obj, paramName);
+            return obj.Value;
+        }
+
+        /// <summary>
         /// Provides <see langword="null" /> check for every reference type value.
         /// Use this void guard for tasks in async methods to avoid CS4014.
         /// </summary>

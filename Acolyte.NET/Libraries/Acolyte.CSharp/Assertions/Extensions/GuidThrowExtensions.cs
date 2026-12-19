@@ -23,5 +23,47 @@ namespace Acolyte.Assertions
             ArgumentOutOfRangeException.ThrowIfEqual(guid, Guid.Empty, paramName);
             return guid;
         }
+
+        /// <summary>
+        /// Returns the identifier. If it is empty, the factory returns the exception to throw.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">
+        /// The factory is null.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        /// The factory returns null.
+        /// </exception>
+        public static Guid ThrowIfEmpty<TException>(this Guid guid, Func<TException> exceptionFactory)
+            where TException : Exception
+        {
+            ArgumentNullException.ThrowIfNull(exceptionFactory);
+            if (guid == Guid.Empty)
+            {
+                Exception? error = exceptionFactory();
+                throw error ?? new InvalidOperationException("The exception factory returned null.");
+            }
+
+            return guid;
+        }
+
+        /// <summary>
+        /// Returns the identifier or reports an empty identifier with the supplied message.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">
+        /// The message is null.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The identifier is empty.
+        /// </exception>
+        public static Guid ThrowIfEmptyWithCustomError(
+            this Guid guid,
+            string errorMessage,
+            [CallerArgumentExpression(nameof(guid))] string? paramName = null)
+        {
+            ArgumentNullException.ThrowIfNull(errorMessage);
+            if (guid == Guid.Empty) throw new ArgumentOutOfRangeException(paramName, guid, errorMessage);
+
+            return guid;
+        }
     }
 }
