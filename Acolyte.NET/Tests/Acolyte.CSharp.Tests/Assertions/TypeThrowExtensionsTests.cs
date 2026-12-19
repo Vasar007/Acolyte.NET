@@ -73,7 +73,8 @@ public sealed class TypeThrowExtensionsTests
         var derivedType = typeof(MemoryStream);
         var baseType = typeof(Stream);
 
-        Assert.Throws<ArgumentException>(nameof(baseType), () => baseType.ThrowIfIsAssignableFrom(derivedType));
+        var error = Assert.Throws<ArgumentException>(nameof(baseType), () => baseType.ThrowIfIsAssignableFrom(derivedType));
+        Assert.Contains($"'{derivedType}' must not be assignable to '{baseType}'", error.Message);
         Assert.Same(derivedType, derivedType.ThrowIfIsAssignableFrom(baseType));
     }
 
@@ -85,7 +86,8 @@ public sealed class TypeThrowExtensionsTests
 
         Assert.Same(implementation, implementation.ThrowIfIsNotAssignableTo(contract));
         Assert.Same(contract, contract.ThrowIfIsNotAssignableFrom(implementation));
-        Assert.Throws<ArgumentException>(nameof(contract), () => contract.ThrowIfIsNotAssignableTo(implementation));
+        var error = Assert.Throws<ArgumentException>(nameof(contract), () => contract.ThrowIfIsNotAssignableTo(implementation));
+        Assert.Contains($"'{contract}' must be assignable to '{implementation}'", error.Message);
         Assert.Throws<ArgumentException>(
             nameof(implementation),
             () => implementation.ThrowIfIsNotAssignableFrom(contract)
@@ -121,6 +123,8 @@ public sealed class TypeThrowExtensionsTests
         Assert.StartsWith(message, from.Message);
         Assert.StartsWith(message, notTo.Message);
         Assert.Equal(message, notFrom.Message);
+        Assert.Same(derivedType, derivedType.ThrowIfIsNotAssignableToWithCustomError(baseType, message));
+        Assert.Same(derivedType, derivedType.ThrowIfIsAssignableFromWithCustomError(baseType, message));
         Assert.Same(baseType, baseType.ThrowIfIsNotAssignableFromWithCustomError(derivedType, message));
     }
 
