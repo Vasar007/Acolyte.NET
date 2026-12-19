@@ -61,7 +61,13 @@ namespace Acolyte.Assertions
             return collection.ThrowIfNullOrEmpty(expression, assertOnPureValueTypes);
         }
 
-        /// <inheritdoc cref="ThrowIfNullOrEmpty{T}(T, string, bool)" />
+        /// <inheritdoc cref="ThrowIfNullOrEmpty{T}(T, string, bool)" path="//summary|//typeparam|//param[@name!='assertOnPureValueTypes']|//returns" />
+        /// <exception cref="ArgumentNullException">
+        /// The collection is null.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        /// The collection is empty.
+        /// </exception>
         [return: NotNull]
         public static TCollection ThrowIfNullOrEmpty<TCollection>(
             [NotNull] this TCollection? collection,
@@ -187,6 +193,15 @@ namespace Acolyte.Assertions
         }
 
         /// <inheritdoc cref="ThrowIfContainsNullValue{TKey, TValue}(Dictionary{TKey, TValue}, string, bool)" path="//summary|//returns|//exception" />
+        /// <param name="collection">
+        /// The dictionary to validate.
+        /// </param>
+        /// <param name="assertOnPureValueTypes">
+        /// Set this flag to reject a non-nullable value type for <typeparamref name="TValue" />.
+        /// </param>
+        /// <param name="expression">
+        /// The name to report in the exception. By default, C# supplies the caller expression.
+        /// </param>
         public static Dictionary<TKey, TValue> ThrowIfContainsNullValue<TKey, TValue>(
             [NotNull] this Dictionary<TKey, TValue>? collection,
             bool assertOnPureValueTypes,
