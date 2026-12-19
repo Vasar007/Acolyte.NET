@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -29,7 +28,7 @@ namespace Acolyte.Linq
         public static TSource LastOrDefault<TSource>(this IEnumerable<TSource> source,
             TSource defaultValue)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
 
             if (source is IList<TSource> list)
             {
@@ -84,8 +83,8 @@ namespace Acolyte.Linq
         public static TSource LastOrDefault<TSource>(this IEnumerable<TSource> source,
             Func<TSource, bool> predicate, TSource defaultValue)
         {
-            source.ThrowIfNull();
-            predicate.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(predicate);
 
             TSource result = defaultValue;
             foreach (TSource element in source)

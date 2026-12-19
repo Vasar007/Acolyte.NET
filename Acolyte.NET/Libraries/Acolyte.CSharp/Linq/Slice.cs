@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -27,7 +26,7 @@ namespace Acolyte.Linq
         public static IEnumerable<TSource> SliceIfRequired<TSource>(
             this IEnumerable<TSource> source, int? startIndex, int? count)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
 
             IEnumerable<TSource> result = source;
 

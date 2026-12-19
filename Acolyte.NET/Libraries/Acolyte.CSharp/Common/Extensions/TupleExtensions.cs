@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Acolyte.Assertions;
 
 namespace Acolyte.Common
 {
@@ -21,7 +20,7 @@ namespace Acolyte.Common
         public static IEnumerable<object?> EnumerateTupleValues(
             this System.Runtime.CompilerServices.ITuple tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             int index = 0;
             while (index < tuple.Length)
@@ -41,7 +40,7 @@ namespace Acolyte.Common
         /// </exception>
         public static IEnumerable<T> ToEnumerable<T>(this Tuple<T> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
         }
@@ -58,7 +57,7 @@ namespace Acolyte.Common
         /// </exception>
         public static IEnumerable<object?> ToObjectEnumerable<T1, T2>(this Tuple<T1, T2> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
             yield return tuple.Item2;
@@ -91,7 +90,7 @@ namespace Acolyte.Common
         /// </exception>
         public static IEnumerable<object?> ToObjectEnumerable<T1, T2, T3>(this Tuple<T1, T2, T3> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
             yield return tuple.Item2;
@@ -127,7 +126,7 @@ namespace Acolyte.Common
         public static IEnumerable<object?> ToObjectEnumerable<T1, T2, T3, T4>(
             this Tuple<T1, T2, T3, T4> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
             yield return tuple.Item2;
@@ -165,7 +164,7 @@ namespace Acolyte.Common
         public static IEnumerable<object?> ToObjectEnumerable<T1, T2, T3, T4, T5>(
             this Tuple<T1, T2, T3, T4, T5> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
             yield return tuple.Item2;
@@ -205,7 +204,7 @@ namespace Acolyte.Common
         public static IEnumerable<object?> ToObjectEnumerable<T1, T2, T3, T4, T5, T6>(
             this Tuple<T1, T2, T3, T4, T5, T6> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
             yield return tuple.Item2;
@@ -247,7 +246,7 @@ namespace Acolyte.Common
         public static IEnumerable<object?> ToObjectEnumerable<T1, T2, T3, T4, T5, T6, T7>(
             this Tuple<T1, T2, T3, T4, T5, T6, T7> tuple)
         {
-            tuple.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tuple);
 
             yield return tuple.Item1;
             yield return tuple.Item2;

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -73,10 +72,10 @@ namespace Acolyte.Linq
             this IEnumerable<TFirst> first, IEnumerable<TSecond> second, IEnumerable<TThird> third,
             Func<TFirst, TSecond, TThird, TResult> resultSelector)
         {
-            first.ThrowIfNull();
-            second.ThrowIfNull();
-            third.ThrowIfNull();
-            resultSelector.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(first);
+            ArgumentNullException.ThrowIfNull(second);
+            ArgumentNullException.ThrowIfNull(third);
+            ArgumentNullException.ThrowIfNull(resultSelector);
 
             return ZipThreeIterator(first, second, third, resultSelector);
         }

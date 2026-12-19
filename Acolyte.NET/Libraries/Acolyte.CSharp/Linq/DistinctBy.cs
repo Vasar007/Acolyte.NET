@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -39,8 +38,8 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
              IEqualityComparer<TKey>? keyComparer)
         {
-            keySelector.ThrowIfNull();
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(keySelector);
+            ArgumentNullException.ThrowIfNull(source);
 
             return Enumerate();
 

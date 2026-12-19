@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using System.Runtime.ExceptionServices;
-using Acolyte.Assertions;
 
 namespace Acolyte.Exceptions
 {
@@ -21,7 +20,7 @@ namespace Acolyte.Exceptions
         public static Exception UnwrapAggregateExceptionIfSingle(
             AggregateException aggregateException)
         {
-            aggregateException.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(aggregateException);
 
             return aggregateException.InnerExceptions.FirstOrDefault() ?? aggregateException;
         }
@@ -36,7 +35,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         public static Exception UnwrapAndThrow(AggregateException aggregateException)
         {
-            aggregateException.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(aggregateException);
 
             Exception firstException = UnwrapAggregateExceptionIfSingle(aggregateException);
             var dispatchInfo = ExceptionDispatchInfo.Capture(firstException);

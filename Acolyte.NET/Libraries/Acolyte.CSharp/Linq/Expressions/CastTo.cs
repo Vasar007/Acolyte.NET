@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq.Expressions;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq.Expressions
 {
@@ -55,7 +54,7 @@ namespace Acolyte.Linq.Expressions
         /// </exception>
         public static TTarget From<TSource>(TSource source)
         {
-            source.ThrowIfNullValue(assertOnPureValueTypes: false);
+            ArgumentNullException.ThrowIfNull(source);
 
             return Cache<TSource>.UncheckedCaster(source);
         }
@@ -82,7 +81,7 @@ namespace Acolyte.Linq.Expressions
         /// </exception>
         public static TTarget FromChecked<TSource>(TSource source)
         {
-            source.ThrowIfNullValue(assertOnPureValueTypes: false);
+            ArgumentNullException.ThrowIfNull(source);
 
             return Cache<TSource>.CheckedCaster(source);
         }

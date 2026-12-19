@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Assertions;
 
 namespace Acolyte.Exceptions.Handlers
 {
@@ -26,7 +25,7 @@ namespace Acolyte.Exceptions.Handlers
         /// </exception>
         public static void RegisterHandler(IUnhandledExceptionHandler handler)
         {
-            handler.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(handler);
 
             lock (Lock)
             {
@@ -44,7 +43,7 @@ namespace Acolyte.Exceptions.Handlers
         /// </exception>
         public static void UnregisterHandler(IUnhandledExceptionHandler handler)
         {
-            handler.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(handler);
 
             lock (Lock)
             {

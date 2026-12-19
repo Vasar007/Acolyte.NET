@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Acolyte.Assertions;
 using Acolyte.Linq.Operators;
 
 namespace Acolyte.Linq
@@ -43,7 +42,7 @@ namespace Acolyte.Linq
             Func<TSource, Task> function, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
 
             var results = source.Select(
                 item => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
@@ -90,7 +89,7 @@ namespace Acolyte.Linq
             Func<TSource, int, Task> function, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
 
             var results = source.Select(
                 (item, index) => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
@@ -139,7 +138,7 @@ namespace Acolyte.Linq
             CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
 
             var results = source.Select(
                 item => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
@@ -191,7 +190,7 @@ namespace Acolyte.Linq
             CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
 
             var results = source.Select(
                 (item, index) => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(

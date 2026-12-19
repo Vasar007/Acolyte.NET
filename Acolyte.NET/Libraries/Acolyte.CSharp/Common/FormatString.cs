@@ -34,8 +34,8 @@ namespace Acolyte.Common
             string format,
             IEnumerable<object> args)
         {
-            format.ThrowIfNull();
-            args.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(format);
+            ArgumentNullException.ThrowIfNull(args);
 
             _lazyValue = new Lazy<string>(() => FormatInternal(format, args), isThreadSafe: false);
         }

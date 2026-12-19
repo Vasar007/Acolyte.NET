@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -24,8 +23,8 @@ namespace Acolyte.Linq
         public static void ForEach<TSource>(this IEnumerable<TSource> source,
             Action<TSource> action)
         {
-            source.ThrowIfNull();
-            action.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(action);
 
             ForEachEnumerator(source, (item, index) => action(item));
         }
@@ -49,8 +48,8 @@ namespace Acolyte.Linq
         public static void ForEach<TSource>(this IEnumerable<TSource> source,
             Action<TSource, int> action)
         {
-            source.ThrowIfNull();
-            action.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(action);
 
             ForEachEnumerator(source, action);
         }

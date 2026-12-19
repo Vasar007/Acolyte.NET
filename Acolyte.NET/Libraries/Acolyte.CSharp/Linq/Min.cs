@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Assertions;
 using Acolyte.Common;
 
 namespace Acolyte.Linq
@@ -39,7 +38,7 @@ namespace Acolyte.Linq
         public static TSource? Min<TSource>(this IEnumerable<TSource> source,
             IComparer<TSource>? comparer)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
             comparer ??= Comparer<TSource>.Default;
 
             TSource? minValue = default;
@@ -111,8 +110,8 @@ namespace Acolyte.Linq
         public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source,
             Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
         {
-            source.ThrowIfNull();
-            keySelector.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(keySelector);
             comparer ??= Comparer<TKey>.Default;
 
             TSource? minValue = default;

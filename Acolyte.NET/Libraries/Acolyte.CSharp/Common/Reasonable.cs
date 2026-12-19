@@ -374,7 +374,7 @@ namespace Acolyte.Common
         public static Reasonable<TResult> Select<TSource, TResult>(this Reasonable<TSource> self,
             Func<TSource?, TResult> selector)
         {
-            selector.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(selector);
 
             return new Reasonable<TResult>(selector(self.Value), self.Reason);
         }

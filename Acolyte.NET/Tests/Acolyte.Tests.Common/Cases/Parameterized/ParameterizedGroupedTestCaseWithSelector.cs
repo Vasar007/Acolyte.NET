@@ -22,7 +22,7 @@ namespace Acolyte.Tests.Cases.Parameterized
         {
             // Need to check again because condition above can be
             // executed partially because of && operator.
-            testCases.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(testCases);
 
             _selector = selector.ThrowIfNull();
             _testCases = ConstructTestCases(testCase1, testCases);

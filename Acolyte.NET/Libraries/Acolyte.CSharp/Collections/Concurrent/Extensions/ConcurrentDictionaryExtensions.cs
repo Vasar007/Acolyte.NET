@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Acolyte.Assertions;
 using Acolyte.Basic.Disposal;
 
 namespace Acolyte.Collections.Concurrent
@@ -29,7 +28,7 @@ namespace Acolyte.Collections.Concurrent
             where TKey : notnull
             where TValue : class?
         {
-            dictionary.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(dictionary);
 
             return dictionary.TryGetValue(key, out TValue? value)
                 ? value
@@ -51,7 +50,7 @@ namespace Acolyte.Collections.Concurrent
             KeyValuePair<TKey, TValue> pair)
             where TKey : notnull
         {
-            dictionary.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(dictionary);
 
             return dictionary.TryAdd(pair.Key, pair.Value);
         }
@@ -73,7 +72,7 @@ namespace Acolyte.Collections.Concurrent
             [MaybeNullWhen(false)] out TValue value)
             where TKey : notnull
         {
-            dictionary.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(dictionary);
 
             return dictionary.TryRemove(pair.Key, out value);
         }
@@ -165,8 +164,8 @@ namespace Acolyte.Collections.Concurrent
             where TKey : notnull
             where TValue : class?
         {
-            dictionary.ThrowIfNull();
-            addValueFactory.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(dictionary);
+            ArgumentNullException.ThrowIfNull(addValueFactory);
 
             TValue? createdValue = default;
             Func<TKey, TValue?> valueFactory = k =>
@@ -245,7 +244,7 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TArg, TValue> valueFactory)
             where TKey : notnull
         {
-            dictionary.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(dictionary);
 
             var factory = new AddFactory<TKey, TArg, TValue>(valueFactory, arg);
             return dictionary.GetOrAdd(key, factory.Produce);
@@ -278,7 +277,7 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TArg1, TArg2, TValue> valueFactory)
             where TKey : notnull
         {
-            dictionary.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(dictionary);
 
             var factory = new AddFactory<TKey, TArg1, TArg2, TValue>(valueFactory, arg1, arg2);
             return dictionary.GetOrAdd(key, factory.Produce);

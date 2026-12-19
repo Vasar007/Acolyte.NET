@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Acolyte.Assertions;
 
 namespace Acolyte.Reflection
 {
@@ -35,7 +34,7 @@ namespace Acolyte.Reflection
         public static IEnumerable<object?> EnumeratePublicInstanceFields(
             this object objectToInspect)
         {
-            objectToInspect.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(objectToInspect);
 
             return objectToInspect
                 .GetType()
@@ -63,7 +62,7 @@ namespace Acolyte.Reflection
         public static IEnumerable<object?> EnumeratePublicInstanceProperties(
             this object objectToInspect)
         {
-            objectToInspect.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(objectToInspect);
 
             return objectToInspect
                 .GetType()
