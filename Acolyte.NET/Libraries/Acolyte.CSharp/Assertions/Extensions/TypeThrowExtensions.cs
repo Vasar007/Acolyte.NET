@@ -32,15 +32,92 @@ public static partial class ThrowsExtensions
         [NotNull] Type? targetType,
         [CallerArgumentExpression(nameof(type))] string? paramName = null)
     {
-        ArgumentNullException.ThrowIfNull(type, paramName);
-        ArgumentNullException.ThrowIfNull(targetType);
+        return ValidateAssignment(type, targetType, paramName, null, fromTarget: false, required: false);
+    }
 
-        if (type.IsAssignableTo(targetType))
-        {
-            throw new ArgumentException($"Type '{type}' must not be assignable to '{targetType}'.", paramName);
-        }
+    /// <summary>
+    /// Uses the supplied message if a value of this type can be assigned to the target type.
+    /// </summary>
+    public static Type ThrowIfIsAssignableToWithCustomError(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        errorMessage.ThrowIfNull();
+        return ValidateAssignment(type, targetType, paramName, errorMessage, fromTarget: false, required: false);
+    }
 
-        return type;
+    /// <summary>
+    /// Rejects a type whose values cannot be assigned to <paramref name="targetType" />.
+    /// </summary>
+    public static Type ThrowIfIsNotAssignableTo(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        return ValidateAssignment(type, targetType, paramName, null, fromTarget: false, required: true);
+    }
+
+    /// <summary>
+    /// Uses the supplied message if a value of this type cannot be assigned to the target type.
+    /// </summary>
+    public static Type ThrowIfIsNotAssignableToWithCustomError(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        errorMessage.ThrowIfNull();
+        return ValidateAssignment(type, targetType, paramName, errorMessage, fromTarget: false, required: true);
+    }
+
+    /// <summary>
+    /// Rejects a type that accepts values of <paramref name="targetType" />.
+    /// </summary>
+    public static Type ThrowIfIsAssignableFrom(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        return ValidateAssignment(type, targetType, paramName, null, fromTarget: true, required: false);
+    }
+
+    /// <summary>
+    /// Uses the supplied message if this type accepts values of the target type.
+    /// </summary>
+    public static Type ThrowIfIsAssignableFromWithCustomError(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        errorMessage.ThrowIfNull();
+        return ValidateAssignment(type, targetType, paramName, errorMessage, fromTarget: true, required: false);
+    }
+
+    /// <summary>
+    /// Rejects a type that cannot accept values of <paramref name="targetType" />.
+    /// </summary>
+    public static Type ThrowIfIsNotAssignableFrom(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        return ValidateAssignment(type, targetType, paramName, null, fromTarget: true, required: true);
+    }
+
+    /// <summary>
+    /// Uses the supplied message if this type cannot accept values of the target type.
+    /// </summary>
+    public static Type ThrowIfIsNotAssignableFromWithCustomError(
+        [NotNull] this Type? type,
+        [NotNull] Type? targetType,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        errorMessage.ThrowIfNull();
+        return ValidateAssignment(type, targetType, paramName, errorMessage, fromTarget: true, required: true);
     }
 
     /// <summary>
@@ -66,5 +143,85 @@ public static partial class ThrowsExtensions
         [CallerArgumentExpression(nameof(type))] string? paramName = null)
     {
         return type.ThrowIfIsAssignableTo(typeof(IDisposable), paramName);
+    }
+
+    /// <summary>
+    /// Uses the supplied message for types that support synchronous disposal.
+    /// </summary>
+    public static Type ThrowIfDisposableWithCustomError(
+        [NotNull] this Type? type,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        return type.ThrowIfIsAssignableToWithCustomError(typeof(IDisposable), errorMessage, paramName);
+    }
+
+    /// <summary>
+    /// Rejects <see cref="IAsyncDisposable" /> and types that implement it.
+    /// </summary>
+    public static Type ThrowIfAsyncDisposable(
+        [NotNull] this Type? type,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        return type.ThrowIfIsAssignableTo(typeof(IAsyncDisposable), paramName);
+    }
+
+    /// <summary>
+    /// Uses the supplied message for types that support asynchronous disposal.
+    /// </summary>
+    public static Type ThrowIfAsyncDisposableWithCustomError(
+        [NotNull] this Type? type,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        return type.ThrowIfIsAssignableToWithCustomError(typeof(IAsyncDisposable), errorMessage, paramName);
+    }
+
+    /// <summary>
+    /// Rejects types that support synchronous or asynchronous disposal.
+    /// </summary>
+    public static Type ThrowIfAnyDisposable(
+        [NotNull] this Type? type,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        type.ThrowIfDisposable(paramName);
+        return type.ThrowIfAsyncDisposable(paramName);
+    }
+
+    /// <summary>
+    /// Uses the supplied message for types that support either form of disposal.
+    /// </summary>
+    public static Type ThrowIfAnyDisposableWithCustomError(
+        [NotNull] this Type? type,
+        string errorMessage,
+        [CallerArgumentExpression(nameof(type))] string? paramName = null)
+    {
+        type.ThrowIfDisposableWithCustomError(errorMessage, paramName);
+        return type.ThrowIfAsyncDisposableWithCustomError(errorMessage, paramName);
+    }
+
+    private static Type ValidateAssignment(
+        [NotNull] Type? type,
+        [NotNull] Type? targetType,
+        string? paramName,
+        string? errorMessage,
+        bool fromTarget,
+        bool required)
+    {
+        ArgumentNullException.ThrowIfNull(type, paramName);
+        ArgumentNullException.ThrowIfNull(targetType);
+
+        Type source = fromTarget ? targetType : type;
+        Type destination = fromTarget ? type : targetType;
+        if (source.IsAssignableTo(destination) != required)
+        {
+            string requirement = required ? "must" : "must not";
+            throw new ArgumentException(
+                errorMessage ?? $"Type '{source}' {requirement} be assignable to '{destination}'.",
+                paramName
+            );
+        }
+
+        return type;
     }
 }
