@@ -19,6 +19,7 @@ public sealed class UriThrowExtensionsTests
         // Act & Assert.
         Assert.Same(identifier, identifier.ThrowIfNotAbsolute());
         Assert.Throws<ArgumentException>(nameof(identifier), () => identifier.ThrowIfNotRelative());
+        Assert.Throws<ArgumentException>("path", () => identifier.ThrowIfNotRelative("path"));
     }
 
     [Fact]
