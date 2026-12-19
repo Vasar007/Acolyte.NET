@@ -1,8 +1,7 @@
 <!--
 Open an issue first. One pull request solves one problem.
-Write the title as "Prefix: text", in plain words. The prefix is one of
-Features, Fixes, Refactoring, Tests, Style, or Configuration.
-Example: "Fixes: ThreadSafeRandom gives the same seed for two instances".
+Use the Conventional Commits format for the title. Match the issue type and scope.
+Example: "fix(assertions): report the caller name for a null dictionary".
 -->
 
 ## What
@@ -26,4 +25,6 @@ Name each manual test and what you saw. Name each test that you could not run. -
 
 <!-- Breaking changes, migration steps, risks, and known limits. Remove this section if it is empty. -->
 
-Closes #NN <!-- One line for each issue that this pull request closes. -->
+<!-- Use one closing line per completed issue. For a partial change, use Refs instead.
+After the final merge, verify all related pull requests in the issue's Development section. -->
+Closes #NN

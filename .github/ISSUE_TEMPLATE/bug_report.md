@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Report a problem
-title: "Bug: <what is wrong>"
+title: "fix(<scope>): <describe the fix>"
 labels: "type: Bug"
 ---
 
