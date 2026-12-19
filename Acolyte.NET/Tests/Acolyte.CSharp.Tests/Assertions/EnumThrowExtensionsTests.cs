@@ -50,6 +50,14 @@ public sealed class EnumThrowExtensionsTests
     }
 
     [Fact]
+    public void ThrowIfInvalidFlags_ForUnnamedSubset_ShouldIgnoreUnrelatedFlags()
+    {
+        const FileShare subset = FileShare.Read | FileShare.Delete;
+
+        Assert.Equal(subset, subset.ThrowIfInvalidFlags());
+    }
+
+    [Fact]
     public void ThrowIfInvalidFlags_ForPartOfAGroup_ShouldReportTheInputAndValue()
     {
         const Groups partialGroup = (Groups) 1;
