@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Acolyte.Assertions;
 using Acolyte.Basic.Disposal;
 
 namespace Acolyte.Collections
@@ -68,7 +69,7 @@ namespace Acolyte.Collections
             where TCollection : IEnumerable<TItem?>
             where TItem : IDisposable
         {
-            ArgumentNullException.ThrowIfNull(disposableObjects);
+            disposableObjects.ThrowIfNullValue();
 
             foreach (TItem? disposable in disposableObjects)
             {

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Acolyte.Assertions;
 
 namespace Acolyte.Collections
 {
@@ -29,8 +30,8 @@ namespace Acolyte.Collections
             [NotNullWhen(true)] out TKey? key)
             where TKey : notnull
         {
-            ArgumentNullException.ThrowIfNull(dictionary);
-            ArgumentNullException.ThrowIfNull(predicate);
+            dictionary.ThrowIfNull();
+            predicate.ThrowIfNull();
 
             // Use plain old foreach loop because LINQ does not help us to detect if dictionary
             // contains required key or not (e.g. the key is suitable and equal to default).
@@ -117,8 +118,8 @@ namespace Acolyte.Collections
             [MaybeNullWhen(false)] out TValue value)
             where TKey : notnull
         {
-            ArgumentNullException.ThrowIfNull(dictionary);
-            ArgumentNullException.ThrowIfNull(predicate);
+            dictionary.ThrowIfNull();
+            predicate.ThrowIfNull();
 
             // Use plain old foreach loop because LINQ does not help us to detect if dictionary
             // contains required value or not (e.g. the value is suitable and equal to default).
@@ -211,9 +212,9 @@ namespace Acolyte.Collections
             Func<TValue> newValueGetter)
             where TKey : notnull
         {
-            ArgumentNullException.ThrowIfNull(dictionary);
-            ArgumentNullException.ThrowIfNull(key);
-            ArgumentNullException.ThrowIfNull(newValueGetter);
+            dictionary.ThrowIfNull();
+            key.ThrowIfNullValue();
+            newValueGetter.ThrowIfNull();
 
             if (!dictionary.TryGetValue(key, out TValue? value))
             {
@@ -254,10 +255,10 @@ namespace Acolyte.Collections
             Func<TValue, TValue> updateValue)
             where TKey : notnull
         {
-            ArgumentNullException.ThrowIfNull(dictionary);
-            ArgumentNullException.ThrowIfNull(key);
-            ArgumentNullException.ThrowIfNull(newValue);
-            ArgumentNullException.ThrowIfNull(updateValue);
+            dictionary.ThrowIfNull();
+            key.ThrowIfNullValue(assertOnPureValueTypes: false);
+            newValue.ThrowIfNull();
+            updateValue.ThrowIfNull();
 
             if (dictionary.TryGetValue(key, out TValue? value))
             {

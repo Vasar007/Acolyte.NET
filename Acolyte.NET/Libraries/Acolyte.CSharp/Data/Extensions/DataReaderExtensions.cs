@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using Acolyte.Assertions;
 using Acolyte.Common.Monads;
 
 namespace Acolyte.Data
@@ -23,8 +24,8 @@ namespace Acolyte.Data
         /// </exception>
         public static T GetClass<T>(this IDataReader dataReader, Func<IDataReader, T> reader)
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(reader);
+            dataReader.ThrowIfNull();
+            reader.ThrowIfNull();
 
             return reader(dataReader);
         }
@@ -48,8 +49,8 @@ namespace Acolyte.Data
         public static T? GetClass<T>(this IDataReader dataReader, string name)
             where T : class?
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(name);
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -77,7 +78,7 @@ namespace Acolyte.Data
         public static T? GetClass<T>(this IDataReader dataReader, int index)
             where T : class?
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
+            dataReader.ThrowIfNull();
 
             object value = dataReader[index];
 
@@ -132,8 +133,8 @@ namespace Acolyte.Data
         public static T? GetNullable<T>(this IDataReader dataReader, string name, T? defaultValue)
             where T : struct
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(name);
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -162,8 +163,8 @@ namespace Acolyte.Data
         public static T GetNullable<T>(this IDataReader dataReader, string name, T defaultValue)
             where T : struct
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(name);
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -198,8 +199,8 @@ namespace Acolyte.Data
         public static T GetValue<T>(this IDataReader dataReader, string name)
             where T : struct
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(name);
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
             if (value == Convert.DBNull)
@@ -230,8 +231,8 @@ namespace Acolyte.Data
         public static T GetValue<T>(this IDataReader dataReader, string name, T defaultValue)
             where T : struct
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(name);
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             object value = dataReader[name];
 
@@ -266,8 +267,8 @@ namespace Acolyte.Data
         public static DateTime GetDateTime(this IDataReader dataReader, string name,
             DateTimeKind kind)
         {
-            ArgumentNullException.ThrowIfNull(dataReader);
-            ArgumentNullException.ThrowIfNull(name);
+            dataReader.ThrowIfNull();
+            name.ThrowIfNull();
 
             return DateTime.SpecifyKind(GetValue<DateTime>(dataReader, name), kind);
         }

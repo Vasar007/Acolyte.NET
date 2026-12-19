@@ -25,7 +25,7 @@ namespace Acolyte.Tests.Collections
             int explosiveIndex)
         {
             _originalEnumerable = originalEnumerable.ThrowIfNull();
-            ExplosiveIndex = explosiveIndex.ThrowIfOutOfRange(Constants.NotFoundIndex, int.MaxValue);
+            ExplosiveIndex = explosiveIndex.ThrowIfValueIsOutOfRange(Constants.NotFoundIndex, int.MaxValue);
 
             _visitedItemsNumber = new CounterInt32();
             _getEnumeratorCounter = new CounterInt32();

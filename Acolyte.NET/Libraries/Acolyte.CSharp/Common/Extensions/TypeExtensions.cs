@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Acolyte.Assertions;
 using Acolyte.Reflection;
 
 namespace Acolyte.Common
@@ -81,7 +82,7 @@ namespace Acolyte.Common
         public static bool IsSameOrSubclass(this Type potentialDescendant, Type potentialBase)
         {
             // Null check for "potentialBase" parameter is provided by "Type.IsSubclassOf" method.
-            ArgumentNullException.ThrowIfNull(potentialDescendant);
+            potentialDescendant.ThrowIfNull();
 
             return potentialDescendant.IsSubclassOf(potentialBase) ||
                    potentialDescendant == potentialBase;
@@ -102,8 +103,8 @@ namespace Acolyte.Common
         /// </exception>
         public static bool HasSameGenericTypeDefinition(this Type type, Type typeToCompare)
         {
-            ArgumentNullException.ThrowIfNull(type);
-            ArgumentNullException.ThrowIfNull(typeToCompare);
+            type.ThrowIfNull();
+            typeToCompare.ThrowIfNull();
 
             return type.IsGenericType &&
                    typeToCompare.IsGenericType &&
@@ -124,7 +125,7 @@ namespace Acolyte.Common
         /// </exception>
         public static bool IsTupleType(this Type type)
         {
-            ArgumentNullException.ThrowIfNull(type);
+            type.ThrowIfNull();
 
             IEnumerable<Type> tupleTypes = TypesForReflection.GetTupleGenericDefinitions();
 
@@ -145,7 +146,7 @@ namespace Acolyte.Common
         /// </exception>
         public static bool IsValueTupleType(this Type type)
         {
-            ArgumentNullException.ThrowIfNull(type);
+            type.ThrowIfNull();
 
             IEnumerable<Type> tupleTypes = TypesForReflection.GetValueTupleGenericDefinitions();
 
@@ -165,7 +166,7 @@ namespace Acolyte.Common
         /// </exception>
         public static bool IsNullableType(this Type type)
         {
-            ArgumentNullException.ThrowIfNull(type);
+            type.ThrowIfNull();
 
             return type.HasSameGenericTypeDefinition(typeof(Nullable<>));
         }
@@ -199,7 +200,7 @@ namespace Acolyte.Common
         /// </exception>
         public static Type GetNonNullableType(this Type type)
         {
-            ArgumentNullException.ThrowIfNull(type);
+            type.ThrowIfNull();
 
             if (IsNullableType(type))
             {

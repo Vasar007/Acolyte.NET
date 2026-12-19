@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Acolyte.Assertions;
 using Acolyte.Common;
 
 namespace Acolyte.Linq
@@ -31,7 +32,7 @@ namespace Acolyte.Linq
             Func<TSource, bool> predicate)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(predicate);
+            predicate.ThrowIfNull();
 
             int foundIndex = source
                 .Select((value, index) => (value, index))

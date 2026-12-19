@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Linq.Operators;
 using Acolyte.Threading.Tasks;
@@ -49,7 +50,7 @@ namespace Acolyte.Linq
             CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(function);
+            function.ThrowIfNull();
 
             var results = source.Select(
                 item => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
@@ -100,7 +101,7 @@ namespace Acolyte.Linq
             CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(function);
+            function.ThrowIfNull();
 
             var results = source.Select(
                 (item, index) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
@@ -152,7 +153,7 @@ namespace Acolyte.Linq
             Task<TResult>> function, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(function);
+            function.ThrowIfNull();
 
             var results = source.Select(
                 item => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
@@ -206,7 +207,7 @@ namespace Acolyte.Linq
             Task<TResult>> function, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(function);
+            function.ThrowIfNull();
 
             var results = source.Select(
                 (item, index) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(

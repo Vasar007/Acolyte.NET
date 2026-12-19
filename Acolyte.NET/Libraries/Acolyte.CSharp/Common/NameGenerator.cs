@@ -1,5 +1,5 @@
-﻿using System;
-using System.Globalization;
+﻿using System.Globalization;
+using Acolyte.Assertions;
 
 namespace Acolyte.Common
 {
@@ -22,7 +22,7 @@ namespace Acolyte.Common
         /// </exception>
         public static string MakeUniqueFromHash(string? prefix, object obj)
         {
-            ArgumentNullException.ThrowIfNull(obj);
+            obj.ThrowIfNull();
 
             int hashCode = obj.GetHashCode();
             string hashCodeAsString = hashCode.ToString(

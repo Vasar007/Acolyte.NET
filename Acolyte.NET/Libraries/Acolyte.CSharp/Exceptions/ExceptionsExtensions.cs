@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.ExceptionServices;
+using Acolyte.Assertions;
 
 namespace Acolyte.Exceptions
 {
@@ -18,7 +19,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         public static Exception Rethrow(this Exception exception)
         {
-            ArgumentNullException.ThrowIfNull(exception);
+            exception.ThrowIfNull();
 
             ExceptionDispatchInfo dispatchInfo = Dispatch(exception);
             dispatchInfo.Throw();
@@ -36,7 +37,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         public static ExceptionDispatchInfo Dispatch(this Exception exception)
         {
-            ArgumentNullException.ThrowIfNull(exception);
+            exception.ThrowIfNull();
 
             return ExceptionDispatchInfo.Capture(exception);
         }

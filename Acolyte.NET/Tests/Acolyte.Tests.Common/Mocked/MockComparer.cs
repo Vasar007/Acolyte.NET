@@ -84,7 +84,7 @@ namespace Acolyte.Tests.Mocked
             IEnumerable<T> source,
             IEqualityComparer<T>? sourceComparer = null)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
             return Setup(Comparer<T>.Default, source, sourceComparer);
         }
 
@@ -93,7 +93,7 @@ namespace Acolyte.Tests.Mocked
             IEnumerable<T>? source = null,
             IEqualityComparer<T>? sourceComparer = null)
         {
-            ArgumentNullException.ThrowIfNull(originalComparer);
+            originalComparer.ThrowIfNull();
             sourceComparer ??= EqualityComparer<T>.Default;
 
             source = source?.ToArray();

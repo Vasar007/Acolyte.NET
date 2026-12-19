@@ -14,9 +14,10 @@ namespace Acolyte.Examples.ConsoleApp
     {
         internal static IEnumerable<T> GenerateCollection<T>(Func<T> generator, int count)
         {
-            ArgumentNullException.ThrowIfNull(generator);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(count, 1000);
+            generator.ThrowIfNull(nameof(generator));
+            count.ThrowIfValueIsOutOfRange(
+                nameof(count), includedLowerBound: 1, includedUpperBound: 1000
+            );
 
             return Enumerable
                 .Range(0, count)
@@ -26,15 +27,15 @@ namespace Acolyte.Examples.ConsoleApp
         internal static IEnumerable<string> GetItemsByPattern(IEnumerable<string> source,
             string pattern)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentException.ThrowIfNullOrEmpty(pattern);
+            source.ThrowIfNull(nameof(source));
+            pattern.ThrowIfNullOrEmpty(nameof(pattern));
 
             return source.Where(item => Regex.IsMatch(item, pattern));
         }
 
         internal static void OutputCollection<T>(IEnumerable<T> collection)
         {
-            ArgumentNullException.ThrowIfNull(collection);
+            collection.ThrowIfNull(nameof(collection));
 
             Console.WriteLine($"Collection: [{collection.ToSingleString()}].");
         }
