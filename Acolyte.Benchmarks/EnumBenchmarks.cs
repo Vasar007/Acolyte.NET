@@ -34,9 +34,14 @@ public class EnumBenchmarks<T> where T : struct, Enum
     [ParamsSource(nameof(Cases))]
     public string Case { get; set; } = "Default";
 
-    public string[] Cases => typeof(T).IsDefined(typeof(FlagsAttribute), false)
-        ?["Named", "Combination"]
-        : ["Named"];
+    public string[] Cases
+    {
+        get
+        {
+            if (typeof(T).IsDefined(typeof(FlagsAttribute), false)) return ["Named", "Combination"];
+            return ["Named"];
+        }
+    }
 
     public void SetInput()
     {
