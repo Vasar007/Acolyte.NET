@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using Acolyte.Assertions;
 using Xunit;
 
@@ -37,14 +40,58 @@ public sealed class CallerArgumentExpressionTests
     }
 
     [Fact]
-    public void ThrowIfNull_WithExplicitNullName_ShouldRejectTheName()
+    public void Guards_WithExplicitNullName_ShouldLeaveTheNameUnset()
     {
-        // Arrange.
-        const string name = "user";
+        string? name = null;
+        const string valid = "user";
 
-        // Act & Assert.
-        // Pass null to test callers without nullable analysis.
-        Assert.Throws<ArgumentNullException>("paramName", () => name.ThrowIfNull(null!));
+        Assert.Same(valid, valid.ThrowIfNull(paramName: null));
+        Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNull(paramName: null));
+        Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNullDiscard(paramName: null));
+        Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNullValue(null, false));
+        Assert.Throws<ArgumentException>(null, () => " ".ThrowIfNullOrWhiteSpace(null));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => 3.ThrowIfValueIsOutOfRange(null, 0, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => ((DayOfWeek) 7).ThrowIfUndefined(null, false));
+    }
+
+    [Fact]
+    public async Task ThrowIfNullDiscard_InAsyncMethod_ShouldAllowAwaitingTheOriginalTask()
+    {
+        const int expected = 42;
+        Task<int>? pending = Task.FromResult(expected);
+
+        pending.ThrowIfNullDiscard();
+
+        Assert.Equal(expected, await pending);
+    }
+
+    [Fact]
+    public void CallerExpressions_ShouldHaveANullDefault()
+    {
+        foreach (var method in typeof(ThrowsExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
+        {
+            var parameters = method.GetParameters();
+            foreach (var parameter in parameters)
+            {
+                var attribute = parameter.GetCustomAttribute<CallerArgumentExpressionAttribute>();
+                if (attribute is null) continue;
+
+                Assert.Equal(parameters[0].Name, attribute.ParameterName);
+                Assert.True(parameter.HasDefaultValue);
+                Assert.Null(parameter.DefaultValue);
+            }
+        }
+    }
+
+    [Fact]
+    public void ThrowIfNegative_ShouldReturnNonNegativeNumbersAndReportNegativeInputs()
+    {
+        const decimal amount = -1m;
+
+        Assert.Equal(0, 0.ThrowIfNegative());
+        Assert.Equal(1m, 1m.ThrowIfNegative());
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(amount), () => amount.ThrowIfNegative());
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => amount.ThrowIfNegative(null));
     }
 
     [Fact]
@@ -76,7 +123,7 @@ public sealed class CallerArgumentExpressionTests
         var id = Guid.Empty;
 
         // Act & Assert.
-        Assert.Throws<ArgumentException>(nameof(id), () => id.ThrowIfEmpty());
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(id), () => id.ThrowIfEmpty());
     }
 
     [Fact]
@@ -100,6 +147,8 @@ public sealed class CallerArgumentExpressionTests
 
         // Act & Assert.
         Assert.Throws<ArgumentOutOfRangeException>(nameof(count), () => count.ThrowIfValueIsOutOfRange(0, 10));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(count), () => count.ThrowIfValueIsOutOfRange(12, 20));
+        Assert.Equal(count, count.ThrowIfValueIsOutOfRange(count, count));
         Assert.Throws<ArgumentOutOfRangeException>(
             nameof(key),
             () => key.ThrowIfValueIsOutOfRange("a", "z", StringComparer.Ordinal)

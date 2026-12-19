@@ -40,6 +40,32 @@ public sealed class DictionaryThrowExtensionsTests
     }
 
     [Fact]
+    public void ThrowIfContainsNullValue_WithFlag_ShouldUseTheDictionaryValueType()
+    {
+        var counts = new Dictionary<int, int> { [1] = 2 };
+        IReadOnlyDictionary<int, int> view = counts;
+        var nullableCounts = new Dictionary<int, int?> { [1] = 2 };
+
+        Assert.Same(counts, counts.ThrowIfContainsNullValue(false));
+        Assert.Same(counts, view.ThrowIfContainsNullValue(false));
+        Assert.Same(nullableCounts, nullableCounts.ThrowIfContainsNullValue(true));
+        Assert.Throws<ArgumentException>(nameof(counts), () => counts.ThrowIfContainsNullValue(true));
+        Assert.Throws<ArgumentException>("items", () => counts.ThrowIfContainsNullValue("items", true));
+        Assert.Throws<ArgumentException>(nameof(view), () => view.ThrowIfContainsNullValue(true));
+    }
+
+    [Fact]
+    public void ThrowIfContainsNullValue_WithNullName_ShouldStillReportThePosition()
+    {
+        var names = new Dictionary<int, string?> { [42] = null };
+
+        var error = Assert.Throws<ArgumentException>(() => names.ThrowIfContainsNullValue(false, expression: null));
+
+        Assert.Null(error.ParamName);
+        Assert.Contains("index 0", error.Message);
+    }
+
+    [Fact]
     public void DictionaryGuards_WithValidValues_ShouldReturnTheOriginalDictionary()
     {
         // Arrange.

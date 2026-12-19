@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
-using Acolyte.Common;
 
 namespace Acolyte.Assertions
 {
@@ -14,23 +13,14 @@ namespace Acolyte.Assertions
         /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <returns>The original guid.</returns>
-        /// <exception cref="ArgumentNullException">
-        /// <paramref name="paramName" /> is <see langword="null" />.
-        /// </exception>
-        /// <exception cref="ArgumentException">
+        /// <exception cref="ArgumentOutOfRangeException">
         /// <paramref name="guid" /> presents empty guid.
         /// </exception>
         public static Guid ThrowIfEmpty(
             this Guid guid,
-            [CallerArgumentExpression(nameof(guid))] string paramName = "")
+            [CallerArgumentExpression(nameof(guid))] string? paramName = null)
         {
-            paramName.ThrowIfNull();
-
-            if (guid.IsEmpty())
-            {
-                throw new ArgumentException($"{paramName} is empty.", paramName);
-            }
-
+            ArgumentOutOfRangeException.ThrowIfEqual(guid, Guid.Empty, paramName);
             return guid;
         }
     }

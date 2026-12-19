@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace Acolyte.Assertions
@@ -16,8 +15,7 @@ namespace Acolyte.Assertions
         /// </param>
         /// <returns>The original string.</returns>
         /// <exception cref="ArgumentNullException">
-        /// <paramref name="str" /> is <see langword="null" />. -or-
-        /// <paramref name="paramName" /> is <see langword="null" />.
+        /// <paramref name="str" /> is <see langword="null" />.
         /// </exception>
         /// <exception cref="ArgumentException">
         /// <paramref name="str" /> presents empty string.
@@ -25,19 +23,9 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static string ThrowIfNullOrEmpty(
             [NotNull] this string? str,
-            [CallerArgumentExpression(nameof(str))] string paramName = "")
+            [CallerArgumentExpression(nameof(str))] string? paramName = null)
         {
-            paramName.ThrowIfNull();
-
-            if (str is null)
-            {
-                throw new ArgumentNullException(paramName);
-            }
-            if (str.Length == 0)
-            {
-                throw new ArgumentException($"{paramName} presents empty string.", paramName);
-            }
-
+            ArgumentException.ThrowIfNullOrEmpty(str, paramName);
             return str;
         }
 
@@ -50,8 +38,7 @@ namespace Acolyte.Assertions
         /// </param>
         /// <returns>The original string.</returns>
         /// <exception cref="ArgumentNullException">
-        /// <paramref name="str" /> is <see langword="null" />. -or-
-        /// <paramref name="paramName" /> is <see langword="null" />.
+        /// <paramref name="str" /> is <see langword="null" />.
         /// </exception>
         /// <exception cref="ArgumentException">
         /// <paramref name="str" /> presents empty string or contains only whitespaces.
@@ -59,23 +46,9 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static string ThrowIfNullOrWhiteSpace(
             [NotNull] this string? str,
-            [CallerArgumentExpression(nameof(str))] string paramName = "")
+            [CallerArgumentExpression(nameof(str))] string? paramName = null)
         {
-            paramName.ThrowIfNull();
-
-            if (str is null)
-            {
-                throw new ArgumentNullException(paramName);
-            }
-            if (str.Length == 0)
-            {
-                throw new ArgumentException($"{paramName} presents empty string.", paramName);
-            }
-            if (str.All(char.IsWhiteSpace))
-            {
-                throw new ArgumentException($"{paramName} contains only whitespaces.", paramName);
-            }
-
+            ArgumentException.ThrowIfNullOrWhiteSpace(str, paramName);
             return str;
         }
     }
