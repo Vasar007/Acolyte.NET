@@ -72,6 +72,10 @@ expressions such as `count.ThrowIfNegative()`. In an async method, use
 `task.ThrowIfNullDiscard();` to validate a task without returning another
 task to await. Then await the original task where you need its result.
 
+If `input` is an `int?`, use `int count = input.ThrowIfNull();` to get its value.
+For an empty GUID, supply a message with `id.ThrowIfEmptyWithCustomError("Missing ID.")`
+or a factory with `id.ThrowIfEmpty(() => new InvalidOperationException())`.
+
 For string ranges, pass just the bounds, as in
 `key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
 the first string is the name and the next two are the bounds.
