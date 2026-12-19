@@ -20,6 +20,23 @@ public sealed class FloatingPointThrowExtensionsTests
         var error = Assert.Throws<ArgumentOutOfRangeException>("readings[0]", () => readings[0].ThrowIfNaN());
         Assert.Equal(double.NaN, error.ActualValue);
         Assert.Equal(double.PositiveInfinity, double.PositiveInfinity.ThrowIfNaN());
+        Assert.Equal(double.NegativeInfinity, double.NegativeInfinity.ThrowIfNaN());
+    }
+
+    [Fact]
+    public void ThrowIfNaN_WithPayload_ShouldPreserveTheBitsAndName()
+    {
+        // Arrange.
+        const long bits = -1;
+        double sample = BitConverter.Int64BitsToDouble(bits);
+
+        // Act.
+        var error = Assert.Throws<ArgumentOutOfRangeException>("reading", () => sample.ThrowIfNaN("reading"));
+
+        // Assert.
+        Assert.Equal(bits, BitConverter.DoubleToInt64Bits(Assert.IsType<double>(error.ActualValue)));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => sample.ThrowIfNaN(null));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(sample), () => sample.ThrowIfNotFinite());
     }
 
     [Fact]
