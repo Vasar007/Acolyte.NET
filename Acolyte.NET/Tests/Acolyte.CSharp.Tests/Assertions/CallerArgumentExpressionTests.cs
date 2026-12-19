@@ -54,7 +54,7 @@ public sealed class CallerArgumentExpressionTests
         Assert.Throws<ArgumentException>(null, () => " ".ThrowIfNullOrWhiteSpace(null));
         Assert.Throws<ArgumentOutOfRangeException>(null, () => 3.ThrowIfValueIsOutOfRange(null, 0, 2));
         Assert.Throws<ArgumentOutOfRangeException>(null, () => 3.ThrowIfValueIsOutOfRange(0, 2, expression: null));
-        Assert.Throws<ArgumentOutOfRangeException>(null, () => ((DayOfWeek) 7).ThrowIfUndefined(null, false));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => ((DayOfWeek) 7).ThrowIfUndefined(null));
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class CallerArgumentExpressionTests
 
         // Act & Assert.
         Assert.Throws<ArgumentOutOfRangeException>(nameof(day), () => day.ThrowIfUndefined());
-        Assert.Throws<ArgumentOutOfRangeException>(nameof(access), () => access.ThrowIfUndefined(assertOnFlags: true));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(access), () => access.ThrowIfUndefined());
     }
 
     [Fact]

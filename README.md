@@ -80,6 +80,17 @@ For string ranges, pass just the bounds, as in
 `key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
 the first string is the name and the next two are the bounds.
 
+## Enum validation in version 4
+
+Use `value.ThrowIfUndefined()` for any enum. Replace calls to
+`ThrowIfInvalidFlags()` and remove the `assertOnFlags` argument from old calls.
+Ordinary enums require a declared value. For a `[Flags]` enum, the guard also
+accepts a bitwise OR of complete declared values. Zero must have a name.
+
+For example, if the only declared flags are `3` and `6`, their union `7` is
+valid. The value `1` is only part of a declared flag, so the guard rejects it.
+Use `Enum.IsDefined(value)` to test for an exact name.
+
 ## Upgrade to version 3
 
 Rebuild consumers against the new packages. Use `System.HashCode` and the helpers in `Acolyte.Basic.Disposal`.
