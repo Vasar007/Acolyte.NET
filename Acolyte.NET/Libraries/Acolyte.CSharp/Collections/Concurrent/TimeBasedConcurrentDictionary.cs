@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Acolyte.Assertions;
 using Acolyte.Common;
 
 namespace Acolyte.Collections.Concurrent
@@ -207,7 +208,7 @@ namespace Acolyte.Collections.Concurrent
             TimeSpan lifeTime,
             IEnumerable<KeyValuePair<TKey, TValue>> collection)
         {
-            ArgumentNullException.ThrowIfNull(collection);
+            collection.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(collection);
@@ -219,7 +220,7 @@ namespace Acolyte.Collections.Concurrent
             TimeSpan lifeTime,
             IEqualityComparer<TKey> comparer)
         {
-            ArgumentNullException.ThrowIfNull(comparer);
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(comparer);
@@ -232,8 +233,8 @@ namespace Acolyte.Collections.Concurrent
             IEnumerable<KeyValuePair<TKey, TValue>> collection,
             IEqualityComparer<TKey> comparer)
         {
-            ArgumentNullException.ThrowIfNull(collection);
-            ArgumentNullException.ThrowIfNull(comparer);
+            collection.ThrowIfNull();
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(collection, comparer);
@@ -246,8 +247,8 @@ namespace Acolyte.Collections.Concurrent
             int concurrencyLevel,
             int capacity)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(concurrencyLevel);
-            ArgumentOutOfRangeException.ThrowIfNegative(capacity);
+            concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+            capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity);
@@ -261,9 +262,9 @@ namespace Acolyte.Collections.Concurrent
             IEnumerable<KeyValuePair<TKey, TValue>> collection,
             IEqualityComparer<TKey> comparer)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(concurrencyLevel);
-            ArgumentNullException.ThrowIfNull(collection);
-            ArgumentNullException.ThrowIfNull(comparer);
+            concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+            collection.ThrowIfNull();
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, collection, comparer);
@@ -277,9 +278,9 @@ namespace Acolyte.Collections.Concurrent
             int capacity,
             IEqualityComparer<TKey> comparer)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(concurrencyLevel);
-            ArgumentOutOfRangeException.ThrowIfNegative(capacity);
-            ArgumentNullException.ThrowIfNull(comparer);
+            concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+            capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity, comparer);
@@ -300,7 +301,7 @@ namespace Acolyte.Collections.Concurrent
         public TValue AddOrUpdate([DisallowNull] TKey key, Func<TKey, TValue> addValueFactory,
             Func<TKey, TValue, TValue> updateValueFactory)
         {
-            ArgumentNullException.ThrowIfNull(addValueFactory);
+            addValueFactory.ThrowIfNull();
             return AddOrUpdateCore(key, default!, addValueFactory, updateValueFactory);
         }
 
@@ -308,8 +309,8 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TValue>? addValueFactory, Func<TKey, TValue, TValue> updateValueFactory)
         {
             CleanupExpiredObjects();
-            ArgumentNullException.ThrowIfNull(key);
-            ArgumentNullException.ThrowIfNull(updateValueFactory);
+            key.ThrowIfNullValue();
+            updateValueFactory.ThrowIfNull();
 
             // Factories can block or call back into this dictionary. Run them outside the lock.
             while (true)
@@ -332,8 +333,8 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TArg, TValue> addValueFactory,
             Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument)
         {
-            ArgumentNullException.ThrowIfNull(addValueFactory);
-            ArgumentNullException.ThrowIfNull(updateValueFactory);
+            addValueFactory.ThrowIfNull();
+            updateValueFactory.ThrowIfNull();
             return AddOrUpdate(
                 key,
                 k => addValueFactory(k, factoryArgument),

@@ -61,7 +61,8 @@ namespace Acolyte.Basic.Disposal
         /// </exception>
         protected void EnsureNotDisposed()
         {
-            ObjectDisposedException.ThrowIf(Disposed, this);
+            if (Disposed)
+                throw new ObjectDisposedException(GetType().Name);
         }
 
         #endregion

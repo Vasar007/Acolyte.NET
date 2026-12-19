@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Acolyte.Assertions;
 using Acolyte.Functions;
 
 namespace Acolyte.Linq
@@ -242,11 +243,11 @@ namespace Acolyte.Linq
         {
             // Use own null checks because we should throw "ArgumentNullException with appropriate
             // parameter name.
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(order);
-            ArgumentNullException.ThrowIfNull(sourceKeySelector);
-            ArgumentNullException.ThrowIfNull(orderKeySelector);
-            ArgumentNullException.ThrowIfNull(resultSelector);
+            source.ThrowIfNull();
+            order.ThrowIfNull();
+            sourceKeySelector.ThrowIfNull();
+            orderKeySelector.ThrowIfNull();
+            resultSelector.ThrowIfNull();
 
             // Join method keeps order of the first collection, e.g. "order" in our case.
             return order.Join(

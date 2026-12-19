@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Acolyte.Assertions;
 using Acolyte.Common;
 
 namespace Acolyte.Linq
@@ -33,7 +34,7 @@ namespace Acolyte.Linq
         public static TSource SingleOrDefault<TSource>(this IEnumerable<TSource> source,
             TSource defaultValue)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             if (source is IList<TSource> list)
             {
@@ -85,8 +86,8 @@ namespace Acolyte.Linq
         public static TSource SingleOrDefault<TSource>(this IEnumerable<TSource> source,
             Func<TSource, bool> predicate, TSource defaultValue)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(predicate);
+            source.ThrowIfNull();
+            predicate.ThrowIfNull();
 
             TSource result = defaultValue;
             int count = 0;

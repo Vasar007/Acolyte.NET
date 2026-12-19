@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Exceptions;
 
@@ -85,7 +86,7 @@ namespace Acolyte.Threading.Tasks.Extensions
         public static async ValueTask<TResult> CancelIfFaulted<TResult>(
             this ValueTask<TResult> task, CancellationTokenSource cancellationTokenSource)
         {
-            ArgumentNullException.ThrowIfNull(cancellationTokenSource);
+            cancellationTokenSource.ThrowIfNull();
 
             try
             {

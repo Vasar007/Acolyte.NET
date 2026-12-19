@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Linq.Operators;
 using Acolyte.Threading.Tasks;
@@ -48,8 +49,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, Task> function,
             CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(function);
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
@@ -104,8 +105,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, int, Task> function,
             CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(function);
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task>();
             int index = 0;
@@ -163,8 +164,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, Task<TResult>> function,
             CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(function);
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task<TResult>>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
@@ -222,8 +223,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, int, Task<TResult>> function,
             CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(function);
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task<TResult>>();
             int index = 0;

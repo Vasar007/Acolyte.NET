@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Assertions;
 using Acolyte.Linq.Operators;
 
 namespace Acolyte.Linq
@@ -42,7 +43,7 @@ namespace Acolyte.Linq
             Action<TSource> action, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(action);
+            action.ThrowIfNull();
 
             var results = source.Select(
                 item => ForEachAsyncOperator.PerformActionWithCancellation(
@@ -89,7 +90,7 @@ namespace Acolyte.Linq
             Action<TSource, int> action, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            ArgumentNullException.ThrowIfNull(action);
+            action.ThrowIfNull();
 
             var results = source.Select(
                 (item, index) => ForEachAsyncOperator.PerformActionWithCancellation(

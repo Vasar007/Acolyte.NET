@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Acolyte.Assertions;
 using Acolyte.Common;
 
 namespace Acolyte.Linq
@@ -27,7 +28,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (int minValue, int maxValue) MinMax(this IEnumerable<int> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             int minValue = 0;
             int maxValue = 0;
@@ -69,7 +70,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (int? minValue, int? maxValue) MinMax(this IEnumerable<int?> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             int? minValue = null;
             int? maxValue = null;
@@ -101,7 +102,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (long minValue, long maxValue) MinMax(this IEnumerable<long> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             long minValue = 0;
             long maxValue = 0;
@@ -143,7 +144,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (long? minValue, long? maxValue) MinMax(this IEnumerable<long?> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             long? minValue = null;
             long? maxValue = null;
@@ -183,7 +184,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (float minValue, float maxValue) MinMax(this IEnumerable<float> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             float minValue = 0;
             float maxValue = 0;
@@ -237,7 +238,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (float? minValue, float? maxValue) MinMax(this IEnumerable<float?> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             float? minValue = null;
             float? maxValue = null;
@@ -278,7 +279,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (double minValue, double maxValue) MinMax(this IEnumerable<double> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             double minValue = 0;
             double maxValue = 0;
@@ -327,7 +328,7 @@ namespace Acolyte.Linq
         /// </remarks>
         public static (double? minValue, double? maxValue) MinMax(this IEnumerable<double?> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             double? minValue = null;
             double? maxValue = null;
@@ -361,7 +362,7 @@ namespace Acolyte.Linq
         /// </exception>
         public static (decimal minValue, decimal maxValue) MinMax(this IEnumerable<decimal> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             decimal minValue = 0;
             decimal maxValue = 0;
@@ -404,7 +405,7 @@ namespace Acolyte.Linq
         public static (decimal? minValue, decimal? maxValue) MinMax(
             this IEnumerable<decimal?> source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
 
             decimal? minValue = null;
             decimal? maxValue = null;
@@ -452,7 +453,7 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source,
             IComparer<TSource>? comparer)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            source.ThrowIfNull();
             comparer ??= Comparer<TSource>.Default;
 
             TSource? minValue = default;
@@ -972,8 +973,8 @@ namespace Acolyte.Linq
             this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
             IComparer<TKey>? comparer)
         {
-            ArgumentNullException.ThrowIfNull(source);
-            ArgumentNullException.ThrowIfNull(keySelector);
+            source.ThrowIfNull();
+            keySelector.ThrowIfNull();
             comparer ??= Comparer<TKey>.Default;
 
             TSource? minValue = default;

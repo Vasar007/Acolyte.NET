@@ -1,4 +1,5 @@
 ﻿using System;
+using Acolyte.Assertions;
 
 namespace Acolyte.Common
 {
@@ -23,8 +24,8 @@ namespace Acolyte.Common
         public static bool HasFlag<TConvertible>(this TConvertible value, TConvertible flag)
             where TConvertible : IConvertible
         {
-            ArgumentNullException.ThrowIfNull(value);
-            ArgumentNullException.ThrowIfNull(flag);
+            value.ThrowIfNullValue();
+            flag.ThrowIfNullValue();
 
             // Get the type code of the input value.
             TypeCode typeCode = value.GetTypeCode();

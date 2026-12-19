@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Acolyte.Assertions;
 
 namespace Acolyte.Exceptions
 {
@@ -102,7 +103,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         private static string FormatMessage(string message, IEnumerable<string> paramNames)
         {
-            ArgumentNullException.ThrowIfNull(paramNames);
+            paramNames.ThrowIfNull();
 
             string formattedParamNames = string.Join(
                 ", ", paramNames.Select(paramName => $"'{paramName}'")
