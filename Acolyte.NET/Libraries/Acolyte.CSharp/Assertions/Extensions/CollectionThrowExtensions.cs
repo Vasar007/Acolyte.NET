@@ -106,7 +106,23 @@ namespace Acolyte.Assertions
         {
             collection.ThrowIfNullValue(paramName, assertOnPureValueTypes);
 
+            // A subclass can replace the non-generic enumerator or dictionary view.
+            if (NullScan<TCollection>.NeverNull && collection.GetType() == typeof(TCollection))
+            {
+                return collection;
+            }
+
             IEnumerable items = collection is IDictionary dictionary ? dictionary.Values : collection;
+            if (items is object?[] array)
+            {
+                for (int i = 0; i < array.Length; i++)
+                {
+                    if (array[i] is null) ThrowNullItem(paramName, i);
+                }
+
+                return collection;
+            }
+
             int index = -1;
             foreach (var item in items)
             {
@@ -115,14 +131,43 @@ namespace Acolyte.Assertions
                     ++index;
                 }
 
-                if (item is not null) continue;
-
-                string itemName = paramName is null ? $"index {index}" : $"{paramName}[{index}]";
-                string message = $"The item at {itemName} is null.";
-                throw new ArgumentException(message, paramName);
+                if (item is null) ThrowNullItem(paramName, index);
             }
 
             return collection;
+        }
+
+        private static void ThrowNullItem(string? paramName, int index)
+        {
+            string itemName = paramName is null ? $"index {index}" : $"{paramName}[{index}]";
+            throw new ArgumentException($"The item at {itemName} is null.", paramName);
+        }
+
+        private static class NullScan<TCollection>
+        {
+            internal static readonly bool NeverNull = HasNonNullableElements();
+
+            private static bool HasNonNullableElements()
+            {
+                Type type = typeof(TCollection);
+                Type? element;
+                if (type.IsSZArray)
+                {
+                    element = type.GetElementType();
+                }
+                else if (type.IsGenericType &&
+                    (type.GetGenericTypeDefinition() == typeof(List<>) ||
+                     type.GetGenericTypeDefinition() == typeof(Dictionary<,>)))
+                {
+                    element = type.GetGenericArguments()[^1];
+                }
+                else
+                {
+                    return false;
+                }
+
+                return element is { IsValueType: true } && Nullable.GetUnderlyingType(element) is null;
+            }
         }
 
         /// <summary>
@@ -188,7 +233,11 @@ namespace Acolyte.Assertions
         {
             ArgumentNullException.ThrowIfNull(collection, paramName);
             AssertOnPureValueTypes<TValue>(paramName, assertOnPureValueTypes);
-            collection.Values.ThrowIfContainsNullValue(paramName);
+            if (default(TValue) is null)
+            {
+                collection.Values.ThrowIfContainsNullValue(paramName);
+            }
+
             return collection;
         }
 
@@ -220,7 +269,10 @@ namespace Acolyte.Assertions
         {
             ArgumentNullException.ThrowIfNull(collection, paramName);
             AssertOnPureValueTypes<TValue>(paramName, assertOnPureValueTypes);
-            collection.Values.ThrowIfContainsNullValue(paramName);
+            if (default(TValue) is null || collection.GetType() != typeof(Dictionary<TKey, TValue>))
+            {
+                collection.Values.ThrowIfContainsNullValue(paramName);
+            }
 
             // The guard above ruled out null values.
             return collection!;
