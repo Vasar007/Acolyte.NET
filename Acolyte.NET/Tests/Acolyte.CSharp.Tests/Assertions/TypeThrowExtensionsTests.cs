@@ -20,7 +20,10 @@ public sealed class TypeThrowExtensionsTests
         var baseType = typeof(Stream);
 
         Assert.Throws<ArgumentException>(nameof(derivedType), () => derivedType.ThrowIfIsAssignableTo(baseType));
-        Assert.Throws<ArgumentException>("candidate", () => derivedType.ThrowIfIsAssignableTo(baseType, "candidate"));
+        Assert.Throws<ArgumentException>(
+            "candidate",
+            () => derivedType.ThrowIfIsAssignableTo(baseType, paramName: "candidate")
+        );
         Assert.Same(baseType, baseType.ThrowIfIsAssignableTo(derivedType));
     }
 
@@ -56,7 +59,7 @@ public sealed class TypeThrowExtensionsTests
         var source = typeof(CancellationTokenSource);
         const string label = "resource";
 
-        Assert.Throws<ArgumentException>(label, () => source.ThrowIfDisposable(label));
+        Assert.Throws<ArgumentException>(label, () => source.ThrowIfDisposable(paramName: label));
     }
 
     [Fact]
@@ -95,7 +98,7 @@ public sealed class TypeThrowExtensionsTests
     }
 
     [Fact]
-    public void AssignmentGuards_WithCustomError_ShouldKeepTheMessageAndName()
+    public void AssignmentGuards_WithCustomMessage_ShouldKeepTheMessageAndName()
     {
         const string message = "Invalid stream.";
         const string label = "parameter";
@@ -104,28 +107,28 @@ public sealed class TypeThrowExtensionsTests
 
         var to = Assert.Throws<ArgumentException>(
             label,
-            () => derivedType.ThrowIfIsAssignableToWithCustomError(baseType, message, label)
+            () => derivedType.ThrowIfIsAssignableTo(baseType, message, label)
         );
         var from = Assert.Throws<ArgumentException>(
             nameof(baseType),
-            () => baseType.ThrowIfIsAssignableFromWithCustomError(derivedType, message)
+            () => baseType.ThrowIfIsAssignableFrom(derivedType, message)
         );
         var notTo = Assert.Throws<ArgumentException>(
             nameof(baseType),
-            () => baseType.ThrowIfIsNotAssignableToWithCustomError(derivedType, message)
+            () => baseType.ThrowIfIsNotAssignableTo(derivedType, message)
         );
         var notFrom = Assert.Throws<ArgumentException>(
             null,
-            () => derivedType.ThrowIfIsNotAssignableFromWithCustomError(baseType, message, paramName: null)
+            () => derivedType.ThrowIfIsNotAssignableFrom(baseType, message, paramName: null)
         );
 
         Assert.StartsWith(message, to.Message);
         Assert.StartsWith(message, from.Message);
         Assert.StartsWith(message, notTo.Message);
         Assert.Equal(message, notFrom.Message);
-        Assert.Same(derivedType, derivedType.ThrowIfIsNotAssignableToWithCustomError(baseType, message));
-        Assert.Same(derivedType, derivedType.ThrowIfIsAssignableFromWithCustomError(baseType, message));
-        Assert.Same(baseType, baseType.ThrowIfIsNotAssignableFromWithCustomError(derivedType, message));
+        Assert.Same(derivedType, derivedType.ThrowIfIsNotAssignableTo(baseType, message));
+        Assert.Same(derivedType, derivedType.ThrowIfIsAssignableFrom(baseType, message));
+        Assert.Same(baseType, baseType.ThrowIfIsNotAssignableFrom(derivedType, message));
     }
 
     [Fact]
@@ -136,11 +139,24 @@ public sealed class TypeThrowExtensionsTests
 
         Assert.Throws<ArgumentNullException>(nameof(missing), () => missing.ThrowIfIsNotAssignableFrom(source));
         Assert.Throws<ArgumentNullException>("targetType", () => source.ThrowIfIsAssignableFrom(null));
-        // Simulate a caller without nullable analysis on a valid assignment.
-        Assert.Throws<ArgumentNullException>(
-            "errorMessage",
-            () => source.ThrowIfIsNotAssignableToWithCustomError(source, null!)
-        );
+        Assert.Throws<ArgumentNullException>(null, () => missing.ThrowIfDisposable("Bad type.", paramName: null));
+    }
+
+    [Fact]
+    public void TypeGuards_WithNullMessage_ShouldUseTheDefaultAndKeepTheCallerName()
+    {
+        // Arrange.
+        var source = typeof(MemoryStream);
+        var target = typeof(Stream);
+
+        // Act.
+        var assignment = Assert.Throws<ArgumentException>(nameof(source), () => source.ThrowIfIsAssignableTo(target, null));
+        var disposal = Assert.Throws<ArgumentException>(nameof(source), () => source.ThrowIfAnyDisposable(null));
+
+        // Assert.
+        Assert.Contains($"'{source}' must not be assignable to '{target}'", assignment.Message);
+        Assert.Contains($"'{source}' must not be assignable to '{typeof(IDisposable)}'", disposal.Message);
+        Assert.Same(source, source.ThrowIfIsNotAssignableTo(target, errorMessage: null));
     }
 
     [Fact]
@@ -169,7 +185,7 @@ public sealed class TypeThrowExtensionsTests
     }
 
     [Fact]
-    public void DisposalGuards_WithCustomError_ShouldKeepTheMessageAndName()
+    public void DisposalGuards_WithCustomMessage_ShouldKeepTheMessageAndName()
     {
         const string message = "Invalid resource.";
         const string label = "resource";
@@ -178,22 +194,23 @@ public sealed class TypeThrowExtensionsTests
 
         var sync = Assert.Throws<ArgumentException>(
             nameof(syncOnly),
-            () => syncOnly.ThrowIfDisposableWithCustomError(message)
+            () => syncOnly.ThrowIfDisposable(message)
         );
         var asyncError = Assert.Throws<ArgumentException>(
             nameof(asyncOnly),
-            () => asyncOnly.ThrowIfAsyncDisposableWithCustomError(message)
+            () => asyncOnly.ThrowIfAsyncDisposable(message)
         );
         var either = Assert.Throws<ArgumentException>(
             label,
-            () => asyncOnly.ThrowIfAnyDisposableWithCustomError(message, label)
+            () => asyncOnly.ThrowIfAnyDisposable(message, label)
         );
 
         Assert.StartsWith(message, sync.Message);
         Assert.StartsWith(message, asyncError.Message);
         Assert.StartsWith(message, either.Message);
-        Assert.Throws<ArgumentException>(null, () => syncOnly.ThrowIfAnyDisposableWithCustomError(message, null));
-        Assert.Same(syncOnly, syncOnly.ThrowIfAsyncDisposableWithCustomError(message));
-        Assert.Same(asyncOnly, asyncOnly.ThrowIfDisposableWithCustomError(message));
+        var noName = Assert.Throws<ArgumentException>(null, () => syncOnly.ThrowIfAnyDisposable(message, null));
+        Assert.Equal(message, noName.Message);
+        Assert.Same(syncOnly, syncOnly.ThrowIfAsyncDisposable(message));
+        Assert.Same(asyncOnly, asyncOnly.ThrowIfDisposable(message));
     }
 }

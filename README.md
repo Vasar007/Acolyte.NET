@@ -76,6 +76,12 @@ If `input` is an `int?`, use `int count = input.ThrowIfNull();` to get its value
 For an empty GUID, supply a message with `id.ThrowIfEmptyWithCustomError("Missing ID.")`
 or a factory with `id.ThrowIfEmpty(() => new InvalidOperationException())`.
 
+In version 4, type guards take a custom message as their first string argument.
+Replace `type.ThrowIfDisposableWithCustomError("Cannot own resources.")` with
+`type.ThrowIfDisposable("Cannot own resources.")`. To keep a parameter label,
+change `type.ThrowIfDisposable("resource")` to `type.ThrowIfDisposable(paramName: "resource")`.
+Omit the message to use the default. Rebuild callers after the upgrade.
+
 For string ranges, pass just the bounds, as in
 `key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
 the first string is the name and the next two are the bounds.
