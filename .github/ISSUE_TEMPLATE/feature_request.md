@@ -1,7 +1,8 @@
 ---
 name: Feature request
 about: Suggest an idea for this project
-title: "Feature request: <what you want>"
+title: "feat(<scope>): <describe the change>"
+labels: "type: Feature"
 ---
 
 ## Problem
