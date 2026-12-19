@@ -107,7 +107,26 @@ public sealed class CallerArgumentExpressionTests
     }
 
     [Fact]
-    public void ThrowIfValueIsOutOfRange_WithObjectAndNamedComparer_ShouldUseTheComparer()
+    public void ThrowIfValueIsOutOfRange_WithCustomComparer_ShouldUseItsEqualityRule()
+    {
+        const string key = "a";
+
+        var result = key.ThrowIfValueIsOutOfRange("A", "A", StringComparer.OrdinalIgnoreCase);
+
+        Assert.Equal(key, result);
+    }
+
+    [Fact]
+    public void ThrowIfValueIsOutOfRange_WithNullValue_ShouldReportTheInput()
+    {
+        // Simulate a caller without nullable analysis.
+        string missing = null!;
+
+        Assert.Throws<ArgumentNullException>(nameof(missing), () => missing.ThrowIfValueIsOutOfRange("a", "m"));
+    }
+
+    [Fact]
+    public void ThrowIfValueIsOutOfRange_WithObjectAndNamedComparer_ShouldTreatBothStringsAsBounds()
     {
         object key = "a";
 

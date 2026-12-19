@@ -71,11 +71,11 @@ namespace Acolyte.Tests.Assertions
         {
             // Arrange.
             string?[] entries = [null];
-            int[] numbers = [];
+            var numbers = new ArraySegment<int>([1]);
 
             // Act & Assert.
             Assert.Throws<ArgumentException>(nameof(entries), () => entries.ThrowIfContainsNull());
-            Assert.Throws<ArgumentException>(nameof(entries), () => entries.ThrowIfContainsNullValue(true));
+            Assert.Throws<ArgumentException>(nameof(numbers), () => numbers.ThrowIfContainsNullValue(true));
             Assert.Throws<ArgumentException>(nameof(numbers), () => numbers.ThrowIfNullOrEmpty(true));
         }
 
