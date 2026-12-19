@@ -49,6 +49,9 @@ jobs:
       - name: Check style
         if: matrix.os == 'windows-latest' && matrix.configuration == 'Release'
         run: dotnet format style Acolyte.NET/Acolyte.NET.sln --no-restore --severity warn --verify-no-changes
+      - name: Build the benchmarks
+        if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
+        run: dotnet build Acolyte.Benchmarks -c Release -p:NuGetAuditMode=all -warnaserror
       - name: Pack
         if: matrix.configuration == 'Release'
         run: dotnet pack Acolyte.NET/Acolyte.NET.sln -c Release --no-build -o artifacts -warnaserror

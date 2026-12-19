@@ -3,8 +3,9 @@ version: 2
 updates: 
   # Enable version updates for NuGet.
   - package-ecosystem: "nuget"
-    # Look for NuGet dependency info from the solution directory.
-    directory: "/Acolyte.NET"
+    directories:
+      - "/Acolyte.NET"
+      - "/Acolyte.Benchmarks"
     # Check the nuget registry for updates: daily/weekly/monthly.
     schedule:
       interval: "monthly"
