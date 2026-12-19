@@ -29,7 +29,7 @@ namespace Acolyte.Linq
         public static TSource LastOrDefault<TSource>(this IEnumerable<TSource> source,
             TSource defaultValue)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             if (source is IList<TSource> list)
             {
@@ -84,8 +84,8 @@ namespace Acolyte.Linq
         public static TSource LastOrDefault<TSource>(this IEnumerable<TSource> source,
             Func<TSource, bool> predicate, TSource defaultValue)
         {
-            source.ThrowIfNull(nameof(source));
-            predicate.ThrowIfNull(nameof(predicate));
+            source.ThrowIfNull();
+            predicate.ThrowIfNull();
 
             TSource result = defaultValue;
             foreach (TSource element in source)

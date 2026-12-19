@@ -25,7 +25,7 @@ namespace Acolyte.Basic.Disposal
         public AsyncDisposableActionValue(
             Func<ValueTask> onDisposeActionAsync)
         {
-            _onDisposeActionAsync = onDisposeActionAsync.ThrowIfNull(nameof(onDisposeActionAsync));
+            _onDisposeActionAsync = onDisposeActionAsync.ThrowIfNull();
         }
 
         /// <summary>

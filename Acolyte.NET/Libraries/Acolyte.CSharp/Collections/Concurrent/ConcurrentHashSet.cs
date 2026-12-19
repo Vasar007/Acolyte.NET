@@ -69,7 +69,7 @@ namespace Acolyte.Collections.Concurrent
         /// </exception>
         public ConcurrentHashSet(IEnumerable<T> collection)
         {
-            collection.ThrowIfNull(nameof(collection));
+            collection.ThrowIfNull();
 
             _set = new HashSet<T>(collection);
         }
@@ -83,7 +83,7 @@ namespace Acolyte.Collections.Concurrent
         /// </exception>
         public ConcurrentHashSet(IEqualityComparer<T> comparer)
         {
-            comparer.ThrowIfNull(nameof(comparer));
+            comparer.ThrowIfNull();
 
             _set = new HashSet<T>(comparer);
         }
@@ -98,8 +98,8 @@ namespace Acolyte.Collections.Concurrent
         /// </exception>
         public ConcurrentHashSet(IEnumerable<T> collection, IEqualityComparer<T> comparer)
         {
-            collection.ThrowIfNull(nameof(collection));
-            comparer.ThrowIfNull(nameof(comparer));
+            collection.ThrowIfNull();
+            comparer.ThrowIfNull();
 
             _set = new HashSet<T>(collection, comparer);
         }
@@ -129,8 +129,8 @@ namespace Acolyte.Collections.Concurrent
         /// </exception>
         public ConcurrentHashSet(int capacity, IEqualityComparer<T> comparer)
         {
-            capacity.ThrowIfValueIsOutOfRange(nameof(capacity), 0, int.MaxValue);
-            comparer.ThrowIfNull(nameof(comparer));
+            capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            comparer.ThrowIfNull();
 
             _set = new HashSet<T>(capacity, comparer);
         }

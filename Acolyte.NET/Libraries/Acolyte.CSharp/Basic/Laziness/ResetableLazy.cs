@@ -111,10 +111,10 @@ namespace Acolyte.Basic.Laziness
             Action<T>? valueChecker,
             Action<T> disposeAction)
         {
-            _valueFactory = valueFactory.ThrowIfNull(nameof(valueFactory));
-            _mode = mode.ThrowIfUndefined(nameof(mode));
+            _valueFactory = valueFactory.ThrowIfNull();
+            _mode = mode.ThrowIfUndefined();
             _valueChecker = valueChecker;
-            _disposeAction = disposeAction.ThrowIfNull(nameof(disposeAction));
+            _disposeAction = disposeAction.ThrowIfNull();
             _lazy = new Lazy<T>(_valueFactory, _mode);
         }
 

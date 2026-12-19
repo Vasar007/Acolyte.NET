@@ -86,7 +86,7 @@ namespace Acolyte.Threading.Tasks.Extensions
         public static async ValueTask<TResult> CancelIfFaulted<TResult>(
             this ValueTask<TResult> task, CancellationTokenSource cancellationTokenSource)
         {
-            cancellationTokenSource.ThrowIfNull(nameof(cancellationTokenSource));
+            cancellationTokenSource.ThrowIfNull();
 
             try
             {

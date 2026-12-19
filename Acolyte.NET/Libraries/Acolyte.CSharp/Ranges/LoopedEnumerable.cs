@@ -20,7 +20,7 @@ namespace Acolyte.Ranges
         public LoopedEnumerable(
             IEnumerable<T> range)
         {
-            _range = range.ThrowIfNull(nameof(range));
+            _range = range.ThrowIfNull();
         }
 
         #region IEnumerable<T?> Implementation

@@ -58,7 +58,7 @@ namespace Acolyte.IO
         public static void SaveToFile(this Stream stream, string path, bool overwrite,
             bool seekToBegin)
         {
-            stream.ThrowIfNull(nameof(stream));
+            stream.ThrowIfNull();
 
             if (!stream.CanRead)
             {

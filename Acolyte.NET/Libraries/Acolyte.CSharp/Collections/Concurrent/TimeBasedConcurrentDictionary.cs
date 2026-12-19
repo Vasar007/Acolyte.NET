@@ -208,7 +208,7 @@ namespace Acolyte.Collections.Concurrent
             TimeSpan lifeTime,
             IEnumerable<KeyValuePair<TKey, TValue>> collection)
         {
-            collection.ThrowIfNull(nameof(collection));
+            collection.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(collection);
@@ -220,7 +220,7 @@ namespace Acolyte.Collections.Concurrent
             TimeSpan lifeTime,
             IEqualityComparer<TKey> comparer)
         {
-            comparer.ThrowIfNull(nameof(comparer));
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(comparer);
@@ -233,8 +233,8 @@ namespace Acolyte.Collections.Concurrent
             IEnumerable<KeyValuePair<TKey, TValue>> collection,
             IEqualityComparer<TKey> comparer)
         {
-            collection.ThrowIfNull(nameof(collection));
-            comparer.ThrowIfNull(nameof(comparer));
+            collection.ThrowIfNull();
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(collection, comparer);
@@ -247,8 +247,8 @@ namespace Acolyte.Collections.Concurrent
             int concurrencyLevel,
             int capacity)
         {
-            concurrencyLevel.ThrowIfValueIsOutOfRange(nameof(concurrencyLevel), 1, int.MaxValue);
-            capacity.ThrowIfValueIsOutOfRange(nameof(capacity), 0, int.MaxValue);
+            concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+            capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity);
@@ -262,9 +262,9 @@ namespace Acolyte.Collections.Concurrent
             IEnumerable<KeyValuePair<TKey, TValue>> collection,
             IEqualityComparer<TKey> comparer)
         {
-            concurrencyLevel.ThrowIfValueIsOutOfRange(nameof(concurrencyLevel), 1, int.MaxValue);
-            collection.ThrowIfNull(nameof(collection));
-            comparer.ThrowIfNull(nameof(comparer));
+            concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+            collection.ThrowIfNull();
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, collection, comparer);
@@ -278,9 +278,9 @@ namespace Acolyte.Collections.Concurrent
             int capacity,
             IEqualityComparer<TKey> comparer)
         {
-            concurrencyLevel.ThrowIfValueIsOutOfRange(nameof(concurrencyLevel), 1, int.MaxValue);
-            capacity.ThrowIfValueIsOutOfRange(nameof(capacity), 0, int.MaxValue);
-            comparer.ThrowIfNull(nameof(comparer));
+            concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+            capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity, comparer);
@@ -301,7 +301,7 @@ namespace Acolyte.Collections.Concurrent
         public TValue AddOrUpdate([DisallowNull] TKey key, Func<TKey, TValue> addValueFactory,
             Func<TKey, TValue, TValue> updateValueFactory)
         {
-            addValueFactory.ThrowIfNull(nameof(addValueFactory));
+            addValueFactory.ThrowIfNull();
             return AddOrUpdateCore(key, default!, addValueFactory, updateValueFactory);
         }
 
@@ -309,8 +309,8 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TValue>? addValueFactory, Func<TKey, TValue, TValue> updateValueFactory)
         {
             CleanupExpiredObjects();
-            key.ThrowIfNullValue(nameof(key));
-            updateValueFactory.ThrowIfNull(nameof(updateValueFactory));
+            key.ThrowIfNullValue();
+            updateValueFactory.ThrowIfNull();
 
             // Factories can block or call back into this dictionary. Run them outside the lock.
             while (true)
@@ -333,8 +333,8 @@ namespace Acolyte.Collections.Concurrent
             Func<TKey, TArg, TValue> addValueFactory,
             Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument)
         {
-            addValueFactory.ThrowIfNull(nameof(addValueFactory));
-            updateValueFactory.ThrowIfNull(nameof(updateValueFactory));
+            addValueFactory.ThrowIfNull();
+            updateValueFactory.ThrowIfNull();
             return AddOrUpdate(
                 key,
                 k => addValueFactory(k, factoryArgument),

@@ -32,7 +32,7 @@ namespace Acolyte.Linq
             Func<TSource, bool> predicate)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            predicate.ThrowIfNull(nameof(predicate));
+            predicate.ThrowIfNull();
 
             int foundIndex = source
                 .Select((value, index) => (value, index))

@@ -26,7 +26,7 @@ namespace Acolyte.Exceptions.Handlers
         /// </exception>
         public static void RegisterHandler(IUnhandledExceptionHandler handler)
         {
-            handler.ThrowIfNull(nameof(handler));
+            handler.ThrowIfNull();
 
             lock (Lock)
             {
@@ -44,7 +44,7 @@ namespace Acolyte.Exceptions.Handlers
         /// </exception>
         public static void UnregisterHandler(IUnhandledExceptionHandler handler)
         {
-            handler.ThrowIfNull(nameof(handler));
+            handler.ThrowIfNull();
 
             lock (Lock)
             {

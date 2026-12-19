@@ -43,7 +43,7 @@ namespace Acolyte.Linq
             Action<TSource> action, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            action.ThrowIfNull(nameof(action));
+            action.ThrowIfNull();
 
             var results = source.Select(
                 item => ForEachAsyncOperator.PerformActionWithCancellation(
@@ -90,7 +90,7 @@ namespace Acolyte.Linq
             Action<TSource, int> action, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            action.ThrowIfNull(nameof(action));
+            action.ThrowIfNull();
 
             var results = source.Select(
                 (item, index) => ForEachAsyncOperator.PerformActionWithCancellation(

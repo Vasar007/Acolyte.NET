@@ -24,8 +24,8 @@ namespace Acolyte.Common
         public static bool HasFlag<TConvertible>(this TConvertible value, TConvertible flag)
             where TConvertible : IConvertible
         {
-            value.ThrowIfNullValue(nameof(value));
-            flag.ThrowIfNullValue(nameof(flag));
+            value.ThrowIfNullValue();
+            flag.ThrowIfNullValue();
 
             // Get the type code of the input value.
             TypeCode typeCode = value.GetTypeCode();

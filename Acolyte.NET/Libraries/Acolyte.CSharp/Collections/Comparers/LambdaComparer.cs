@@ -23,7 +23,7 @@ namespace Acolyte.Collections.Comparers
         public LambdaComparer(
             Func<T?, T?, int> lambdaComparer)
         {
-            _lambdaComparer = lambdaComparer.ThrowIfNull(nameof(lambdaComparer));
+            _lambdaComparer = lambdaComparer.ThrowIfNull();
         }
 
         #region Implementation of IComparer<T>

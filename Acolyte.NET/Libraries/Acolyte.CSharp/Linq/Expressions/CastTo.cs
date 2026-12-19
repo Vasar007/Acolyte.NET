@@ -55,7 +55,7 @@ namespace Acolyte.Linq.Expressions
         /// </exception>
         public static TTarget From<TSource>(TSource source)
         {
-            source.ThrowIfNullValue(nameof(source), assertOnPureValueTypes: false);
+            source.ThrowIfNullValue(assertOnPureValueTypes: false);
 
             return Cache<TSource>.UncheckedCaster(source);
         }
@@ -82,7 +82,7 @@ namespace Acolyte.Linq.Expressions
         /// </exception>
         public static TTarget FromChecked<TSource>(TSource source)
         {
-            source.ThrowIfNullValue(nameof(source), assertOnPureValueTypes: false);
+            source.ThrowIfNullValue(assertOnPureValueTypes: false);
 
             return Cache<TSource>.CheckedCaster(source);
         }

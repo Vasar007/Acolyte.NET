@@ -44,7 +44,7 @@ namespace Acolyte.Linq
             CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull(nameof(function));
+            function.ThrowIfNull();
 
             var results = source.Select(
                 item => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
@@ -92,7 +92,7 @@ namespace Acolyte.Linq
             CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull(nameof(function));
+            function.ThrowIfNull();
 
             var results = source.Select(
                 (item, index) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
@@ -141,7 +141,7 @@ namespace Acolyte.Linq
             Task<TResult>> function, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull(nameof(function));
+            function.ThrowIfNull();
 
             var results = source.Select(
                 item => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
@@ -193,7 +193,7 @@ namespace Acolyte.Linq
             Task<TResult>> function, CancellationToken cancellationToken = default)
         {
             // Null check for "source" parameter is provided by "Enumerable.Select" method.
-            function.ThrowIfNull(nameof(function));
+            function.ThrowIfNull();
 
             var results = source.Select(
                 (item, index) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(

@@ -39,7 +39,7 @@ namespace Acolyte.Linq
         public static TSource? Min<TSource>(this IEnumerable<TSource> source,
             IComparer<TSource>? comparer)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
             comparer ??= Comparer<TSource>.Default;
 
             TSource? minValue = default;
@@ -111,8 +111,8 @@ namespace Acolyte.Linq
         public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source,
             Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
         {
-            source.ThrowIfNull(nameof(source));
-            keySelector.ThrowIfNull(nameof(keySelector));
+            source.ThrowIfNull();
+            keySelector.ThrowIfNull();
             comparer ??= Comparer<TKey>.Default;
 
             TSource? minValue = default;

@@ -49,8 +49,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, Task> function,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
-            function.ThrowIfNull(nameof(function));
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
@@ -105,8 +105,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, int, Task> function,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
-            function.ThrowIfNull(nameof(function));
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task>();
             int index = 0;
@@ -164,8 +164,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, Task<TResult>> function,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
-            function.ThrowIfNull(nameof(function));
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task<TResult>>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
@@ -223,8 +223,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Func<TSource, int, Task<TResult>> function,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
-            function.ThrowIfNull(nameof(function));
+            source.ThrowIfNull();
+            function.ThrowIfNull();
 
             var results = new List<Task<TResult>>();
             int index = 0;

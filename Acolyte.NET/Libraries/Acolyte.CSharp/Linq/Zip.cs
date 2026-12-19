@@ -73,10 +73,10 @@ namespace Acolyte.Linq
             this IEnumerable<TFirst> first, IEnumerable<TSecond> second, IEnumerable<TThird> third,
             Func<TFirst, TSecond, TThird, TResult> resultSelector)
         {
-            first.ThrowIfNull(nameof(first));
-            second.ThrowIfNull(nameof(second));
-            third.ThrowIfNull(nameof(third));
-            resultSelector.ThrowIfNull(nameof(resultSelector));
+            first.ThrowIfNull();
+            second.ThrowIfNull();
+            third.ThrowIfNull();
+            resultSelector.ThrowIfNull();
 
             return ZipThreeIterator(first, second, third, resultSelector);
         }

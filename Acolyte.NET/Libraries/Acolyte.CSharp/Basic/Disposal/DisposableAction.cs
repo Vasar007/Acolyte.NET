@@ -21,7 +21,7 @@ namespace Acolyte.Basic.Disposal
         public DisposableAction(
             Action onDisposeAction)
         {
-            _onDisposeAction = onDisposeAction.ThrowIfNull(nameof(onDisposeAction));
+            _onDisposeAction = onDisposeAction.ThrowIfNull();
         }
 
         /// <summary>

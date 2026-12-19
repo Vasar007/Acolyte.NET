@@ -24,8 +24,8 @@ namespace Acolyte.Linq
         public static void ForEach<TSource>(this IEnumerable<TSource> source,
             Action<TSource> action)
         {
-            source.ThrowIfNull(nameof(source));
-            action.ThrowIfNull(nameof(action));
+            source.ThrowIfNull();
+            action.ThrowIfNull();
 
             ForEachEnumerator(source, (item, index) => action(item));
         }
@@ -49,8 +49,8 @@ namespace Acolyte.Linq
         public static void ForEach<TSource>(this IEnumerable<TSource> source,
             Action<TSource, int> action)
         {
-            source.ThrowIfNull(nameof(source));
-            action.ThrowIfNull(nameof(action));
+            source.ThrowIfNull();
+            action.ThrowIfNull();
 
             ForEachEnumerator(source, action);
         }

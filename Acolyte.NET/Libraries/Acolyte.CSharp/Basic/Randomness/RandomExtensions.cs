@@ -31,7 +31,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static long NextInt64(this Random random, long minValue, long maxValue)
         {
-            random.ThrowIfNull(nameof(random));
+            random.ThrowIfNull();
 
             if (maxValue <= minValue)
             {
@@ -111,7 +111,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static float NextSingle(this Random random, float minValue, float maxValue)
         {
-            random.ThrowIfNull(nameof(random));
+            random.ThrowIfNull();
 
             if (maxValue <= minValue)
             {
@@ -182,7 +182,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static double NextDouble(this Random random, double minValue, double maxValue)
         {
-            random.ThrowIfNull(nameof(random));
+            random.ThrowIfNull();
 
             if (maxValue <= minValue)
             {
@@ -271,7 +271,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static int NextFullRangeInt32(this Random random)
         {
-            random.ThrowIfNull(nameof(random));
+            random.ThrowIfNull();
 
             int firstBits = random.Next(0, 1 << 4) << 28;
             int lastBits = random.Next(0, 1 << 28);
@@ -291,7 +291,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static decimal NextDecimal(this Random random)
         {
-            random.ThrowIfNull(nameof(random));
+            random.ThrowIfNull();
 
             decimal sample = decimal.One;
             // After ~200 million tries this never took more than one attempt but it is possible

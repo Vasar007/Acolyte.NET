@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using Acolyte.Enumerations;
 
 namespace Acolyte.Assertions
@@ -11,8 +12,7 @@ namespace Acolyte.Assertions
         /// <typeparam name="TEnum">An enumeration type which provides values for check.</typeparam>
         /// <param name="enumValue">An enumeration value to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <param name="assertOnFlags">
         /// If this parameter is equal to <see langword="true" />, check will ignore
@@ -29,7 +29,7 @@ namespace Acolyte.Assertions
             string paramName, bool assertOnFlags)
             where TEnum : struct, Enum
         {
-            paramName.ThrowIfNull(nameof(paramName));
+            paramName.ThrowIfNull();
 
             // Assert on enumeration with FlagsAttribute could be dangerous
             // because such enumeration can have undefined but valid values.
@@ -47,19 +47,32 @@ namespace Acolyte.Assertions
         }
 
         /// <summary>
+        /// Rejects undefined enum values and optionally checks flag combinations.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
+        public static TEnum ThrowIfUndefined<TEnum>(
+            this TEnum enumValue,
+            bool assertOnFlags,
+            [CallerArgumentExpression(nameof(enumValue))] string expression = "")
+            where TEnum : struct, Enum
+        {
+            return enumValue.ThrowIfUndefined(expression, assertOnFlags);
+        }
+
+        /// <summary>
         /// Checks that enumeration value is defined. If enumeration has
         /// <see cref="FlagsAttribute" />, check will be skipped.
         /// </summary>
         /// <typeparam name="TEnum">An enumeration type which provides values for check.</typeparam>
         /// <param name="enumValue">An enumeration value to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <returns>The original enumeration value.</returns>
         /// <inheritdoc cref="ThrowIfUndefined{TEnum}(TEnum, string, bool)" />
-        public static TEnum ThrowIfUndefined<TEnum>(this TEnum enumValue,
-            string paramName)
+        public static TEnum ThrowIfUndefined<TEnum>(
+            this TEnum enumValue,
+            [CallerArgumentExpression(nameof(enumValue))] string paramName = "")
             where TEnum : struct, Enum
         {
             return enumValue.ThrowIfUndefined(paramName, assertOnFlags: false);

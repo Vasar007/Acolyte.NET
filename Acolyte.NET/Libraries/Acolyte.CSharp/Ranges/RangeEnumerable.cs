@@ -30,7 +30,7 @@ namespace Acolyte.Ranges
             IEnumerable<T> range,
             bool isInfinite)
         {
-            _range = range.ThrowIfNull(nameof(range));
+            _range = range.ThrowIfNull();
             IsInfinite = isInfinite;
         }
 

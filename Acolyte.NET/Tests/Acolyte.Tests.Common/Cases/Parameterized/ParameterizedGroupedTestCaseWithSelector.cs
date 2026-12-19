@@ -16,15 +16,15 @@ namespace Acolyte.Tests.Cases.Parameterized
             BaseParameterizedTestCase<TSource> testCase1,
             params BaseParameterizedTestCase<TSource>[] testCases)
             : base(
-                testCase1.ThrowIfNull(nameof(testCase1)).FlattenValueTuple &&
-                testCases.ThrowIfNull(nameof(testCases)).All(testCase => testCase.FlattenValueTuple)
+                testCase1.ThrowIfNull().FlattenValueTuple &&
+                testCases.ThrowIfNull().All(testCase => testCase.FlattenValueTuple)
             )
         {
             // Need to check again because condition above can be
             // executed partially because of && operator.
-            testCases.ThrowIfNull(nameof(testCases));
+            testCases.ThrowIfNull();
 
-            _selector = selector.ThrowIfNull(nameof(selector));
+            _selector = selector.ThrowIfNull();
             _testCases = ConstructTestCases(testCase1, testCases);
             ValidateTestCases(FlattenValueTuple, _testCases);
         }
@@ -33,10 +33,10 @@ namespace Acolyte.Tests.Cases.Parameterized
             Func<TSource, TResult> selector,
             IReadOnlyCollection<BaseParameterizedTestCase<TSource>> testCases)
             : base(
-                testCases.ThrowIfNull(nameof(testCases)).All(testCase => testCase.FlattenValueTuple)
+                testCases.ThrowIfNull().All(testCase => testCase.FlattenValueTuple)
             )
         {
-            _selector = selector.ThrowIfNull(nameof(selector));
+            _selector = selector.ThrowIfNull();
             _testCases = testCases;
             ValidateTestCases(FlattenValueTuple, _testCases);
         }

@@ -37,7 +37,7 @@ namespace Acolyte.Linq
         public static async Task<IEnumerable<T>> AsEnumerableAsync<T>(
             this IAsyncEnumerable<T> source, CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
 
             var result = new List<T>();
             await foreach (T entity in source.WithCancellation(cancellationToken)

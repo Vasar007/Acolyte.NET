@@ -24,8 +24,8 @@ namespace Acolyte.Linq.Expressions
         /// <exception cref="InvalidOperationException">The expression has no conversion between these types.</exception>
         public static object Cast(Type toType, object value)
         {
-            toType.ThrowIfNull(nameof(toType));
-            value.ThrowIfNull(nameof(value));
+            toType.ThrowIfNull();
+            value.ThrowIfNull();
 
             var converter = Cache.GetOrAdd((value.GetType(), toType, IsChecked: false), CreateConverter);
             return converter(value);
@@ -42,8 +42,8 @@ namespace Acolyte.Linq.Expressions
         /// <exception cref="OverflowException">The checked conversion overflows.</exception>
         public static object CastChecked(Type toType, object value)
         {
-            toType.ThrowIfNull(nameof(toType));
-            value.ThrowIfNull(nameof(value));
+            toType.ThrowIfNull();
+            value.ThrowIfNull();
 
             var converter = Cache.GetOrAdd((value.GetType(), toType, IsChecked: true), CreateConverter);
             return converter(value);

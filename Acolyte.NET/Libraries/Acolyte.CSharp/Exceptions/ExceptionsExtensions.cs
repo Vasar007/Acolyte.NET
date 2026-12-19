@@ -19,7 +19,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         public static Exception Rethrow(this Exception exception)
         {
-            exception.ThrowIfNull(nameof(exception));
+            exception.ThrowIfNull();
 
             ExceptionDispatchInfo dispatchInfo = Dispatch(exception);
             dispatchInfo.Throw();
@@ -37,7 +37,7 @@ namespace Acolyte.Exceptions
         /// </exception>
         public static ExceptionDispatchInfo Dispatch(this Exception exception)
         {
-            exception.ThrowIfNull(nameof(exception));
+            exception.ThrowIfNull();
 
             return ExceptionDispatchInfo.Capture(exception);
         }

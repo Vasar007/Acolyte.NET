@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace Acolyte.Assertions
 {
@@ -13,8 +14,7 @@ namespace Acolyte.Assertions
         /// <typeparam name="TCollection">A type of <paramref name="collection" />.</typeparam>
         /// <param name="collection">Collection to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <param name="assertOnPureValueTypes">
         /// Allows to throw exception if <paramref name="collection" /> item's type is pure value
@@ -40,7 +40,6 @@ namespace Acolyte.Assertions
             where TCollection : IEnumerable
         {
             collection.ThrowIfNullValue(paramName, assertOnPureValueTypes);
-            paramName.ThrowIfNull(nameof(paramName));
 
             bool isEmpty = collection is ICollection items
                 ? items.Count == 0
@@ -53,10 +52,25 @@ namespace Acolyte.Assertions
             return collection;
         }
 
-        /// <inheritdoc cref="ThrowIfNullOrEmpty{T}(T, string)" />
+        /// <summary>
+        /// Rejects a null or empty collection.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
         [return: NotNull]
         public static TCollection ThrowIfNullOrEmpty<TCollection>(
-            [NotNull] this TCollection? collection, string paramName)
+            [NotNull] this TCollection? collection,
+            bool assertOnPureValueTypes,
+            [CallerArgumentExpression(nameof(collection))] string expression = "")
+            where TCollection : IEnumerable
+        {
+            return collection.ThrowIfNullOrEmpty(expression, assertOnPureValueTypes);
+        }
+
+        /// <inheritdoc cref="ThrowIfNullOrEmpty{T}(T, string, bool)" />
+        [return: NotNull]
+        public static TCollection ThrowIfNullOrEmpty<TCollection>(
+            [NotNull] this TCollection? collection,
+            [CallerArgumentExpression(nameof(collection))] string paramName = "")
             where TCollection : IEnumerable
         {
             return collection.ThrowIfNullOrEmpty(paramName, DefaultAssertOnPureValueTypes);
@@ -68,8 +82,7 @@ namespace Acolyte.Assertions
         /// <typeparam name="TCollection">A type of <paramref name="collection" />.</typeparam>
         /// <param name="collection">Collection to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <param name="assertOnPureValueTypes">
         /// Allows to throw exception if <paramref name="collection" /> item's type is pure value
@@ -98,7 +111,6 @@ namespace Acolyte.Assertions
             where TCollection : IEnumerable
         {
             collection.ThrowIfNullValue(paramName, assertOnPureValueTypes);
-            paramName.ThrowIfNull(nameof(paramName));
 
             int index = -1;
             foreach (var item in collection)
@@ -118,6 +130,20 @@ namespace Acolyte.Assertions
             return collection;
         }
 
+        /// <summary>
+        /// Rejects a null collection or a null item in the collection.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
+        [return: NotNull]
+        public static TCollection ThrowIfContainsNullValue<TCollection>(
+            [NotNull] this TCollection? collection,
+            bool assertOnPureValueTypes,
+            [CallerArgumentExpression(nameof(collection))] string expression = "")
+            where TCollection : IEnumerable
+        {
+            return collection.ThrowIfContainsNullValue(expression, assertOnPureValueTypes);
+        }
+
         /// <exception cref="ArgumentNullException">
         /// <paramref name="collection" /> is <see langword="null" />. -or-
         /// <paramref name="paramName" /> is <see langword="null" />.
@@ -132,7 +158,8 @@ namespace Acolyte.Assertions
         /// <inheritdoc cref="ThrowIfContainsNullValue{T}(T, string, bool)" path="//summary|//typeparam|//param|//returns" />
         [return: NotNull]
         public static TCollection ThrowIfContainsNullValue<TCollection>(
-            [NotNull] this TCollection? collection, string paramName)
+            [NotNull] this TCollection? collection,
+            [CallerArgumentExpression(nameof(collection))] string paramName = "")
             where TCollection : IEnumerable
         {
             return collection.ThrowIfContainsNullValue(paramName, DefaultAssertOnPureValueTypes);
@@ -145,16 +172,31 @@ namespace Acolyte.Assertions
             bool assertOnPureValueTypes)
             where TKey : notnull
         {
-            var values = collection.ThrowIfNull(nameof(collection)).Values;
+            var values = collection.ThrowIfNull(paramName).Values;
             values.ThrowIfContainsNullValue(paramName, assertOnPureValueTypes);
 
             return collection!;
         }
 
+        /// <summary>
+        /// Rejects a null dictionary or a null value in the dictionary.
+        /// By default, the exception names the expression that the caller passed.
+        /// </summary>
+        [return: NotNull]
+        public static IReadOnlyDictionary<TKey, TValue> ThrowIfContainsNullValue<TKey, TValue>(
+            [NotNull] this IReadOnlyDictionary<TKey, TValue?>? collection,
+            bool assertOnPureValueTypes,
+            [CallerArgumentExpression(nameof(collection))] string expression = "")
+            where TKey : notnull
+        {
+            return collection.ThrowIfContainsNullValue(expression, assertOnPureValueTypes);
+        }
+
         /// <inheritdoc cref="ThrowIfContainsNullValue{T}(T, string)" />
         [return: NotNull]
         public static IReadOnlyDictionary<TKey, TValue> ThrowIfContainsNullValue<TKey, TValue>(
-            [NotNull] this IReadOnlyDictionary<TKey, TValue?>? collection, string paramName)
+            [NotNull] this IReadOnlyDictionary<TKey, TValue?>? collection,
+            [CallerArgumentExpression(nameof(collection))] string paramName = "")
             where TKey : notnull
         {
             return collection.ThrowIfContainsNullValue(paramName, DefaultAssertOnPureValueTypes);
@@ -163,7 +205,8 @@ namespace Acolyte.Assertions
         /// <inheritdoc cref="ThrowIfContainsNullValue{T}(T, string)" path="//*[name() != 'remarks']" />
         [return: NotNull]
         public static TCollection ThrowIfContainsNull<TCollection>(
-            [NotNull] this TCollection? collection, string paramName)
+            [NotNull] this TCollection? collection,
+            [CallerArgumentExpression(nameof(collection))] string paramName = "")
             where TCollection : class, IEnumerable
         {
             return collection.ThrowIfContainsNullValue(paramName);
@@ -172,7 +215,8 @@ namespace Acolyte.Assertions
         /// <inheritdoc cref="ThrowIfContainsNullValue{T}(T, string)" />
         [return: NotNull]
         public static IReadOnlyDictionary<TKey, TValue> ThrowIfContainsNull<TKey, TValue>(
-            [NotNull] this IReadOnlyDictionary<TKey, TValue?>? collection, string paramName)
+            [NotNull] this IReadOnlyDictionary<TKey, TValue?>? collection,
+            [CallerArgumentExpression(nameof(collection))] string paramName = "")
             where TKey : notnull
             where TValue : class?
         {

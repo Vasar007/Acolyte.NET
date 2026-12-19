@@ -70,8 +70,8 @@ namespace Acolyte.Common.Monads
          Func<TSource, TResult?> func, Func<TResult?> defaultValueFunc)
             where TSource : class?
         {
-            func.ThrowIfNull(nameof(func));
-            defaultValueFunc.ThrowIfNull(nameof(defaultValueFunc));
+            func.ThrowIfNull();
+            defaultValueFunc.ThrowIfNull();
 
             return source is not null
                 ? func(source)
@@ -131,8 +131,8 @@ namespace Acolyte.Common.Monads
             Func<TSource, TResult?> func, Func<TResult?> defaultValueFunc)
             where TSource : struct
         {
-            func.ThrowIfNull(nameof(func));
-            defaultValueFunc.ThrowIfNull(nameof(defaultValueFunc));
+            func.ThrowIfNull();
+            defaultValueFunc.ThrowIfNull();
 
             return source.HasValue
                 ? func(source.Value)
@@ -157,7 +157,7 @@ namespace Acolyte.Common.Monads
         public static TSource? Do<TSource>(this TSource? source, Action<TSource> action)
             where TSource : class?
         {
-            action.ThrowIfNull(nameof(action));
+            action.ThrowIfNull();
 
             if (source is not null)
             {
@@ -181,7 +181,7 @@ namespace Acolyte.Common.Monads
         public static TSource? Do<TSource>(this TSource? source, Action<TSource> action)
             where TSource : struct
         {
-            action.ThrowIfNull(nameof(action));
+            action.ThrowIfNull();
 
             if (source.HasValue)
             {
@@ -230,7 +230,7 @@ namespace Acolyte.Common.Monads
         public static TResult ApplyIf<TSource, TResult>(this TSource source, bool condition,
             Func<TSource, TResult> func, TResult defaultValue)
         {
-            func.ThrowIfNull(nameof(func));
+            func.ThrowIfNull();
 
             return ApplyIf(source, condition, func, () => defaultValue);
         }
@@ -251,8 +251,8 @@ namespace Acolyte.Common.Monads
         public static TResult ApplyIf<TSource, TResult>(this TSource source, bool condition,
            Func<TSource, TResult> func, Func<TResult> defaultValueFunc)
         {
-            func.ThrowIfNull(nameof(func));
-            defaultValueFunc.ThrowIfNull(nameof(defaultValueFunc));
+            func.ThrowIfNull();
+            defaultValueFunc.ThrowIfNull();
 
             return condition
                 ? func(source)
@@ -312,7 +312,7 @@ namespace Acolyte.Common.Monads
             Func<TSource, bool> condition, Func<TSource, TResult> func,
             Func<TResult> defaultValueFunc)
         {
-            condition.ThrowIfNull(nameof(condition));
+            condition.ThrowIfNull();
 
             return ApplyIf(source, condition(source), func, defaultValueFunc);
         }
@@ -334,7 +334,7 @@ namespace Acolyte.Common.Monads
         /// </exception>
         public static TResult To<TSource, TResult>(this TSource source, Func<TSource, TResult> func)
         {
-            func.ThrowIfNull(nameof(func));
+            func.ThrowIfNull();
 
             return func(source);
         }

@@ -167,7 +167,7 @@ namespace Acolyte.Linq
         public static string ToSingleString<TSource>(this IEnumerable<TSource>? source,
             string? emptyCollectionMessage, string? separator, Func<TSource, string> selector)
         {
-            selector.ThrowIfNull(nameof(selector));
+            selector.ThrowIfNull();
 
             if (source is null)
             {

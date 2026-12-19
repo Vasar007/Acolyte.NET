@@ -23,9 +23,9 @@ namespace Acolyte.Tests.Mocked
             IEnumerable<T>? source,
             IEqualityComparer<T> sourceComparer)
         {
-            _mockedComparer = mockedComparer.ThrowIfNull(nameof(mockedComparer));
+            _mockedComparer = mockedComparer.ThrowIfNull();
             _source = source;
-            _sourceComparer = sourceComparer.ThrowIfNull(nameof(sourceComparer));
+            _sourceComparer = sourceComparer.ThrowIfNull();
         }
 
         #region IComparer<T> Implementation
@@ -84,7 +84,7 @@ namespace Acolyte.Tests.Mocked
             IEnumerable<T> source,
             IEqualityComparer<T>? sourceComparer = null)
         {
-            source.ThrowIfNull(nameof(source));
+            source.ThrowIfNull();
             return Setup(Comparer<T>.Default, source, sourceComparer);
         }
 
@@ -93,7 +93,7 @@ namespace Acolyte.Tests.Mocked
             IEnumerable<T>? source = null,
             IEqualityComparer<T>? sourceComparer = null)
         {
-            originalComparer.ThrowIfNull(nameof(originalComparer));
+            originalComparer.ThrowIfNull();
             sourceComparer ??= EqualityComparer<T>.Default;
 
             source = source?.ToArray();

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using Acolyte.Common;
 
 namespace Acolyte.Assertions
@@ -10,8 +11,7 @@ namespace Acolyte.Assertions
         /// </summary>
         /// <param name="guid"><see cref="Guid" /> to check.</param>
         /// <param name="paramName">
-        /// Name of the parameter for error message. Use operator <see langword="nameof" /> to get
-        /// proper parameter name.
+        /// The name to report in the exception. If omitted, C# supplies the caller expression.
         /// </param>
         /// <returns>The original guid.</returns>
         /// <exception cref="ArgumentNullException">
@@ -20,9 +20,11 @@ namespace Acolyte.Assertions
         /// <exception cref="ArgumentException">
         /// <paramref name="guid" /> presents empty guid.
         /// </exception>
-        public static Guid ThrowIfEmpty(this Guid guid, string paramName)
+        public static Guid ThrowIfEmpty(
+            this Guid guid,
+            [CallerArgumentExpression(nameof(guid))] string paramName = "")
         {
-            paramName.ThrowIfNull(nameof(paramName));
+            paramName.ThrowIfNull();
 
             if (guid.IsEmpty())
             {

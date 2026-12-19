@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Acolyte.Assertions;
 using Acolyte.Tests.Helpers.Stubs.Collections;
 using Xunit;
@@ -18,7 +19,7 @@ namespace Acolyte.Tests.Assertions
             var items = new IteratorProbe("first");
 
             // Act.
-            var result = items.ThrowIfNullOrEmpty(nameof(items));
+            var result = items.ThrowIfNullOrEmpty();
 
             // Assert.
             Assert.Same(items, result);
@@ -33,7 +34,7 @@ namespace Acolyte.Tests.Assertions
             var items = new CountOnlyCollection { "item" };
 
             // Act.
-            var result = items.ThrowIfNullOrEmpty(nameof(items));
+            var result = items.ThrowIfNullOrEmpty();
 
             // Assert.
             Assert.Same(items, result);
@@ -46,7 +47,7 @@ namespace Acolyte.Tests.Assertions
             var items = new CountOnlyCollection();
 
             // Act & Assert.
-            Assert.Throws<ArgumentException>(nameof(items), () => items.ThrowIfNullOrEmpty(nameof(items)));
+            Assert.Throws<ArgumentException>(nameof(items), () => items.ThrowIfNullOrEmpty());
         }
 
         [Fact]
@@ -56,13 +57,50 @@ namespace Acolyte.Tests.Assertions
             var items = new IteratorProbe("first", null);
 
             // Act.
-            var validate = () => items.ThrowIfContainsNullValue(nameof(items));
+            var validate = () => items.ThrowIfContainsNullValue();
 
             // Assert.
             var error = Assert.Throws<ArgumentException>(nameof(items), validate);
             Assert.Contains($"{nameof(items)}[1]", error.Message);
             Assert.Equal(1, items.EnumeratorCount);
             Assert.True(items.WasDisposed);
+        }
+
+        [Fact]
+        public void CollectionGuards_WithOmittedName_ShouldReportTheInput()
+        {
+            // Arrange.
+            string?[] entries = [null];
+            int[] numbers = [];
+
+            // Act & Assert.
+            Assert.Throws<ArgumentException>(nameof(entries), () => entries.ThrowIfContainsNull());
+            Assert.Throws<ArgumentException>(nameof(entries), () => entries.ThrowIfContainsNullValue(true));
+            Assert.Throws<ArgumentException>(nameof(numbers), () => numbers.ThrowIfNullOrEmpty(true));
+        }
+
+        [Fact]
+        public void DictionaryGuards_ForNullValue_ShouldReportTheDictionary()
+        {
+            // Arrange.
+            IReadOnlyDictionary<int, string?> names = new Dictionary<int, string?> { [1] = null };
+
+            // Act & Assert.
+            Assert.Throws<ArgumentException>(nameof(names), () => names.ThrowIfContainsNull());
+            Assert.Throws<ArgumentException>(nameof(names), () => names.ThrowIfContainsNullValue());
+            Assert.Throws<ArgumentException>(nameof(names), () => names.ThrowIfContainsNullValue(true));
+        }
+
+        [Fact]
+        public void ThrowIfContainsNullValue_ForNullDictionary_ShouldKeepTheCallerName()
+        {
+            // Arrange.
+            IReadOnlyDictionary<int, string?>? names = null;
+            const string label = "aliases";
+
+            // Act & Assert.
+            Assert.Throws<ArgumentNullException>(nameof(names), () => names.ThrowIfContainsNullValue());
+            Assert.Throws<ArgumentNullException>(label, () => names.ThrowIfContainsNullValue(label));
         }
     }
 }
