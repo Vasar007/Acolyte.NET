@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="FluentAssertions" Version="[7.2.2]" /> <!-- DO NOT UPDATE TO 8.0.0+ because it has a new license. -->
+    <PackageVersion Include="FluentAssertions" Version="[8.12.0]" /> <!-- DO NOT UPDATE TO 8.0.0+ because it has a new license. -->
     <PackageVersion Include="FSharp.Core" Version="11.0.102" />
     <!-- Keep the F# 8 library compatible with the FSharp.Core version in .NET 10 SDKs. -->
     <PackageVersion Update="FSharp.Core" Version="8.0.403" Condition="'$(MSBuildProjectName)' == 'Acolyte.FSharp'" />
