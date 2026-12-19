@@ -19,21 +19,16 @@ namespace Acolyte.Assertions
         /// <see cref="FlagsAttribute" />.
         /// </param>
         /// <returns>The original enumeration value.</returns>
-        /// <exception cref="ArgumentNullException">
-        /// <paramref name="paramName" /> is <see langword="null" />.
-        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <paramref name="enumValue" /> is not defined for the <typeparamref name="TEnum" /> type.
         /// </exception>
         public static TEnum ThrowIfUndefined<TEnum>(this TEnum enumValue,
-            string paramName, bool assertOnFlags)
+            string? paramName, bool assertOnFlags)
             where TEnum : struct, Enum
         {
-            paramName.ThrowIfNull();
-
             // Assert on enumeration with FlagsAttribute could be dangerous
             // because such enumeration can have undefined but valid values.
-            if (!enumValue.IsDefined() && (assertOnFlags || !EnumHelper.HasFlagsAttribute<TEnum>()))
+            if (!Enum.IsDefined(enumValue) && (assertOnFlags || !EnumHelper.HasFlagsAttribute<TEnum>()))
             {
                 throw new ArgumentOutOfRangeException(
                     paramName,
@@ -53,7 +48,7 @@ namespace Acolyte.Assertions
         public static TEnum ThrowIfUndefined<TEnum>(
             this TEnum enumValue,
             bool assertOnFlags,
-            [CallerArgumentExpression(nameof(enumValue))] string expression = "")
+            [CallerArgumentExpression(nameof(enumValue))] string? expression = null)
             where TEnum : struct, Enum
         {
             return enumValue.ThrowIfUndefined(expression, assertOnFlags);
@@ -72,7 +67,7 @@ namespace Acolyte.Assertions
         /// <inheritdoc cref="ThrowIfUndefined{TEnum}(TEnum, string, bool)" />
         public static TEnum ThrowIfUndefined<TEnum>(
             this TEnum enumValue,
-            [CallerArgumentExpression(nameof(enumValue))] string paramName = "")
+            [CallerArgumentExpression(nameof(enumValue))] string? paramName = null)
             where TEnum : struct, Enum
         {
             return enumValue.ThrowIfUndefined(paramName, assertOnFlags: false);

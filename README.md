@@ -63,6 +63,15 @@ for the exception's `ParamName`. For example, `names[0].ThrowIfNull()`
 reports `names[0]`. To report a shorter name, pass it explicitly,
 as in `names[0].ThrowIfNull(nameof(names))`.
 
+To leave the name unset, use `names[0].ThrowIfNull(paramName: null)`.
+If the name follows a flag or the range bounds, use `expression: null`,
+as in `count.ThrowIfValueIsOutOfRange(1, 10, expression: null)`.
+
+The extensions use standard .NET guards and return the input for use in
+expressions such as `count.ThrowIfNegative()`. In an async method, use
+`task.ThrowIfNullDiscard();` to validate a task without returning another
+task to await. Then await the original task where you need its result.
+
 For string ranges, pass just the bounds, as in
 `key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
 the first string is the name and the next two are the bounds.

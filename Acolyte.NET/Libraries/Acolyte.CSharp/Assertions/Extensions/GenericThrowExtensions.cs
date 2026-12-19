@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Acolyte.Assertions
@@ -24,8 +25,7 @@ namespace Acolyte.Assertions
         /// </param>
         /// <returns>Returns passed value.</returns>
         /// <exception cref="ArgumentNullException">
-        /// <paramref name="obj" /> is <see langword="null" />. -or-
-        /// <paramref name="paramName" /> is <see langword="null" />.
+        /// <paramref name="obj" /> is <see langword="null" />.
         /// </exception>
         /// <exception cref="ArgumentException">
         /// <paramref name="assertOnPureValueTypes"/> is <see langword="true" /> and
@@ -37,21 +37,11 @@ namespace Acolyte.Assertions
         /// In such cases, this restriction removes opportunity to use <see langword="null" /> check.
         /// </remarks>
         [return: NotNull]
-        public static T ThrowIfNullValue<T>([NotNull] this T? obj, string paramName,
+        public static T ThrowIfNullValue<T>([NotNull] this T? obj, string? paramName,
             bool assertOnPureValueTypes)
         {
-            if (paramName is null)
-            {
-                throw new ArgumentNullException(nameof(paramName));
-            }
-
             AssertOnPureValueTypes<T>(paramName, assertOnPureValueTypes);
-
-            if (obj is null)
-            {
-                throw new ArgumentNullException(paramName);
-            }
-
+            ArgumentNullException.ThrowIfNull(obj, paramName);
             return obj;
         }
 
@@ -63,14 +53,13 @@ namespace Acolyte.Assertions
         public static T ThrowIfNullValue<T>(
             [NotNull] this T? obj,
             bool assertOnPureValueTypes,
-            [CallerArgumentExpression(nameof(obj))] string expression = "")
+            [CallerArgumentExpression(nameof(obj))] string? expression = null)
         {
             return obj.ThrowIfNullValue(expression, assertOnPureValueTypes);
         }
 
         /// <exception cref="ArgumentNullException">
-        /// <paramref name="obj" /> is <see langword="null" />. -or-
-        /// <paramref name="paramName" /> is <see langword="null" />.
+        /// <paramref name="obj" /> is <see langword="null" />.
         /// </exception>
         /// <remarks>
         /// This method calls <see cref="ThrowIfNullValue{T}(T, string, bool)" /> with parameter
@@ -80,7 +69,7 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static T ThrowIfNullValue<T>(
             [NotNull] this T? obj,
-            [CallerArgumentExpression(nameof(obj))] string paramName = "")
+            [CallerArgumentExpression(nameof(obj))] string? paramName = null)
         {
             return obj.ThrowIfNullValue(paramName, assertOnPureValueTypes: false);
         }
@@ -92,23 +81,24 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static T ThrowIfNull<T>(
             [NotNull] this T? obj,
-            [CallerArgumentExpression(nameof(obj))] string paramName = "")
+            [CallerArgumentExpression(nameof(obj))] string? paramName = null)
             where T : class?
         {
-            return obj.ThrowIfNullValue(paramName);
+            ArgumentNullException.ThrowIfNull(obj, paramName);
+            return obj;
         }
 
         /// <summary>
         /// Provides <see langword="null" /> check for every reference type value.
-        /// This method does not return original object to avoid compiler warnings.
+        /// Use this void guard for tasks in async methods to avoid CS4014.
         /// </summary>
-        /// <inheritdoc cref="ThrowIfNull{T}(T, string)" path="//typeparam|//param|//returns|//exception" />
+        /// <inheritdoc cref="ThrowIfNull{T}(T, string)" path="//typeparam|//param|//exception" />
         public static void ThrowIfNullDiscard<T>(
             [NotNull] this T? obj,
-            [CallerArgumentExpression(nameof(obj))] string paramName = "")
+            [CallerArgumentExpression(nameof(obj))] string? paramName = null)
             where T : class?
         {
-            obj.ThrowIfNull(paramName);
+            ArgumentNullException.ThrowIfNull(obj, paramName);
         }
 
         /// <summary>
@@ -126,7 +116,6 @@ namespace Acolyte.Assertions
         /// <returns>The original value.</returns>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="value" /> is <see langword="null" />. -or-
-        /// <paramref name="paramName" /> is <see langword="null" />. -or-
         /// <paramref name="includedLowerBound" /> is <see langword="null" />. -or-
         /// <paramref name="includedUpperBound" /> is <see langword="null" />. -or-
         /// <paramref name="comparer" /> is <see langword="null" />.
@@ -142,17 +131,17 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static T ThrowIfValueIsOutOfRange<T>(
             [NotNull] this T value,
-            [DisallowNull] string paramName,
+            string? paramName,
             [DisallowNull] T includedLowerBound,
             [DisallowNull] T includedUpperBound,
             [DisallowNull] IComparer<T> comparer)
             where T : notnull
         {
             // Disallow null for nullable value types (see next comment).
-            value.ThrowIfNullValue(paramName);
-            includedLowerBound.ThrowIfNullValue();
-            includedUpperBound.ThrowIfNullValue();
-            comparer.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(value, paramName);
+            ArgumentNullException.ThrowIfNull(includedLowerBound);
+            ArgumentNullException.ThrowIfNull(includedUpperBound);
+            ArgumentNullException.ThrowIfNull(comparer);
 
             // Be careful to compare nullable values because nullable comparer behaves
             // inconsistently with operators (<, >, <=, >=):
@@ -179,7 +168,6 @@ namespace Acolyte.Assertions
         /// </summary>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="value" /> is <see langword="null" />. -or-
-        /// <paramref name="paramName" /> is <see langword="null" />. -or-
         /// <paramref name="includedLowerBound" /> is <see langword="null" />. -or-
         /// <paramref name="includedUpperBound" /> is <see langword="null" />.
         /// </exception>
@@ -195,7 +183,7 @@ namespace Acolyte.Assertions
         [return: NotNull]
         public static T ThrowIfValueIsOutOfRange<T>(
             [NotNull] this T value,
-            [DisallowNull] string paramName,
+            string? paramName,
             [DisallowNull] T includedLowerBound,
             [DisallowNull] T includedUpperBound)
             where T : notnull
@@ -222,7 +210,7 @@ namespace Acolyte.Assertions
             [NotNull] this T value,
             [DisallowNull] T includedLowerBound,
             [DisallowNull] T includedUpperBound,
-            [CallerArgumentExpression(nameof(value))] in string expression = "")
+            [CallerArgumentExpression(nameof(value))] in string? expression = null)
             where T : notnull
         {
             return value.ThrowIfValueIsOutOfRange(expression, includedLowerBound, includedUpperBound);
@@ -242,14 +230,38 @@ namespace Acolyte.Assertions
             [DisallowNull] T includedLowerBound,
             [DisallowNull] T includedUpperBound,
             [DisallowNull] IComparer<T> comparer,
-            [CallerArgumentExpression(nameof(value))] string expression = "")
+            [CallerArgumentExpression(nameof(value))] string? expression = null)
             where T : notnull
         {
             return value.ThrowIfValueIsOutOfRange(expression, includedLowerBound, includedUpperBound, comparer);
         }
 
+        /// <summary>
+        /// Returns the number or throws if it is negative.
+        /// </summary>
+        /// <param name="value">
+        /// The number to validate.
+        /// </param>
+        /// <param name="paramName">
+        /// The name to report in the exception. By default, C# supplies the caller expression.
+        /// </param>
+        /// <returns>
+        /// The original number.
+        /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The number is negative.
+        /// </exception>
+        public static T ThrowIfNegative<T>(
+            this T value,
+            [CallerArgumentExpression(nameof(value))] string? paramName = null)
+            where T : struct, INumberBase<T>
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value, paramName);
+            return value;
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void AssertOnPureValueTypes<T>(string paramName, bool assertOnPureValueTypes)
+        private static void AssertOnPureValueTypes<T>(string? paramName, bool assertOnPureValueTypes)
         {
             if (assertOnPureValueTypes)
             {
