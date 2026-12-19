@@ -73,6 +73,17 @@ public sealed class DuplicateThrowExtensionsTests
     }
 
     [Fact]
+    public void ThrowIfContainsDuplicates_WithBaseComparer_ShouldAcceptDerivedItems()
+    {
+        // Arrange.
+        string[] labels = ["one", "one"];
+        IEqualityComparer<object> comparer = EqualityComparer<object>.Default;
+
+        // Act & Assert.
+        Assert.Throws<ArgumentException>(nameof(labels), () => labels.ThrowIfContainsDuplicates(comparer));
+    }
+
+    [Fact]
     public void ThrowIfContainsDuplicates_WithDuplicate_ShouldStopAndDisposeTheIterator()
     {
         // Arrange.
@@ -113,6 +124,7 @@ public sealed class DuplicateThrowExtensionsTests
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(nameof(missing), () => missing.ThrowIfContainsDuplicates());
         Assert.Throws<ArgumentNullException>("data", () => missing.ThrowIfContainsDuplicates("data"));
+        Assert.Throws<ArgumentNullException>("input", () => missing.ThrowIfContainsDuplicates(EqualityComparer<int>.Default, "input"));
         // Simulate a caller without nullable analysis.
         IEqualityComparer<int> comparer = null!;
         Assert.Throws<ArgumentNullException>("comparer", () => items.ThrowIfContainsDuplicates(comparer));
