@@ -13,6 +13,46 @@ namespace Acolyte.Tests.Assertions
         }
 
         [Fact]
+        public void ThrowIfContainsNullValue_ForReferenceArray_ShouldReportTheFirstNull()
+        {
+            // Arrange.
+            string?[] values = ["one", null, null];
+
+            // Act.
+            var error = Assert.Throws<ArgumentException>(nameof(values), () => values.ThrowIfContainsNullValue());
+
+            // Assert.
+            Assert.Contains("values[1]", error.Message);
+        }
+
+        [Fact]
+        public void ThrowIfContainsNullValue_ForNullableElements_ShouldRejectMissingValues()
+        {
+            // Arrange.
+            int?[] array = [1, null];
+            var list = new List<int?>(array);
+            var map = new Dictionary<int, int?> { [1] = 1, [2] = null };
+            IReadOnlyDictionary<int, int?> view = map;
+
+            // Act & Assert.
+            Assert.Throws<ArgumentException>(nameof(array), () => array.ThrowIfContainsNullValue());
+            Assert.Throws<ArgumentException>(nameof(list), () => list.ThrowIfContainsNullValue());
+            Assert.Throws<ArgumentException>(nameof(map), () => map.ThrowIfContainsNullValue());
+            Assert.Throws<ArgumentException>(nameof(map), () => map.ThrowIfContainsNullValue(false));
+            Assert.Throws<ArgumentException>(nameof(view), () => view.ThrowIfContainsNullValue(false));
+        }
+
+        [Fact]
+        public void ThrowIfContainsNullValue_ForDerivedList_ShouldUseItsEnumerator()
+        {
+            // Arrange.
+            List<int> values = new ListWithNull();
+
+            // Act & Assert.
+            Assert.Throws<ArgumentException>(nameof(values), () => values.ThrowIfContainsNullValue());
+        }
+
+        [Fact]
         public void ThrowIfNullOrEmpty_ForIterator_ShouldDisposeAfterTheFirstItem()
         {
             // Arrange.

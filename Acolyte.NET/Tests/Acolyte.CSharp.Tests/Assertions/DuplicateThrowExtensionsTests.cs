@@ -24,6 +24,37 @@ public sealed class DuplicateThrowExtensionsTests
     }
 
     [Fact]
+    public void ThrowIfContainsDuplicates_WithOneItem_ShouldPropagateTheComparerError()
+    {
+        // Arrange.
+        int[] items = [1];
+        var failure = new InvalidOperationException();
+        var comparer = EqualityComparer<int>.Create(static (left, right) => left == right, _ => throw failure);
+
+        // Act.
+        var error = Assert.Throws<InvalidOperationException>(() => items.ThrowIfContainsDuplicates(comparer));
+
+        // Assert.
+        Assert.Same(failure, error);
+    }
+
+    [Fact]
+    public void ThrowIfContainsDuplicates_AfterSetGrowth_ShouldReportTheFirstDuplicate()
+    {
+        // Arrange.
+        string[] labels = ["one", "two", "three", "four", "five", "six", "seven", "eight", "ONE", "ten"];
+
+        // Act.
+        var error = Assert.Throws<ArgumentException>(
+            nameof(labels),
+            () => labels.ThrowIfContainsDuplicates(StringComparer.OrdinalIgnoreCase)
+        );
+
+        // Assert.
+        Assert.Contains("index 8", error.Message);
+    }
+
+    [Fact]
     public void ThrowIfContainsDuplicates_WithUniqueItems_ShouldReadTheInputOnce()
     {
         // Arrange.
@@ -120,6 +151,7 @@ public sealed class DuplicateThrowExtensionsTests
         // Arrange.
         IEnumerable<int>? missing = null;
         int[] items = [1];
+        int[] empty = [];
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(nameof(missing), () => missing.ThrowIfContainsDuplicates());
@@ -128,5 +160,6 @@ public sealed class DuplicateThrowExtensionsTests
         // Simulate a caller without nullable analysis.
         IEqualityComparer<int> comparer = null!;
         Assert.Throws<ArgumentNullException>("comparer", () => items.ThrowIfContainsDuplicates(comparer));
+        Assert.Throws<ArgumentNullException>("comparer", () => empty.ThrowIfContainsDuplicates(comparer));
     }
 }
