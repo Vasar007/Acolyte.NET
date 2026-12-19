@@ -1,6 +1,7 @@
 <!--
 Open an issue first. One pull request solves one problem.
 Use the Conventional Commits format for the title. Match the issue type and scope.
+For a general change, omit the scope.
 Example: "fix(assertions): report the caller name for a null dictionary".
 -->
 
@@ -26,5 +27,5 @@ Name each manual test and what you saw. Name each test that you could not run. -
 <!-- Breaking changes, migration steps, risks, and known limits. Remove this section if it is empty. -->
 
 <!-- Use one closing line per completed issue. For a partial change, use Refs instead.
-After the final merge, verify all related pull requests in the issue's Development section. -->
+After the final merge, make sure that the issue's Development section lists all related pull requests. -->
 Closes #NN
