@@ -25,7 +25,7 @@ namespace Acolyte.Assertions
         }
 
         /// <summary>
-        /// Returns the identifier. Only an empty identifier invokes the exception factory.
+        /// Returns the identifier. If it is empty, the factory returns the exception to throw.
         /// </summary>
         /// <exception cref="ArgumentNullException">
         /// The factory is null.
@@ -52,7 +52,7 @@ namespace Acolyte.Assertions
         /// <exception cref="ArgumentNullException">
         /// The message is null.
         /// </exception>
-        /// <exception cref="ArgumentException">
+        /// <exception cref="ArgumentOutOfRangeException">
         /// The identifier is empty.
         /// </exception>
         public static Guid ThrowIfEmptyWithCustomError(
@@ -61,7 +61,7 @@ namespace Acolyte.Assertions
             [CallerArgumentExpression(nameof(guid))] string? paramName = null)
         {
             ArgumentNullException.ThrowIfNull(errorMessage);
-            if (guid == Guid.Empty) throw new ArgumentException(errorMessage, paramName);
+            if (guid == Guid.Empty) throw new ArgumentOutOfRangeException(paramName, guid, errorMessage);
 
             return guid;
         }

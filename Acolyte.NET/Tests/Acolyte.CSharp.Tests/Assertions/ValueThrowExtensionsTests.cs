@@ -14,13 +14,14 @@ public sealed class ValueThrowExtensionsTests
     public void ThrowIfNull_WithValue_ShouldUnwrapTheNullableInput()
     {
         // Arrange.
-        int? count = 0;
+        const int expected = 7;
+        int? count = expected;
 
         // Act.
         int result = count.ThrowIfNull();
 
         // Assert.
-        Assert.Equal(0, result);
+        Assert.Equal(expected, result);
     }
 
     [Fact]
@@ -89,10 +90,11 @@ public sealed class ValueThrowExtensionsTests
         const string message = "A record needs an identifier.";
 
         // Act.
-        var error = Assert.Throws<ArgumentException>(nameof(id), () => id.ThrowIfEmptyWithCustomError(message));
+        var error = Assert.Throws<ArgumentOutOfRangeException>(nameof(id), () => id.ThrowIfEmptyWithCustomError(message));
 
         // Assert.
         Assert.StartsWith(message, error.Message);
-        Assert.Throws<ArgumentException>(null, () => id.ThrowIfEmptyWithCustomError(message, null));
+        Assert.Equal(id, error.ActualValue);
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => id.ThrowIfEmptyWithCustomError(message, null));
     }
 }
