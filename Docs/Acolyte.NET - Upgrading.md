@@ -1,0 +1,71 @@
+# Upgrade Acolyte.NET
+
+Use the [release notes][releases] to find a published version.
+After you update the packages, rebuild all projects that use them.
+
+- [Upgrade to version 4](#upgrade-to-version-4)
+- [Upgrade to version 3](#upgrade-to-version-3)
+
+## Upgrade to version 4
+
+The version 4 API targets .NET 10. C# can supply the [argument name][names] for
+you, so calls such as `name.ThrowIfNull()` no longer need `nameof(name)`.
+
+### Empty GUIDs
+
+For an empty GUID, `id.ThrowIfEmpty()` now throws `ArgumentOutOfRangeException`.
+Update tests that expect the exact type `ArgumentException`. A catch clause for
+`ArgumentException` still handles the new exception.
+
+### Enum validation
+
+Use `value.ThrowIfUndefined()` for any enum. Remove the `assertOnFlags`
+argument. Ordinary enums require a declared value. For a `[Flags]` enum,
+the guard also accepts a bitwise OR of complete declared values.
+
+For example, if the only declared flags are `3` and `6`, their union `7`
+is valid. The guard rejects `1` because it is only part of a declared flag.
+
+For flags, calls that omit `assertOnFlags` or pass `false` now reject unknown bits
+and zero without a name. If you passed `true`, valid combinations now pass
+even without a name of their own. Use `Enum.IsDefined(value)` to require
+an exact name.
+
+If you used `ThrowIfInvalidFlags()` in an earlier source build, replace it
+with `ThrowIfUndefined()`.
+
+### Dictionaries
+
+On a concrete `Dictionary<TKey, TValue>`, `ThrowIfContainsNullValue()` now
+checks the values. In version 3 the guard sometimes accepted a null value. It
+read the key and value as a pair.
+
+### Type guards
+
+The first string in a [type guard][types] sets the error message.
+Omit it to use the default. Use `paramName:` to set the parameter name,
+as in `type.ThrowIfIsAssignableTo(target, paramName: "candidate")`.
+
+If you used an earlier source build, update these calls.
+
+- For a custom message, replace
+  `type.ThrowIfDisposableWithCustomError("Cannot own resources.")` with
+  `type.ThrowIfDisposable("Cannot own resources.")`.
+- To keep the parameter name, replace `type.ThrowIfDisposable("resource")`
+  with `type.ThrowIfDisposable(paramName: "resource")`.
+
+## Upgrade to version 3
+
+Version 3 requires .NET 10. For .NET Standard, keep the 2.x packages.
+
+- Use `System.HashCode` and the helpers in `Acolyte.Basic.Disposal`.
+- Use `ThrowIfUndefined` for enum values.
+- Register startup handlers with `AppDomainUnhandledExceptionManager.RegisterHandler`.
+  The library supplies `UnhandledExceptionHandlerWrapper`.
+- Use types that support non-null keys on both sides of `TwoWayDictionary`.
+- Handle a possible null result from `XmlHelper.DeserializeFromStringXml`.
+- Remove any reliance on legacy formatter serialization for exceptions.
+
+[releases]: https://github.com/Vasar007/Acolyte.NET/releases
+[names]: Acolyte.NET%20-%20Guards.md#report-an-argument-name
+[types]: ../Acolyte.NET/Libraries/Acolyte.CSharp/Assertions/Extensions/TypeThrowExtensions.cs

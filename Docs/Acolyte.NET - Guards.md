@@ -1,0 +1,45 @@
+# C# argument guards
+
+These examples require the version 4 API. If NuGet still lists version 3,
+[build the packages from source](Acolyte.NET%20-%20Build%20and%20Test.md#try-the-packages). Add
+`using Acolyte.Assertions;` to call the [extension methods][extensions].
+They use standard .NET guards where available.
+
+- [Report an argument name](#report-an-argument-name)
+- [Use the return value](#use-the-return-value)
+- [Set bounds and messages](#set-bounds-and-messages)
+
+## Report an argument name
+
+If you omit the name, C# supplies the expression you pass to the guard.
+For example, if the first entry in `names` is null, `names[0].ThrowIfNull()`
+throws an `ArgumentNullException` with `ParamName` set to `names[0]`.
+
+To report the name of the array, use `names[0].ThrowIfNull(nameof(names))`.
+To leave the name unset, use `names[0].ThrowIfNull(paramName: null)`.
+When the name follows a flag or range bounds, use `expression: null`,
+as in `count.ThrowIfValueIsOutOfRange(1, 10, expression: null)`.
+
+## Use the return value
+
+Most guards return the input on success, so you can use the result in
+an expression such as `int size = count.ThrowIfNegative();`.
+If `input` is an `int?`, use `int count = input.ThrowIfNull();` to get its value.
+
+In an async method, `task.ThrowIfNullDiscard();` returns `void`, so there
+is no task to await at that call. Await the original task where you need
+its result.
+
+## Set bounds and messages
+
+Both bounds of `key.ThrowIfValueIsOutOfRange("a", "z")` are inclusive.
+If you pass three positional strings, the first is the parameter name and
+the next two are the bounds.
+
+For an empty GUID, supply a message with
+`id.ThrowIfEmptyWithCustomError("Missing ID.")` or an exception factory
+with `id.ThrowIfEmpty(() => new InvalidOperationException())`.
+See [type guards and enum validation][upgrade] for version 4 changes.
+
+[extensions]: ../Acolyte.NET/Libraries/Acolyte.CSharp/Assertions/Extensions
+[upgrade]: Acolyte.NET%20-%20Upgrading.md#upgrade-to-version-4
