@@ -80,6 +80,31 @@ For string ranges, pass just the bounds, as in
 `key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
 the first string is the name and the next two are the bounds.
 
+## Upgrade to version 4
+
+### Type guards
+
+All seven type guards take a custom message as their first string argument.
+Replace `type.ThrowIfDisposableWithCustomError("Cannot own resources.")` with
+`type.ThrowIfDisposable("Cannot own resources.")`. To keep a parameter label,
+change `type.ThrowIfDisposable("resource")` to `type.ThrowIfDisposable(paramName: "resource")`.
+The same applies to `type.ThrowIfIsAssignableTo(target, paramName: "candidate")`.
+Omit the message to use the default. Rebuild callers after the upgrade.
+
+### Enum validation
+
+Use `value.ThrowIfUndefined()` for any enum. Replace calls to
+`ThrowIfInvalidFlags()` and remove the `assertOnFlags` argument from old calls.
+Ordinary enums require a declared value. For a `[Flags]` enum, the guard also
+accepts a bitwise OR of complete declared values. Zero must have a name.
+
+For example, if the only declared flags are `3` and `6`, their union `7` is
+valid. The value `1` is only part of a declared flag, so the guard rejects it.
+
+Existing calls without a mode now reject unknown bits and unnamed zero.
+If you used `assertOnFlags: true`, valid combinations now pass even without
+a name of their own. Use `Enum.IsDefined(value)` to require an exact name.
+
 ## Upgrade to version 3
 
 Rebuild consumers against the new packages. Use `System.HashCode` and the helpers in `Acolyte.Basic.Disposal`.
