@@ -77,7 +77,7 @@ namespace Acolyte.Assertions
         }
 
         /// <summary>
-        /// Checks if collection has any <see langword="null" /> items.
+        /// Rejects null items in a collection or null values in an <see cref="IDictionary" />.
         /// </summary>
         /// <typeparam name="TCollection">A type of <paramref name="collection" />.</typeparam>
         /// <param name="collection">Collection to check.</param>
@@ -112,8 +112,9 @@ namespace Acolyte.Assertions
         {
             collection.ThrowIfNullValue(paramName, assertOnPureValueTypes);
 
+            IEnumerable items = collection is IDictionary dictionary ? dictionary.Values : collection;
             int index = -1;
-            foreach (var item in collection)
+            foreach (var item in items)
             {
                 checked
                 {
@@ -131,7 +132,7 @@ namespace Acolyte.Assertions
         }
 
         /// <summary>
-        /// Rejects a null collection or a null item in the collection.
+        /// Rejects a null collection, a null item or a null value in an <see cref="IDictionary" />.
         /// By default, the exception names the expression that the caller passed.
         /// </summary>
         [return: NotNull]
