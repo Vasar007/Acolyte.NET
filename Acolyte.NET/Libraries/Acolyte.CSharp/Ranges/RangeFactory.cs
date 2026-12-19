@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Acolyte.Assertions;
 
@@ -21,11 +22,11 @@ namespace Acolyte.Ranges
         /// <exception cref="System.ArgumentOutOfRangeException">The count is negative or the computed final index is outside the numeric range.</exception>
         public static IEnumerable<int> StartsWith(int start, int count)
         {
-            count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             var castedStart = (long) start;
             long max = castedStart + count - 1;
-            max.ThrowIfValueIsOutOfRange(nameof(count), int.MinValue, int.MaxValue);
+            max.ThrowIfOutOfRange(int.MinValue, int.MaxValue, nameof(count));
 
             for (int i = 0; i < count; ++i) yield return start + i;
         }
@@ -58,11 +59,11 @@ namespace Acolyte.Ranges
         /// <exception cref="System.ArgumentOutOfRangeException">The count is negative or the computed final index is outside the numeric range.</exception>
         public static IEnumerable<long> StartsWith(long start, int count)
         {
-            count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             var castedStart = new BigInteger(start);
             BigInteger max = castedStart + count - 1;
-            max.ThrowIfValueIsOutOfRange(nameof(count), long.MinValue, long.MaxValue);
+            max.ThrowIfOutOfRange(long.MinValue, long.MaxValue, nameof(count));
 
             for (long i = 0; i < count; ++i) yield return start + i;
         }
@@ -96,13 +97,11 @@ namespace Acolyte.Ranges
         /// <exception cref="System.OverflowException">The starting value is infinite or NaN.</exception>
         public static IEnumerable<float> StartsWith(float start, int count)
         {
-            count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             var castedStart = new BigInteger(start);
             BigInteger max = castedStart + count - 1;
-            max.ThrowIfValueIsOutOfRange(
-                nameof(count), (BigInteger) float.MinValue, (BigInteger) float.MaxValue
-            );
+            max.ThrowIfOutOfRange((BigInteger) float.MinValue, (BigInteger) float.MaxValue, nameof(count));
 
             for (int i = 0; i < count; ++i) yield return (float) ((double) start + i);
         }
@@ -143,13 +142,11 @@ namespace Acolyte.Ranges
         /// <exception cref="System.OverflowException">The starting value is infinite or NaN.</exception>
         public static IEnumerable<double> StartsWith(double start, int count)
         {
-            count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             var castedStart = new BigInteger(start);
             BigInteger max = castedStart + count - 1;
-            max.ThrowIfValueIsOutOfRange(
-                nameof(count), (BigInteger) double.MinValue, (BigInteger) double.MaxValue
-            );
+            max.ThrowIfOutOfRange((BigInteger) double.MinValue, (BigInteger) double.MaxValue, nameof(count));
 
             for (int i = 0; i < count; ++i) yield return start + i;
         }
@@ -188,13 +185,11 @@ namespace Acolyte.Ranges
         /// <exception cref="System.ArgumentOutOfRangeException">The count is negative or the computed final index is outside the numeric range.</exception>
         public static IEnumerable<decimal> StartsWith(decimal start, int count)
         {
-            count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
 
             var castedStart = new BigInteger(start);
             BigInteger max = castedStart + count - 1;
-            max.ThrowIfValueIsOutOfRange(
-                nameof(count), (BigInteger) decimal.MinValue, (BigInteger) decimal.MaxValue
-            );
+            max.ThrowIfOutOfRange((BigInteger) decimal.MinValue, (BigInteger) decimal.MaxValue, nameof(count));
 
             for (decimal i = 0; i < count; ++i) yield return start + i;
         }

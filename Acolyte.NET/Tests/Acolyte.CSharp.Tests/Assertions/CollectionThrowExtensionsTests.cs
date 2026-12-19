@@ -80,6 +80,31 @@ namespace Acolyte.Tests.Assertions
         }
 
         [Fact]
+        public void DictionaryGuards_WithExplicitNullName_ShouldLeaveTheNameUnset()
+        {
+            IReadOnlyDictionary<int, string?> names = new Dictionary<int, string?> { [1] = null };
+
+            var error = Assert.Throws<ArgumentException>(() => names.ThrowIfContainsNullValue(paramName: null));
+
+            Assert.Null(error.ParamName);
+            Assert.Contains("index 0", error.Message);
+        }
+
+        [Fact]
+        public void ThrowIfContainsNullValue_ForNonNullableDictionaryValues_ShouldHonorTheFlag()
+        {
+            var counts = new Dictionary<int, int> { [1] = 2 };
+            IReadOnlyDictionary<int, int> view = counts;
+            var nullableCounts = new Dictionary<int, int?> { [1] = 2 };
+
+            Assert.Same(counts, counts.ThrowIfContainsNullValue());
+            Assert.Same(counts, view.ThrowIfContainsNullValue(false));
+            Assert.Same(nullableCounts, nullableCounts.ThrowIfContainsNullValue(true));
+            Assert.Throws<ArgumentException>(nameof(counts), () => counts.ThrowIfContainsNullValue(true));
+            Assert.Throws<ArgumentException>(nameof(view), () => view.ThrowIfContainsNullValue(true));
+        }
+
+        [Fact]
         public void DictionaryGuards_ForNullValue_ShouldReportTheDictionary()
         {
             // Arrange.

@@ -122,7 +122,7 @@ namespace Acolyte.Tests.Mocked
         public static MockEqualityComparer<T> SetupDefaultFor<T>(
            IEnumerable<T> source)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
             return Setup(EqualityComparer<T>.Default, source);
         }
 
@@ -130,7 +130,7 @@ namespace Acolyte.Tests.Mocked
             IEqualityComparer<T> originalComparer,
             IEnumerable<T>? source = null)
         {
-            originalComparer.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(originalComparer);
 
             source = source?.ToArray();
             var mock = new Mock<IEqualityComparer<T>>(MockBehavior.Strict);

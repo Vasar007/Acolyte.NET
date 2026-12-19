@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Acolyte.Assertions;
 using Xunit;
 
@@ -13,6 +15,27 @@ public sealed class CallerArgumentExpressionTests
     }
 
     [Fact]
+    public void CallerNames_ShouldDefaultToNullInThePublicApi()
+    {
+        foreach (var method in typeof(ThrowsExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static))
+        {
+            var parameters = method.GetParameters();
+            foreach (var parameter in parameters)
+            {
+                var attribute = parameter.GetCustomAttribute<CallerArgumentExpressionAttribute>();
+                if (parameter.Name != "paramName" && attribute is null) continue;
+
+                Assert.NotNull(attribute);
+
+                Assert.Equal(parameters[0].Name, attribute.ParameterName);
+                Assert.Equal("paramName", parameter.Name);
+                Assert.True(parameter.HasDefaultValue);
+                Assert.Null(parameter.DefaultValue);
+            }
+        }
+    }
+
+    [Fact]
     public void NullGuards_WithIndexedInput_ShouldReportTheFullExpression()
     {
         // Arrange.
@@ -21,7 +44,6 @@ public sealed class CallerArgumentExpressionTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(expression, () => names[0].ThrowIfNull());
-        Assert.Throws<ArgumentNullException>(expression, () => names[0].ThrowIfNullDiscard());
         Assert.Throws<ArgumentNullException>(expression, () => names[0].ThrowIfNullValue());
     }
 
@@ -37,14 +59,18 @@ public sealed class CallerArgumentExpressionTests
     }
 
     [Fact]
-    public void ThrowIfNull_WithExplicitNullName_ShouldRejectTheName()
+    public void Guards_WithExplicitNullName_ShouldLeaveTheNameUnset()
     {
         // Arrange.
-        const string name = "user";
+        string? name = null;
 
         // Act & Assert.
-        // Pass null to test callers without nullable analysis.
-        Assert.Throws<ArgumentNullException>("paramName", () => name.ThrowIfNull(null!));
+        Assert.Equal("user", "user".ThrowIfNull(paramName: null));
+        Assert.Throws<ArgumentNullException>(null, () => name.ThrowIfNull(paramName: null));
+        Assert.Throws<ArgumentException>(null, () => " ".ThrowIfNullOrWhiteSpace(paramName: null));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => 3.ThrowIfOutOfRange(0, 2, paramName: null));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => Guid.Empty.ThrowIfEmpty(paramName: null));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => ((DayOfWeek) 7).ThrowIfUndefined(paramName: null));
     }
 
     [Fact]
@@ -76,7 +102,7 @@ public sealed class CallerArgumentExpressionTests
         var id = Guid.Empty;
 
         // Act & Assert.
-        Assert.Throws<ArgumentException>(nameof(id), () => id.ThrowIfEmpty());
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(id), () => id.ThrowIfEmpty());
     }
 
     [Fact]
@@ -92,59 +118,61 @@ public sealed class CallerArgumentExpressionTests
     }
 
     [Fact]
-    public void ThrowIfValueIsOutOfRange_WithOmittedName_ShouldReportTheInput()
+    public void ThrowIfOutOfRange_WithOmittedName_ShouldReportTheInput()
     {
         // Arrange.
         const int count = 11;
         const string key = "Z";
 
         // Act & Assert.
-        Assert.Throws<ArgumentOutOfRangeException>(nameof(count), () => count.ThrowIfValueIsOutOfRange(0, 10));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(count), () => count.ThrowIfOutOfRange(0, 10));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(count), () => count.ThrowIfOutOfRange(12, 20));
+        Assert.Equal(count, count.ThrowIfOutOfRange(count, count));
         Assert.Throws<ArgumentOutOfRangeException>(
             nameof(key),
-            () => key.ThrowIfValueIsOutOfRange("a", "z", StringComparer.Ordinal)
+            () => key.ThrowIfOutOfRange("a", "z", StringComparer.Ordinal)
         );
     }
 
     [Fact]
-    public void ThrowIfValueIsOutOfRange_WithCustomComparer_ShouldUseItsEqualityRule()
+    public void ThrowIfOutOfRange_WithCustomComparer_ShouldUseItsEqualityRule()
     {
         const string key = "a";
 
-        var result = key.ThrowIfValueIsOutOfRange("A", "A", StringComparer.OrdinalIgnoreCase);
+        var result = key.ThrowIfOutOfRange("A", "A", StringComparer.OrdinalIgnoreCase);
 
         Assert.Equal(key, result);
     }
 
     [Fact]
-    public void ThrowIfValueIsOutOfRange_WithNullValue_ShouldReportTheInput()
+    public void ThrowIfOutOfRange_WithNullValue_ShouldReportTheInput()
     {
         // Simulate a caller without nullable analysis.
         string missing = null!;
 
-        Assert.Throws<ArgumentNullException>(nameof(missing), () => missing.ThrowIfValueIsOutOfRange("a", "m"));
+        Assert.Throws<ArgumentNullException>(nameof(missing), () => missing.ThrowIfOutOfRange("a", "m"));
     }
 
     [Fact]
-    public void ThrowIfValueIsOutOfRange_WithObjectAndNamedComparer_ShouldTreatBothStringsAsBounds()
+    public void ThrowIfOutOfRange_WithObjectAndNamedComparer_ShouldTreatBothStringsAsBounds()
     {
         object key = "a";
 
-        var result = key.ThrowIfValueIsOutOfRange("a", "m", comparer: Comparer<object>.Default);
+        var result = key.ThrowIfOutOfRange("a", "m", comparer: Comparer<object>.Default);
 
         Assert.Same(key, result);
     }
 
     [Fact]
-    public void ThrowIfValueIsOutOfRange_WithStringArguments_ShouldKeepTheOriginalOrder()
+    public void ThrowIfOutOfRange_WithStringArguments_ShouldTakeTheNameLast()
     {
         // Arrange.
         const string token = "z";
         const string label = "key";
 
         // Act & Assert.
-        Assert.Throws<ArgumentOutOfRangeException>(label, () => token.ThrowIfValueIsOutOfRange(label, "a", "m"));
-        Assert.Throws<ArgumentOutOfRangeException>(label, () => token.ThrowIfValueIsOutOfRange("a", "m", expression: label));
-        Assert.Throws<ArgumentOutOfRangeException>(nameof(token), () => token.ThrowIfValueIsOutOfRange("a", "m"));
+        Assert.Throws<ArgumentOutOfRangeException>(label, () => token.ThrowIfOutOfRange("a", "m", label));
+        Assert.Throws<ArgumentOutOfRangeException>(label, () => token.ThrowIfOutOfRange("a", "m", paramName: label));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(token), () => token.ThrowIfOutOfRange("a", "m"));
     }
 }

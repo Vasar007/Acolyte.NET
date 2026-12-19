@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Runtime.InteropServices;
-using Acolyte.Assertions;
 
 namespace Acolyte.Basic.Randomness
 {
@@ -31,16 +30,9 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static long NextInt64(this Random random, long minValue, long maxValue)
         {
-            random.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(random);
 
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maxValue, minValue);
 
             // Working with unsigned long.
             // So, that modulo works correctly with values > long.MaxValue.
@@ -111,16 +103,9 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static float NextSingle(this Random random, float minValue, float maxValue)
         {
-            random.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(random);
 
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maxValue, minValue);
 
             float value = (float) ScaleSample(random.NextDouble(), minValue, maxValue);
             return value >= maxValue ? PreviousSingle(maxValue) : value;
@@ -182,16 +167,9 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static double NextDouble(this Random random, double minValue, double maxValue)
         {
-            random.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(random);
 
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maxValue, minValue);
 
             // Compare the rounded result. An extended x86 intermediate can round up to maxValue.
             double value = (double) ScaleSample(random.NextDouble(), minValue, maxValue);
@@ -271,7 +249,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static int NextFullRangeInt32(this Random random)
         {
-            random.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(random);
 
             int firstBits = random.Next(0, 1 << 4) << 28;
             int lastBits = random.Next(0, 1 << 28);
@@ -291,7 +269,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static decimal NextDecimal(this Random random)
         {
-            random.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(random);
 
             decimal sample = decimal.One;
             // After ~200 million tries this never took more than one attempt but it is possible
@@ -350,14 +328,7 @@ namespace Acolyte.Basic.Randomness
         /// </exception>
         public static decimal NextDecimal(this Random random, decimal minValue, decimal maxValue)
         {
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maxValue, minValue);
 
             decimal nextDecimalSample = random.NextDecimal();
             decimal scaled = maxValue * nextDecimalSample + minValue * (1 - nextDecimalSample);

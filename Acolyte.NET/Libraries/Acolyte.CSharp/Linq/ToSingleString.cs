@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Functions;
 
@@ -167,7 +166,7 @@ namespace Acolyte.Linq
         public static string ToSingleString<TSource>(this IEnumerable<TSource>? source,
             string? emptyCollectionMessage, string? separator, Func<TSource, string> selector)
         {
-            selector.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(selector);
 
             if (source is null)
             {

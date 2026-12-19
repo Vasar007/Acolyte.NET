@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -37,7 +36,7 @@ namespace Acolyte.Linq
         public static async Task<IEnumerable<T>> AsEnumerableAsync<T>(
             this IAsyncEnumerable<T> source, CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
 
             var result = new List<T>();
             await foreach (T entity in source.WithCancellation(cancellationToken)

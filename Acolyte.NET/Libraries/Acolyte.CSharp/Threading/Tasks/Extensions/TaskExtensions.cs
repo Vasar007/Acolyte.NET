@@ -29,7 +29,7 @@ namespace Acolyte.Threading.Tasks
         public static async Task<Result<TResult, Exception>> WrapResultOrExceptionAsync<TResult>(
             this Task<TResult> task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -53,7 +53,7 @@ namespace Acolyte.Threading.Tasks
         public static async Task<Result<NoneResult, Exception>> WrapResultOrExceptionAsync(
             this Task task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -78,7 +78,7 @@ namespace Acolyte.Threading.Tasks
         public static Task<Result<TResult, Exception>[]> WhenAllResultsOrExceptions<TResult>(
             this Task<TResult>[] tasks)
         {
-            tasks.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tasks);
 
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
@@ -95,7 +95,7 @@ namespace Acolyte.Threading.Tasks
         public static Task<Result<TResult, Exception>[]> WhenAllResultsOrExceptions<TResult>(
             this IEnumerable<Task<TResult>> tasks)
         {
-            tasks.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tasks);
 
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
@@ -111,7 +111,7 @@ namespace Acolyte.Threading.Tasks
         public static Task<Result<NoneResult, Exception>[]> WhenAllResultsOrExceptions(
             this Task[] tasks)
         {
-            tasks.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tasks);
 
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
@@ -127,7 +127,7 @@ namespace Acolyte.Threading.Tasks
         public static Task<Result<NoneResult, Exception>[]> WhenAllResultsOrExceptions(
             this IEnumerable<Task> tasks)
         {
-            tasks.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(tasks);
 
             return Task.WhenAll(tasks.Select(task => task.WrapResultOrExceptionAsync()));
         }
@@ -143,7 +143,7 @@ namespace Acolyte.Threading.Tasks
         public static IReadOnlyList<Exception> UnwrapResultsOrExceptions(
             this IEnumerable<Result<NoneResult, Exception>> source)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
 
             var exceptions = new List<Exception>();
             foreach (Result<NoneResult, Exception> result in source)
@@ -170,7 +170,7 @@ namespace Acolyte.Threading.Tasks
         public static (IReadOnlyList<TResult> taskResults, IReadOnlyList<Exception> taskExceptions)
             UnwrapResultsOrExceptions<TResult>(this IEnumerable<Result<TResult, Exception>> source)
         {
-            source.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
 
             var taskResults = new List<TResult>();
             var taskExceptions = new List<Exception>();
@@ -223,8 +223,8 @@ namespace Acolyte.Threading.Tasks
         public static Task<TResult> CancelIfFaulted<TResult>(
             this Task<TResult> task, CancellationTokenSource cancellationTokenSource)
         {
-            task.ThrowIfNullDiscard();
-            cancellationTokenSource.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(cancellationTokenSource);
 
             return CancelIfFaultedAsync(task, cancellationTokenSource);
         }
@@ -265,8 +265,8 @@ namespace Acolyte.Threading.Tasks
         /// </exception>
         public static Task CheckedContinueWith(this Task task, Action<Task> continuationAction)
         {
-            task.ThrowIfNullDiscard();
-            continuationAction.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(continuationAction);
 
             return task.ContinueWith(p =>
             {
@@ -292,8 +292,8 @@ namespace Acolyte.Threading.Tasks
         public static Task CheckedContinueWith<TResult>(this Task<TResult> task,
             Action<Task<TResult>> continuationAction)
         {
-            task.ThrowIfNullDiscard();
-            continuationAction.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(continuationAction);
 
             return task.ContinueWith(p =>
             {
@@ -320,8 +320,8 @@ namespace Acolyte.Threading.Tasks
         public static Task<TNewResult> CheckedContinueWith<TResult, TNewResult>(
             this Task<TResult> task, Func<Task<TResult>, TNewResult> continuationFunction)
         {
-            task.ThrowIfNullDiscard();
-            continuationFunction.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(continuationFunction);
 
             return task.ContinueWith(p =>
             {
@@ -347,8 +347,8 @@ namespace Acolyte.Threading.Tasks
         public static Task<TResult> CheckedContinueWith<TResult>(this Task task,
             Func<Task, TResult> continuationFunction)
         {
-            task.ThrowIfNullDiscard();
-            continuationFunction.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(continuationFunction);
 
             return task.ContinueWith(p =>
             {
@@ -374,8 +374,8 @@ namespace Acolyte.Threading.Tasks
         public static Task<TNewResult> CheckedContinueWith<TNewResult>(this Task task,
             Func<Task, Task<TNewResult>> continuationFunction)
         {
-            task.ThrowIfNullDiscard();
-            continuationFunction.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(continuationFunction);
 
             return task.ContinueWith(p =>
             {
@@ -402,8 +402,8 @@ namespace Acolyte.Threading.Tasks
         public static Task<TNewResult> CheckedContinueWith<TFirst, TNewResult>(
             this Task<TFirst> task, Func<Task<TFirst>, Task<TNewResult>> continuationFunction)
         {
-            task.ThrowIfNullDiscard();
-            continuationFunction.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(continuationFunction);
 
             return task.ContinueWith(p =>
             {
@@ -423,7 +423,7 @@ namespace Acolyte.Threading.Tasks
         /// <param name="task">The task to wait for.</param>
         public static void WaitWithUnwrappedExceptions(this Task task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -446,7 +446,7 @@ namespace Acolyte.Threading.Tasks
         /// </param>
         public static bool WaitWithUnwrappedExceptions(this Task task, TimeSpan timeout)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -468,7 +468,7 @@ namespace Acolyte.Threading.Tasks
         /// </param>
         public static bool WaitWithUnwrappedExceptions(this Task task, int millisecondsTimeout)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -494,7 +494,7 @@ namespace Acolyte.Threading.Tasks
         public static bool WaitWithUnwrappedExceptions(this Task task, int millisecondsTimeout,
             CancellationToken cancellationToken)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -517,7 +517,7 @@ namespace Acolyte.Threading.Tasks
         public static void WaitWithUnwrappedExceptions(this Task task,
             CancellationToken cancellationToken)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             try
             {
@@ -538,7 +538,7 @@ namespace Acolyte.Threading.Tasks
         /// <returns>The result of the completed task.</returns>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             task.WaitWithUnwrappedExceptions();
             return task.Result;
@@ -557,7 +557,7 @@ namespace Acolyte.Threading.Tasks
         /// </exception>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, TimeSpan timeout)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             if (!task.WaitWithUnwrappedExceptions(timeout))
             {
@@ -580,7 +580,7 @@ namespace Acolyte.Threading.Tasks
         /// </exception>
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, int millisecondsTimeout)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             if (!task.WaitWithUnwrappedExceptions(millisecondsTimeout))
             {
@@ -608,7 +608,7 @@ namespace Acolyte.Threading.Tasks
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task, int millisecondsTimeout,
             CancellationToken cancellationToken)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             // Task.Wait can exhaust a short timeout before it observes cancellation.
             if (millisecondsTimeout >= Timeout.Infinite && !task.IsCompleted)
@@ -635,7 +635,7 @@ namespace Acolyte.Threading.Tasks
         public static T ResultWithUnwrappedExceptions<T>(this Task<T> task,
             CancellationToken cancellationToken)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             task.WaitWithUnwrappedExceptions(cancellationToken);
             return task.Result;
@@ -706,7 +706,7 @@ namespace Acolyte.Threading.Tasks
         private static async Task<Task> WaitWithTimeoutAsync(Task task, TimeSpan timeout,
             CancellationToken cancellationToken, bool throwOnTimeout)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             if (await CompletedBeforeTimeoutAsync(task, timeout, cancellationToken).ConfigureAwait(false))
             {
@@ -810,8 +810,8 @@ namespace Acolyte.Threading.Tasks
         private static async Task<Task<T>> WaitWithTimeoutAsync<T>(Task<T> task, TimeSpan timeout,
             Func<T>? fallbackFactory, CancellationToken cancellationToken)
         {
-            task.ThrowIfNullDiscard();
-            fallbackFactory.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(task);
+            ArgumentNullException.ThrowIfNull(fallbackFactory);
 
             return await CompletedBeforeTimeoutAsync(task, timeout, cancellationToken).ConfigureAwait(false)
                 ? task
@@ -861,7 +861,7 @@ namespace Acolyte.Threading.Tasks
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ConfiguredTaskAwaitable WithoutCapturedContext(this Task task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             return task.ConfigureAwait(false);
         }
@@ -879,7 +879,7 @@ namespace Acolyte.Threading.Tasks
         public static ConfiguredTaskAwaitable<TResult> WithoutCapturedContext<TResult>(
             this Task<TResult> task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             return task.ConfigureAwait(false);
         }
@@ -895,7 +895,7 @@ namespace Acolyte.Threading.Tasks
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ConfiguredTaskAwaitable WithCapturedContext(this Task task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             return task.ConfigureAwait(true);
         }
@@ -913,7 +913,7 @@ namespace Acolyte.Threading.Tasks
         public static ConfiguredTaskAwaitable<TResult> WithCapturedContext<TResult>(
             this Task<TResult> task)
         {
-            task.ThrowIfNullDiscard();
+            ArgumentNullException.ThrowIfNull(task);
 
             return task.ConfigureAwait(true);
         }

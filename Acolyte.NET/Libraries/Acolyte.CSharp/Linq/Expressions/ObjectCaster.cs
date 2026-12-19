@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
-using Acolyte.Assertions;
 using Acolyte.Reflection;
 
 namespace Acolyte.Linq.Expressions
@@ -24,8 +23,8 @@ namespace Acolyte.Linq.Expressions
         /// <exception cref="InvalidOperationException">The expression has no conversion between these types.</exception>
         public static object Cast(Type toType, object value)
         {
-            toType.ThrowIfNull();
-            value.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(toType);
+            ArgumentNullException.ThrowIfNull(value);
 
             var converter = Cache.GetOrAdd((value.GetType(), toType, IsChecked: false), CreateConverter);
             return converter(value);
@@ -42,8 +41,8 @@ namespace Acolyte.Linq.Expressions
         /// <exception cref="OverflowException">The checked conversion overflows.</exception>
         public static object CastChecked(Type toType, object value)
         {
-            toType.ThrowIfNull();
-            value.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(toType);
+            ArgumentNullException.ThrowIfNull(value);
 
             var converter = Cache.GetOrAdd((value.GetType(), toType, IsChecked: true), CreateConverter);
             return converter(value);

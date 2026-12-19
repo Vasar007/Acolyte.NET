@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Linq.Operators;
 using Acolyte.Threading.Tasks;
@@ -49,8 +48,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Action<TSource> action,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull();
-            action.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(action);
 
             var results = new List<Task>();
             await foreach (TSource item in source.WithCancellation(cancellationToken)
@@ -105,8 +104,8 @@ namespace Acolyte.Linq
             this IAsyncEnumerable<TSource> source, Action<TSource, int> action,
             CancellationToken cancellationToken = default)
         {
-            source.ThrowIfNull();
-            action.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(action);
 
             var results = new List<Task>();
             int index = 0;

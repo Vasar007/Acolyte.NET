@@ -57,15 +57,26 @@ artifacts, publish a version or recover a partial upload.
 
 ## Argument names in C# guards
 
-In the source build, you can call `name.ThrowIfNull()` or
-`count.ThrowIfValueIsOutOfRange(1, 10)`. C# supplies the expression
-for the exception's `ParamName`. For example, `names[0].ThrowIfNull()`
-reports `names[0]`. To report a shorter name, pass it explicitly,
-as in `names[0].ThrowIfNull(nameof(names))`.
+For a standalone guard, use the .NET method, such as
+`ArgumentNullException.ThrowIfNull(name)` or
+`ArgumentOutOfRangeException.ThrowIfNegative(count)`.
+The Acolyte extensions return the input for use in an expression.
 
-For string ranges, pass just the bounds, as in
-`key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
-the first string is the name and the next two are the bounds.
+In the source build, `names[0].ThrowIfNull()` reports `names[0]` in
+`ParamName`. Pass `nameof(names)` to report the array name or
+`paramName: null` to leave the name unset.
+
+### Migrate from version 3
+
+Rebuild callers after these breaking changes.
+
+- Replace `value.ThrowIfNullDiscard(name)` with `ArgumentNullException.ThrowIfNull(value, name)`.
+- Pass the flag before the optional name in enum, collection and generic guards.
+- Replace `key.ThrowIfValueIsOutOfRange(name, "a", "z")` with
+  `key.ThrowIfOutOfRange("a", "z", name)`. Pass a custom comparer before the name.
+  The default overload requires `IComparable<T>`. For an enum, pass
+  `Comparer<DayOfWeek>.Default` or the comparer for your enum type.
+- For an empty GUID, `ThrowIfEmpty` now throws `ArgumentOutOfRangeException`.
 
 ## Upgrade to version 3
 

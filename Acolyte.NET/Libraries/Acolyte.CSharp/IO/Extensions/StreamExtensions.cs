@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using Acolyte.Assertions;
 
 namespace Acolyte.IO
 {
@@ -58,7 +57,7 @@ namespace Acolyte.IO
         public static void SaveToFile(this Stream stream, string path, bool overwrite,
             bool seekToBegin)
         {
-            stream.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(stream);
 
             if (!stream.CanRead)
             {

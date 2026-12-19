@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Acolyte.Assertions;
 
 namespace Acolyte.Threading.Tasks.Extensions
 {
@@ -93,8 +92,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            action.ThrowIfNull();
-            taskScheduler.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(action);
+            ArgumentNullException.ThrowIfNull(taskScheduler);
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.
@@ -190,8 +189,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            function.ThrowIfNull();
-            taskScheduler.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
+            ArgumentNullException.ThrowIfNull(taskScheduler);
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.
@@ -283,8 +282,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            function.ThrowIfNull();
-            taskScheduler.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
+            ArgumentNullException.ThrowIfNull(taskScheduler);
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.
@@ -380,8 +379,8 @@ namespace Acolyte.Threading.Tasks.Extensions
             TaskCreationOptions creationOptions,
             CancellationToken token)
         {
-            function.ThrowIfNull();
-            taskScheduler.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(function);
+            ArgumentNullException.ThrowIfNull(taskScheduler);
 
             // Check that TaskCreationOptions value is not out of range
             // is provided by Task.Factory.StartNew method.

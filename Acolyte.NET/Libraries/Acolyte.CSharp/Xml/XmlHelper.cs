@@ -2,7 +2,6 @@
 using System.IO;
 using System.Xml;
 using System.Xml.Serialization;
-using Acolyte.Assertions;
 
 namespace Acolyte.Xml
 {
@@ -54,7 +53,7 @@ namespace Acolyte.Xml
         /// </exception>
         public static T? DeserializeFromStringXml<T>(string xmlData)
         {
-            xmlData.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(xmlData);
 
             var xmlSerializer = new XmlSerializer(typeof(T));
 

@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
-using Acolyte.Assertions;
 
 namespace Acolyte.Linq
 {
@@ -18,7 +18,7 @@ namespace Acolyte.Linq
         /// </returns>
         public static IEnumerable<T> Collapse<T>(this IEnumerable<IEnumerable<T>> sequences)
         {
-            sequences.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(sequences);
 
             int position = 0;
             foreach (IEnumerable<T> sequence in sequences)

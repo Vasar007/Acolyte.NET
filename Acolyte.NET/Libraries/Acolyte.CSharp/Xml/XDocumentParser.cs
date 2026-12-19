@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
-using Acolyte.Assertions;
 
 namespace Acolyte.Xml
 {
@@ -25,8 +24,8 @@ namespace Acolyte.Xml
         /// </exception>
         public XDocumentParser(XDocument document)
         {
-            document.ThrowIfNull();
-            document.Root.ThrowIfNull(nameof(document));
+            ArgumentNullException.ThrowIfNull(document);
+            ArgumentNullException.ThrowIfNull(document.Root, nameof(document));
 
             _document = document;
         }
@@ -46,8 +45,8 @@ namespace Acolyte.Xml
         /// </exception>
         public static string GetAttributeValue(XElement element, string attribute)
         {
-            element.ThrowIfNull();
-            attribute.ThrowIfNullOrEmpty();
+            ArgumentNullException.ThrowIfNull(element);
+            ArgumentException.ThrowIfNullOrEmpty(attribute);
 
             string? value = element.Attribute(attribute)?.Value;
             return value ?? string.Empty;
@@ -86,7 +85,7 @@ namespace Acolyte.Xml
         /// </exception>
         public static string GetElementValue(XElement element)
         {
-            element.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(element);
 
             string value = element.Value;
             return value ?? string.Empty;
@@ -125,8 +124,8 @@ namespace Acolyte.Xml
         /// </exception>
         public static XElement? FindSubelement(XElement element, string subelement)
         {
-            element.ThrowIfNull();
-            subelement.ThrowIfNullOrEmpty();
+            ArgumentNullException.ThrowIfNull(element);
+            ArgumentException.ThrowIfNullOrEmpty(subelement);
 
             return element.Element(subelement);
         }
@@ -141,7 +140,7 @@ namespace Acolyte.Xml
         /// </exception>
         public static IEnumerable<XElement> FindSubelements(XElement element)
         {
-            element.ThrowIfNull();
+            ArgumentNullException.ThrowIfNull(element);
 
             return element.Elements();
         }
@@ -161,8 +160,8 @@ namespace Acolyte.Xml
         /// </exception>
         public string GetAttributeValue(string element, string attribute)
         {
-            element.ThrowIfNullOrEmpty();
-            attribute.ThrowIfNullOrEmpty();
+            ArgumentException.ThrowIfNullOrEmpty(element);
+            ArgumentException.ThrowIfNullOrEmpty(attribute);
 
             string? value = _document.Root?.Element(element)?.Attribute(attribute)?.Value;
             return value ?? string.Empty;
@@ -204,7 +203,7 @@ namespace Acolyte.Xml
         /// </exception>
         public XElement? FindElement(string element)
         {
-            element.ThrowIfNullOrEmpty();
+            ArgumentException.ThrowIfNullOrEmpty(element);
 
             return _document.Root?.Element(element);
         }
