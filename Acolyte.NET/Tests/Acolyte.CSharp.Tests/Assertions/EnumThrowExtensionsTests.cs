@@ -25,6 +25,7 @@ public sealed class EnumThrowExtensionsTests
     {
         None = 0,
         FirstPair = 0b011,
+        Alias = FirstPair,
         LastPair = 0b110,
         Independent = 0b1000,
     }
@@ -85,6 +86,7 @@ public sealed class EnumThrowExtensionsTests
 
         // Act & Assert.
         Assert.Throws<ArgumentOutOfRangeException>(nameof(plain), () => plain.ThrowIfUndefined());
+        Assert.Throws<ArgumentOutOfRangeException>(() => default(Plain).ThrowIfUndefined());
         Assert.Equal(flags, flags.ThrowIfUndefined());
     }
 
@@ -106,6 +108,7 @@ public sealed class EnumThrowExtensionsTests
         const Groups both = Groups.FirstPair | Groups.LastPair;
 
         Assert.Equal(Groups.FirstPair, Groups.FirstPair.ThrowIfUndefined());
+        Assert.Equal(Groups.FirstPair, Groups.Alias.ThrowIfUndefined());
         Assert.Equal(both, both.ThrowIfUndefined());
     }
 

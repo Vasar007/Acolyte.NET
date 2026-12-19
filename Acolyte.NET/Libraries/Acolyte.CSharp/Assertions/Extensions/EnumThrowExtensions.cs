@@ -58,13 +58,23 @@ namespace Acolyte.Assertions
                 if (!IsFlags) return;
 
                 var composites = new List<ulong>();
-                foreach (var member in Enum.GetValues<TEnum>())
+                foreach (TEnum member in Enum.GetValues<TEnum>())
                 {
                     ulong bits = GetBits(member);
                     DeclaredBits |= bits;
-                    if (bits == 0) HasZero = true;
-                    else if (MathHelper.IsPowerOf2(bits)) SingleBits |= bits;
-                    else composites.Add(bits);
+                    if (bits == 0)
+                    {
+                        HasZero = true;
+                    }
+                    else if (MathHelper.IsPowerOf2(bits))
+                    {
+                        SingleBits |= bits;
+                    }
+                    else if ((bits & ~SingleBits) != 0 && (composites.Count == 0 || composites[^1] != bits))
+                    {
+                        // Enum.GetValues sorts by unsigned value, so aliases are adjacent and smaller bits come first.
+                        composites.Add(bits);
+                    }
                 }
 
                 Composites = composites.ToArray();

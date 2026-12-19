@@ -80,7 +80,9 @@ For string ranges, pass just the bounds, as in
 `key.ThrowIfValueIsOutOfRange("a", "z")`. With three positional strings,
 the first string is the name and the next two are the bounds.
 
-## Enum validation in version 4
+## Upgrade to version 4
+
+### Enum validation
 
 Use `value.ThrowIfUndefined()` for any enum. Replace calls to
 `ThrowIfInvalidFlags()` and remove the `assertOnFlags` argument from old calls.
@@ -89,7 +91,10 @@ accepts a bitwise OR of complete declared values. Zero must have a name.
 
 For example, if the only declared flags are `3` and `6`, their union `7` is
 valid. The value `1` is only part of a declared flag, so the guard rejects it.
-Use `Enum.IsDefined(value)` to test for an exact name.
+
+Existing calls without a mode now reject unknown bits and unnamed zero.
+If you used `assertOnFlags: true`, valid combinations now pass even without
+a name of their own. Use `Enum.IsDefined(value)` to require an exact name.
 
 ## Upgrade to version 3
 
