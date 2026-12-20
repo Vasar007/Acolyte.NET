@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading;
 using Acolyte.Basic.Laziness;
+using Acolyte.Tests.Collections.Concurrent;
 using Xunit;
 
 namespace Acolyte.Tests.Basic.Laziness
@@ -9,6 +11,111 @@ namespace Acolyte.Tests.Basic.Laziness
     {
         public ResetableLazyTests()
         {
+        }
+
+        [Theory]
+        [InlineData(LazyThreadSafetyMode.None)]
+        [InlineData(LazyThreadSafetyMode.ExecutionAndPublication)]
+        [InlineData(LazyThreadSafetyMode.PublicationOnly)]
+        public void Value_ConcurrentReaders_ShareOneFactoryResult(LazyThreadSafetyMode mode)
+        {
+            int calls = 0;
+            object? first = null;
+            object? second = null;
+            ResetableLazy<object> lazy = null!;
+
+            ConcurrentWrite.Run(start =>
+            {
+                lazy = new ResetableLazy<object>(() =>
+                {
+                    if (Interlocked.Increment(ref calls) == 1) start();
+                    return new object();
+                }, mode);
+                first = lazy.Value;
+            }, () => second = lazy.Value);
+
+            Assert.Same(first, second);
+            Assert.Equal(1, calls);
+        }
+
+        [Theory]
+        [InlineData(LazyThreadSafetyMode.None)]
+        [InlineData(LazyThreadSafetyMode.ExecutionAndPublication)]
+        [InlineData(LazyThreadSafetyMode.PublicationOnly)]
+        public void Reset_DuringCreation_ReleasesTheFirstResultAndDefersTheNext(LazyThreadSafetyMode mode)
+        {
+            int calls = 0;
+            var disposed = new List<object>();
+            object? first = null;
+            ResetableLazy<object> lazy = null!;
+
+            ConcurrentWrite.Run(start =>
+            {
+                lazy = new ResetableLazy<object>(() =>
+                {
+                    if (++calls == 1) start();
+                    return new object();
+                }, mode, null, disposed.Add);
+                first = lazy.Value;
+            }, () => lazy.Reset());
+
+            Assert.Same(first, Assert.Single(disposed));
+            Assert.False(lazy.IsValueCreated);
+            Assert.Equal(1, calls);
+            Assert.NotSame(first, lazy.Value);
+            Assert.Equal(2, calls);
+        }
+
+        [Theory]
+        [InlineData(LazyThreadSafetyMode.None)]
+        [InlineData(LazyThreadSafetyMode.ExecutionAndPublication)]
+        public void Value_CachesFactoryFailureUntilReset(LazyThreadSafetyMode mode)
+        {
+            const int created = 42;
+            int calls = 0;
+            var lazy = new ResetableLazy<int>(() =>
+                ++calls == 1 ? throw new FormatException() : created, mode);
+
+            var failure = Assert.Throws<FormatException>(() => lazy.Value);
+            Assert.Same(failure, Assert.Throws<FormatException>(() => lazy.Value));
+            Assert.False(lazy.IsValueCreated);
+            Assert.Equal(1, calls);
+
+            lazy.Reset();
+
+            Assert.Equal(created, lazy.Value);
+            Assert.Equal(2, calls);
+        }
+
+        [Fact]
+        public void Value_RetriesCancellationOnlyOncePerRead()
+        {
+            const int created = 42;
+            int calls = 0;
+            var lazy = new ResetableLazy<int>(() =>
+                ++calls < 3 ? throw new OperationCanceledException() : created);
+
+            Assert.Throws<OperationCanceledException>(() => lazy.Value);
+            Assert.Equal(2, calls);
+            Assert.False(lazy.IsValueCreated);
+
+            Assert.Equal(created, lazy.Value);
+            Assert.Equal(3, calls);
+        }
+
+        [Fact]
+        public void Reset_WhenDisposalFails_KeepsTheCreatedValue()
+        {
+            var lazy = new ResetableLazy<object>(
+                () => new object(), LazyThreadSafetyMode.ExecutionAndPublication, null,
+                _ => throw new InvalidOperationException()
+            );
+            object original = lazy.Value;
+
+            Assert.Throws<InvalidOperationException>(lazy.Reset);
+
+            Assert.True(lazy.IsValueCreated);
+            Assert.Same(original, lazy.Value);
         }
 
         [Fact]

@@ -9,7 +9,9 @@ namespace Acolyte.Basic.Laziness
     /// Creates a value on demand and lets the caller replace or reset it.
     /// </summary>
     /// <remarks>
-    /// A lock protects access to the lazy value. The optional validator runs outside the lock.
+    /// A lock serializes reads, factory calls and resets in every mode, even when the inner
+    /// <see cref="Lazy{T}" /> allows concurrent factories. The optional validator runs outside the lock.
+    /// Do not call <see cref="Reset" /> from the factory or disposal action.
     /// </remarks>
     /// <typeparam name="T">The type of value to create.</typeparam>
     public sealed class ResetableLazy<T>
@@ -122,6 +124,8 @@ namespace Acolyte.Basic.Laziness
         /// Releases the current value if it exists and defers the next factory call until the next read.
         /// </summary>
         /// <remarks>
+        /// A reset on another thread waits for the factory to finish. It can dispose the result
+        /// while the reader still uses it. The caller must coordinate access to disposable values.
         /// If the disposal action throws, the current value stays in place.
         /// </remarks>
         public void Reset()
@@ -141,7 +145,9 @@ namespace Acolyte.Basic.Laziness
         /// Gets the lazy value or schedules a validated replacement for the next read.
         /// </summary>
         /// <remarks>
-        /// Assignment bypasses the disposal action. After cancellation or a thread interruption, the getter resets and retries once.
+        /// <see cref="LazyThreadSafetyMode.PublicationOnly" /> retries a failed factory on the next read.
+        /// Other modes cache the exception until reset or replacement. Assignment skips disposal.
+        /// After cancellation or a thread interruption, the getter resets and retries once in every mode.
         /// </remarks>
         public T Value
         {
