@@ -10,8 +10,6 @@ namespace Acolyte.Basic.Disposal
     /// </summary>
     public static class DisposableExtensions
     {
-        private const string ErrorFormat = "Failed to dispose: {0} \"{1}\"{2}Full call stack:{2}{3}";
-
         /// <summary>
         /// Disposes the resource and reports disposal exceptions as trace warnings.
         /// </summary>
@@ -22,15 +20,24 @@ namespace Acolyte.Basic.Disposal
             {
                 self?.Dispose();
             }
-            catch (ObjectDisposedException ex)
-            {
-                var stackTrace = new StackTrace(true);
-                Trace.TraceWarning(ErrorFormat, ex.Message, self, Environment.NewLine, stackTrace);
-            }
             catch (Exception ex)
             {
-                var stackTrace = new StackTrace(true);
-                Trace.TraceWarning(ErrorFormat, ex.Message, self, Environment.NewLine, stackTrace);
+                ReportFailure(self, ex);
+            }
+        }
+
+        internal static void ReportFailure(object? resource, Exception error)
+        {
+            try
+            {
+                Trace.TraceWarning(
+                    $"Failed to dispose: {error.Message} \"{resource?.GetType()}\"{Environment.NewLine}" +
+                    $"Full call stack:{Environment.NewLine}{new StackTrace(true)}"
+                );
+            }
+            catch (Exception)
+            {
+                // A failed warning must not interrupt cleanup of the remaining resources.
             }
         }
 

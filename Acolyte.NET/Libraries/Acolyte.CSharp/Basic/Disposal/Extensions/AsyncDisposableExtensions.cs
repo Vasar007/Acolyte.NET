@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading.Tasks;
 using Acolyte.Basic.Laziness;
 
@@ -11,8 +10,6 @@ namespace Acolyte.Basic.Disposal
     /// </summary>
     public static class AsyncDisposableExtensions
     {
-        private const string ErrorFormat = "Failed to dispose: {0} \"{1}\"{2}Full call stack:{2}{3}";
-
         /// <summary>
         /// Awaits asynchronous disposal and reports disposal exceptions as trace warnings.
         /// </summary>
@@ -26,15 +23,9 @@ namespace Acolyte.Basic.Disposal
 
                 await self.DisposeAsync();
             }
-            catch (ObjectDisposedException ex)
-            {
-                var stackTrace = new StackTrace(true);
-                Trace.TraceWarning(ErrorFormat, ex.Message, self, Environment.NewLine, stackTrace);
-            }
             catch (Exception ex)
             {
-                var stackTrace = new StackTrace(true);
-                Trace.TraceWarning(ErrorFormat, ex.Message, self, Environment.NewLine, stackTrace);
+                DisposableExtensions.ReportFailure(self, ex);
             }
         }
 
