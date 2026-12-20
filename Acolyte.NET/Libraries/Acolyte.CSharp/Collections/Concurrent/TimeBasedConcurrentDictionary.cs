@@ -226,8 +226,7 @@ namespace Acolyte.Collections.Concurrent
             collection.ThrowIfNull();
 
             _lifeTime = lifeTime;
-            _dictionary = new ConcurrentDictionary<TKey, TValue>(collection);
-            ValidateInitialValues(nameof(collection));
+            _dictionary = CopyEntries(collection);
         }
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.ConcurrentDictionary(IEqualityComparer{TKey})" />
@@ -253,8 +252,7 @@ namespace Acolyte.Collections.Concurrent
             comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
-            _dictionary = new ConcurrentDictionary<TKey, TValue>(collection, comparer);
-            ValidateInitialValues(nameof(collection));
+            _dictionary = CopyEntries(collection, comparer);
         }
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.ConcurrentDictionary(int, int)" />
@@ -284,8 +282,7 @@ namespace Acolyte.Collections.Concurrent
             comparer.ThrowIfNull();
 
             _lifeTime = lifeTime;
-            _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, collection, comparer);
-            ValidateInitialValues(nameof(collection));
+            _dictionary = CopyEntries(collection, comparer, concurrencyLevel);
         }
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.ConcurrentDictionary(int, int, IEqualityComparer{TKey})" />
@@ -306,16 +303,73 @@ namespace Acolyte.Collections.Concurrent
 
         #endregion
 
-        private void ValidateInitialValues(string paramName)
+        private static ConcurrentDictionary<TKey, TValue> CopyEntries(
+            IEnumerable<KeyValuePair<TKey, TValue>> collection,
+            IEqualityComparer<TKey>? comparer = null,
+            int? concurrencyLevel = null)
         {
-            if (default(TValue) is not null) return;
-
-            // Keep the source count available to the constructor and consume the source only once.
-            foreach (var entry in _dictionary)
+            // A subclass can supply its own enumerator.
+            if (default(TValue) is null && collection.GetType() == typeof(Dictionary<TKey, TValue>))
             {
-                if (entry.Value is null)
-                    throw new ArgumentException("An entry has a null value.", paramName);
+                collection = new CheckedEntries((Dictionary<TKey, TValue>) collection);
             }
+
+            var copy = concurrencyLevel.HasValue
+                ? new ConcurrentDictionary<TKey, TValue>(concurrencyLevel.Value, collection, comparer)
+                : new ConcurrentDictionary<TKey, TValue>(collection, comparer);
+
+            if (default(TValue) is null && (collection is CheckedEntries entries ? entries.HasNull : ContainsNull(copy)))
+                throw new ArgumentException("An entry has a null value.", nameof(collection));
+
+            return copy;
+        }
+
+        private static bool ContainsNull(ConcurrentDictionary<TKey, TValue> entries)
+        {
+            foreach (var entry in entries)
+            {
+                if (entry.Value is null) return true;
+            }
+
+            return false;
+        }
+
+        // Only the ConcurrentDictionary constructor enumerates this private view.
+        private sealed class CheckedEntries :
+            IReadOnlyCollection<KeyValuePair<TKey, TValue>>, IEnumerator<KeyValuePair<TKey, TValue>>
+        {
+            private readonly Dictionary<TKey, TValue> _source;
+            private Dictionary<TKey, TValue>.Enumerator _iterator;
+
+            public CheckedEntries(Dictionary<TKey, TValue> source)
+            {
+                _source = source;
+            }
+
+            public bool HasNull { get; private set; }
+            public int Count => _source.Count;
+            public KeyValuePair<TKey, TValue> Current => _iterator.Current;
+            object IEnumerator.Current => Current;
+
+            public IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator()
+            {
+                _iterator = _source.GetEnumerator();
+                return this;
+            }
+
+            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+            public bool MoveNext()
+            {
+                if (!_iterator.MoveNext()) return false;
+
+                // Defer rejection until the copy succeeds so duplicate keys still take precedence.
+                if (_iterator.Current.Value is null) HasNull = true;
+                return true;
+            }
+
+            public void Dispose() => _iterator.Dispose();
+            public void Reset() => throw new NotSupportedException();
         }
 
         private static TValue RequireFactoryResult(TValue value)
