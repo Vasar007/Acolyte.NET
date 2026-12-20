@@ -1,4 +1,4 @@
-# Assertion benchmarks
+# Acolyte.NET benchmarks
 
 Run from the repository root with the .NET 10 SDK. This project has no package output.
 
@@ -13,6 +13,21 @@ The failure time includes exception handling. Use `"*LargeArrayBenchmarks*"` to 
 The suite samples each C# guard family. It does not time every overload.
 Record the revision, operating system, CPU, SDK and runtime. Run one job at a time. Compare the same inputs and settings across revisions.
 The memory column measures allocations during the operation.
+
+## Resource ownership and concurrency
+
+Run the same cases against each revision. Use a separate output directory for each run.
+For the 4.1 baseline, set `DOTNET_TieredCompilation=0` in the benchmark process.
+
+```shell
+dotnet run -c Release --project Acolyte.Benchmarks -- --filter "*ScopeBenchmarks*" "*ExpiryBenchmarks*" "*TransitionBenchmarks*" --launchCount 1 --warmupCount 5 --iterationCount 10 --iterationTime 120 --outliers DontRemove --allStats --exporters JSON --artifacts BenchmarkDotNet.Artifacts/run-01
+```
+
+- Scope cases create a scope, register existing resources and dispose the scope. A release targets the middle item.
+  Async callbacks complete inline. These cases measure the cost of the scope without I/O.
+- Expiry cases read or update an existing key. All entries stay live. Each operation includes the expiry scan.
+- Transition cases measure a pair of flag changes, a cached read or a reset followed by a read.
+  The flag comparisons use one thread. The tests cover contention.
 
 ## Enum checks
 
