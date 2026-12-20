@@ -16,7 +16,7 @@ namespace Acolyte.Tests.Threading
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void TrySet_ReportsAChangeInsteadOfThePreviousValue(bool initial, bool desired)
+        public void ExchangeReturnsPreviousAndTrySetReportsChange(bool initial, bool desired)
         {
             bool flag = initial;
             bool reference = initial;
@@ -29,6 +29,46 @@ namespace Acolyte.Tests.Threading
             Assert.Equal(desired, flag);
             Assert.False(InterlockedBoolean.TrySet(ref flag, desired));
             Assert.Equal(desired, flag);
+
+            var shared = new InterlockedBoolean(initial);
+            Assert.Equal(previous, shared.Exchange(desired));
+            Assert.Equal(desired, shared.Value);
+            Assert.False(shared.TrySet(desired));
+            Assert.Equal(changed, shared.TrySet(initial));
+            Assert.Equal(initial, shared.Value);
+        }
+
+        [Fact]
+        public void Value_DefaultsToFalseAndSupportsAssignment()
+        {
+            var flag = new InterlockedBoolean();
+            Assert.False(flag.Value);
+
+            flag.Value = true;
+            Assert.True(flag.Value);
+            flag.Value = false;
+            Assert.False(flag.Value);
+        }
+
+        [Fact]
+        public async Task SharedFlag_ConcurrentWriters_ObserveEachTransitionOnce()
+        {
+            var flag = new InterlockedBoolean();
+            int changed = 0;
+            int previouslySet = 0;
+
+            await ConcurrentCalls.RunAsync(ConcurrentCalls.CallCount, _ =>
+            {
+                if (flag.TrySet(true)) Interlocked.Increment(ref changed);
+            });
+            await ConcurrentCalls.RunAsync(ConcurrentCalls.CallCount, _ =>
+            {
+                if (flag.Exchange(false)) Interlocked.Increment(ref previouslySet);
+            });
+
+            Assert.Equal(1, changed);
+            Assert.Equal(1, previouslySet);
+            Assert.False(flag.Value);
         }
 
         [Fact]
