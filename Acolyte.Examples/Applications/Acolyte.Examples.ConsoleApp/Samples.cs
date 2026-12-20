@@ -14,10 +14,8 @@ namespace Acolyte.Examples.ConsoleApp
     {
         internal static IEnumerable<T> GenerateCollection<T>(Func<T> generator, int count)
         {
-            generator.ThrowIfNull(nameof(generator));
-            count.ThrowIfValueIsOutOfRange(
-                nameof(count), includedLowerBound: 1, includedUpperBound: 1000
-            );
+            generator.ThrowIfNull();
+            count.ThrowIfValueIsOutOfRange(includedLowerBound: 1, includedUpperBound: 1000);
 
             return Enumerable
                 .Range(0, count)
@@ -27,22 +25,22 @@ namespace Acolyte.Examples.ConsoleApp
         internal static IEnumerable<string> GetItemsByPattern(IEnumerable<string> source,
             string pattern)
         {
-            source.ThrowIfNull(nameof(source));
-            pattern.ThrowIfNullOrEmpty(nameof(pattern));
+            source.ThrowIfNull();
+            pattern.ThrowIfNullOrEmpty();
 
             return source.Where(item => Regex.IsMatch(item, pattern));
         }
 
         internal static void OutputCollection<T>(IEnumerable<T> collection)
         {
-            collection.ThrowIfNull(nameof(collection));
+            collection.ThrowIfNull();
 
             Console.WriteLine($"Collection: [{collection.ToSingleString()}].");
         }
 
         internal static int DistanceBetweenMinAndMax(IEnumerable<int> source)
         {
-            source.ThrowIfNullOrEmpty(nameof(source));
+            source.ThrowIfNullOrEmpty();
 
             (int minValue, int maxValue) = source.MinMax();
             return maxValue - minValue;
