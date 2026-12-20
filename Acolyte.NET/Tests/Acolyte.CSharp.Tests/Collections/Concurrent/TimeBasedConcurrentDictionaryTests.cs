@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Threading.Tasks;
+using Acolyte.Collections.Concurrent;
 using Acolyte.Tests.Helpers.Stubs.Expiration;
 using Xunit;
 
@@ -23,7 +24,64 @@ namespace Acolyte.Tests.Collections.Concurrent
             );
         }
 
+        #region TimeProvider Tests
+
+        [Fact]
+        public void TimeProvider_DefaultsToSystem()
+        {
+            var dictionary = new TimeBasedConcurrentDictionary<int, Entry>(TimeSpan.Zero);
+
+            Assert.Same(TimeProvider.System, dictionary.TimeProvider);
+        }
+
+        [Fact]
+        public void TimeProvider_RejectsNull()
+        {
+            Assert.Throws<ArgumentNullException>("value", () =>
+                new TimeBasedConcurrentDictionary<int, Entry>(TimeSpan.Zero) { TimeProvider = null! });
+        }
+
+        #endregion
+
         #region TryGetValue Tests
+
+        [Fact]
+        public void TryGetValue_ExpiresOnlyAfterTheLastTickOfTheLifetime()
+        {
+            var dictionary = _fixture.Dictionary;
+            var entry = new Entry(_fixture.Now, EntryId);
+            dictionary[Key] = entry;
+
+            _fixture.Advance(dictionary.LifeTime);
+            Assert.True(dictionary.TryGetValue(Key, out var current));
+            Assert.Same(entry, current);
+
+            _fixture.Advance(TimeSpan.FromTicks(1));
+            Assert.False(dictionary.TryGetValue(Key, out _));
+        }
+
+        [Fact]
+        public void TryGetValue_ClockAdvancesAfterReplacement_RechecksAtTheStartTime()
+        {
+            // Arrange.
+            var dictionary = _fixture.Dictionary;
+            var expired = new Entry(_fixture.ExpiredEntryCreated, EntryId);
+            var replacement = new Entry(_fixture.Now - dictionary.LifeTime, EntryId);
+            dictionary[Key] = expired;
+            expired.OnExpirationCheck(ExpirationCheck.BeforeRemoval, () =>
+            {
+                dictionary[Key] = replacement;
+                _fixture.Advance(TimeSpan.FromTicks(1));
+            });
+
+            // Act.
+            bool found = dictionary.TryGetValue(Key, out var current);
+
+            // Assert.
+            Assert.True(found);
+            Assert.Same(replacement, current);
+            Assert.False(dictionary.ContainsKey(Key));
+        }
 
         [Theory]
         [ClassData(typeof(ExpirationCheckCases))]
@@ -48,6 +106,27 @@ namespace Acolyte.Tests.Collections.Concurrent
         #endregion
 
         #region Count Tests
+
+        [Fact]
+        public void Count_ClockAdvancesDuringScan_UsesTheStartTimeForEveryEntry()
+        {
+            // Arrange.
+            var dictionary = _fixture.Dictionary;
+            var first = new Entry(_fixture.Now, EntryId);
+            var second = new Entry(_fixture.Now, OtherEntryId);
+            dictionary[Key] = first;
+            dictionary[OtherKey] = second;
+            _fixture.Advance(dictionary.LifeTime);
+            first.OnExpirationCheck(ExpirationCheck.CleanupScan, () => _fixture.Advance(TimeSpan.FromTicks(1)));
+            second.OnExpirationCheck(ExpirationCheck.CleanupScan, () => _fixture.Advance(TimeSpan.FromTicks(1)));
+
+            // Act.
+            int count = dictionary.Count;
+
+            // Assert.
+            Assert.Equal(2, count);
+            Assert.Empty(dictionary);
+        }
 
         [Fact]
         public void Count_ReplacementThroughDictionaryInterface_KeepsFreshValue()
