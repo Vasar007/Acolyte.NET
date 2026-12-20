@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Acolyte.Collections.Concurrent;
 using Acolyte.Tests.Helpers.Stubs.Expiration;
@@ -44,6 +45,73 @@ public sealed class NullEntryTests
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items, comparer));
         Assert.Throws<ArgumentException>("collection", () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, 1, items, comparer));
+    }
+
+    [Fact]
+    public void Constructor_RejectsNullBetweenValidDictionaryEntries()
+    {
+        var valid = new Entry(_fixture.Now, Key);
+        var items = new Dictionary<int, Entry> { [Key] = valid, [Other] = null!, [3] = valid };
+        var comparer = EqualityComparer<int>.Default;
+
+        Assert.Throws<ArgumentException>("collection", () =>
+            new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items));
+        Assert.Throws<ArgumentException>("collection", () =>
+            new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items, comparer));
+        Assert.Throws<ArgumentException>("collection", () =>
+            new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, 1, items, comparer));
+    }
+
+    [Fact]
+    public void Constructor_ChecksTheEntryCopiedAfterAComparerCallback()
+    {
+        var valid = new Entry(_fixture.Now, Key);
+        var items = new Dictionary<int, Entry> { [Key] = valid, [Other] = valid };
+        var comparer = EqualityComparer<int>.Create(
+            (left, right) => left == right,
+            key =>
+            {
+                items[key == Key ? Other : Key] = null!;
+                return key;
+            }
+        );
+
+        Assert.Throws<ArgumentException>("collection", () =>
+            new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items, comparer));
+    }
+
+    [Fact]
+    public void Constructor_UsesTheTargetComparerBeforeReportingNull()
+    {
+        var items = new Dictionary<string, Entry>
+        {
+            ["key"] = null!,
+            ["KEY"] = new Entry(_fixture.Now, Key)
+        };
+
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var duplicate = Assert.Throws<ArgumentException>(() =>
+            new ConcurrentDictionary<string, Entry>(1, items, comparer));
+        var error = Assert.Throws<ArgumentException>(() =>
+            new TimeBasedConcurrentDictionary<string, Entry>(Lifetime, 1, items, comparer));
+
+        Assert.Equal(duplicate.ParamName, error.ParamName);
+        Assert.Equal(duplicate.Message, error.Message);
+    }
+
+    [Fact]
+    public void Constructor_EnumeratesTheSubclassOnceThroughItsInterface()
+    {
+        var valid = new Entry(_fixture.Now, Key);
+        var items = new SingleUseDictionary(KeyValuePair.Create(Key, valid)) { [Other] = null! };
+
+        var copy = new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items)
+        {
+            TimeProvider = _fixture.Dictionary.TimeProvider
+        };
+
+        Assert.Same(valid, copy[Key]);
+        Assert.False(copy.ContainsKey(Other));
     }
 
     [Fact]
