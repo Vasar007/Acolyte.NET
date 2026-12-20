@@ -55,7 +55,7 @@ public sealed class NullEntryTests
         {
             ["first"] = new Entry(_fixture.Now, Key),
             ["second"] = new Entry(_fixture.Now, Other),
-            ["third"] = new Entry(_fixture.Now, Key)
+            ["third"] = new Entry(_fixture.Now, Key),
         };
         var comparer = StringComparer.OrdinalIgnoreCase;
         var plain = new TimeBasedConcurrentDictionary<string, Entry>(Lifetime, items) { TimeProvider = clock };
@@ -121,7 +121,7 @@ public sealed class NullEntryTests
         var items = new Dictionary<string, Entry>
         {
             ["key"] = null!,
-            ["KEY"] = new Entry(_fixture.Now, Key)
+            ["KEY"] = new Entry(_fixture.Now, Key),
         };
 
         var comparer = StringComparer.OrdinalIgnoreCase;
