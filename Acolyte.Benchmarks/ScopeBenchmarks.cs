@@ -62,7 +62,7 @@ public class ScopeBenchmarks
     public async ValueTask<bool> ReleaseAsync()
     {
         await using var scope = new DisposableScope();
-        foreach (var item in _items) scope.CaptureAsyncDisposable(item);
+        foreach (IAsyncDisposable item in _items) scope.Capture(item);
         return scope.TryRelease(_items[Count / 2]);
     }
 
