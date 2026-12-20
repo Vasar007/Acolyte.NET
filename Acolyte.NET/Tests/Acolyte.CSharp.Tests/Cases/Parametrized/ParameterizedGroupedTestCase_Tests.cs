@@ -4,7 +4,7 @@ using System.Linq;
 using Acolyte.Tests.Cases.Parameterized;
 using Acolyte.Tests.Cases.Parametrized.Data.Strings;
 using Acolyte.Tests.Cases.Parametrized.Data.ValueTuples;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Acolyte.Tests.Cases.Parametrized
