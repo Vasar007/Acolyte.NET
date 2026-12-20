@@ -18,6 +18,25 @@ namespace Acolyte.Tests.Collections
         }
 
         [Fact]
+        public void Capture_NullScope_ThrowsBeforeSkippingNullResource()
+        {
+            // A caller without nullable checks can pass null to the static extension method.
+            Assert.Throws<ArgumentNullException>("scope", () =>
+                DisposableScopeExtensions.Capture<AsyncResource>(null!, null));
+        }
+
+        [Fact]
+        public void Capture_NullAsyncResource_SkipsRegistrationEvenAfterDisposal()
+        {
+            var scope = new DisposableScope();
+            Assert.Null(scope.Capture<AsyncResource>(null));
+
+            scope.Dispose();
+
+            Assert.Null(scope.Capture<AsyncResource>(null));
+        }
+
+        [Fact]
         public async Task DisposeAsync_WaitsForEachResourceInReverseOrder()
         {
             const string firstCall = "first";
@@ -27,7 +46,7 @@ namespace Acolyte.Tests.Collections
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var scope = new DisposableScope();
             var first = scope.Capture(new DisposableAction(() => calls.Add(firstCall)));
-            scope.CaptureAsyncDisposable(new AsyncResource(async () =>
+            scope.Capture(new AsyncResource(async () =>
             {
                 calls.Add(start);
                 await gate.Task.WaitAsync(TimeSpan.FromSeconds(10));
@@ -67,7 +86,7 @@ namespace Acolyte.Tests.Collections
             var calls = new List<int>();
             await using (var scope = new DisposableScope())
             {
-                scope.CaptureAsyncDisposable(new AsyncResource(() =>
+                scope.Capture(new AsyncResource(() =>
                 {
                     calls.Add(success);
                     return ValueTask.CompletedTask;
@@ -77,17 +96,17 @@ namespace Acolyte.Tests.Collections
                     calls.Add(syncFailure);
                     throw new FormatException();
                 }));
-                scope.CaptureAsyncDisposable(new AsyncResource(() =>
+                scope.Capture(new AsyncResource(() =>
                 {
                     calls.Add(canceled);
                     return ValueTask.FromCanceled(new CancellationToken(canceled: true));
                 }));
-                scope.CaptureAsyncDisposable(new AsyncResource(() =>
+                scope.Capture(new AsyncResource(() =>
                 {
                     calls.Add(faulted);
                     return ValueTask.FromException(new InvalidOperationException());
                 }));
-                scope.CaptureAsyncDisposable(new AsyncResource(() =>
+                scope.Capture(new AsyncResource(() =>
                 {
                     calls.Add(thrown);
                     throw new NotSupportedException();
@@ -105,8 +124,7 @@ namespace Acolyte.Tests.Collections
             var target = new DisposableScope();
             var item = new DualResource(calls);
             Assert.Same(item, source.Capture(item));
-            source.CaptureAsyncDisposable(item);
-            Assert.Null(source.CaptureAsyncDisposable<AsyncResource>(null));
+            Assert.Same(item, source.Capture<IAsyncDisposable>(item));
             Assert.Null(source.Capture<DisposableAction>(null));
 
             Assert.False(source.TryRelease(new DualResource(calls)));
@@ -125,7 +143,7 @@ namespace Acolyte.Tests.Collections
         {
             var calls = new List<string>();
             var scope = new DisposableScope();
-            scope.CaptureAsyncDisposable(new AsyncResource(() =>
+            scope.Capture(new AsyncResource(() =>
             {
                 calls.Add(AsyncCall);
                 return ValueTask.CompletedTask;
@@ -145,7 +163,7 @@ namespace Acolyte.Tests.Collections
         {
             int calls = 0;
             var scope = new DisposableScope();
-            var item = scope.CaptureAsyncDisposable(new AsyncResource(() =>
+            var item = scope.Capture(new AsyncResource(() =>
             {
                 ++calls;
                 return ValueTask.CompletedTask;
@@ -155,7 +173,7 @@ namespace Acolyte.Tests.Collections
             Assert.Equal(0, calls);
             await scope.DisposeAsync();
             Assert.Equal(1, calls);
-            Assert.Throws<ObjectDisposedException>(() => scope.CaptureAsyncDisposable(item));
+            Assert.Throws<ObjectDisposedException>(() => scope.Capture(item));
         }
 
         [Fact]
@@ -163,7 +181,7 @@ namespace Acolyte.Tests.Collections
         {
             var scope = new DisposableScope();
             int calls = 0;
-            var resource = scope.CaptureAsyncDisposable(new AsyncResource(() =>
+            var resource = scope.Capture(new AsyncResource(() =>
             {
                 ++calls;
                 return ValueTask.FromException(new FormatException());
@@ -181,7 +199,7 @@ namespace Acolyte.Tests.Collections
         {
             using var scope = new DisposableScope();
             int calls = 0;
-            IAsyncDisposable item = scope.CaptureAsyncDisposable(new AsyncResource(() =>
+            AsyncResource item = scope.Capture(new AsyncResource(() =>
             {
                 ++calls;
                 return ValueTask.CompletedTask;
@@ -202,7 +220,7 @@ namespace Acolyte.Tests.Collections
             int calls = 0;
             scope.Capture(new DisposableAction(() => throw first));
             scope.Capture(new DisposableAction(() => ++calls));
-            scope.CaptureAsyncDisposable(new AsyncResource(() => ValueTask.FromException(last)));
+            scope.Capture(new AsyncResource(() => ValueTask.FromException(last)));
 
             var error = await Assert.ThrowsAsync<AggregateException>(() => scope.DisposeAsync().AsTask());
 

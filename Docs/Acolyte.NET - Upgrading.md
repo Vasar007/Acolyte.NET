@@ -9,8 +9,9 @@ After you update the packages, rebuild all projects that use them.
 
 ## Resource scopes in 4.1
 
-Use `DisposableScope` for both `using` and `await using`. Register synchronous resources with `Capture`
-and asynchronous resources with `CaptureAsyncDisposable`. Both calls return the original resource.
+Import `Acolyte.Collections` to use `scope.Capture(resource)` for both `IDisposable` and `IAsyncDisposable`.
+The extension for `IAsyncDisposable` registers the resource immediately and returns it with its original type.
+Only cleanup can require `await`.
 Use `TryRelease` to take ownership without disposal, or `TryDispose` and `TryDisposeAsync` for immediate cleanup.
 
 Use `await using` for mixed resources. It prefers `DisposeAsync` for a resource with both interfaces.

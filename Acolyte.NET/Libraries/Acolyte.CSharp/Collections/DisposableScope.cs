@@ -66,22 +66,10 @@ namespace Acolyte.Collections
             return disposable;
         }
 
-        /// <summary>
-        /// Registers an asynchronous resource. Registration itself is synchronous.
-        /// </summary>
-        /// <typeparam name="T">The resource type.</typeparam>
-        /// <param name="disposable">The resource to register. The scope skips null values.</param>
-        /// <returns>The original argument.</returns>
-        /// <exception cref="ObjectDisposedException">A non-null resource arrived after disposal started.</exception>
-        [return: NotNullIfNotNull(nameof(disposable))]
-        public T? CaptureAsyncDisposable<T>(T? disposable)
-            where T : IAsyncDisposable
+        internal void Register(IAsyncDisposable disposable)
         {
-            if (disposable is null) return disposable;
-
             Resources.Add(disposable);
             if (disposable is not IDisposable) _mayRequireAsync = true;
-            return disposable;
         }
 
         /// <summary>
