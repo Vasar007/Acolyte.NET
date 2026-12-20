@@ -10,11 +10,12 @@ namespace Acolyte.Collections
     /// Tracks resources and disposes them in reverse order when the scope ends.
     /// </summary>
     /// <remarks>
-    /// Use <see cref="ReleaseAll" /> to keep the resources alive after the scope ends.
+    /// Use <see cref="TryRelease" /> to take one resource or <see cref="ReleaseAll" /> to take them all.
+    /// Use the scope from one thread at a time. Register resources only before disposal starts.
     /// </remarks>
     public sealed class DisposableScope : Disposable
     {
-        private readonly Stack<IDisposable?> _disposables;
+        private List<IDisposable?> _disposables;
 
 
         /// <summary>
@@ -35,7 +36,7 @@ namespace Acolyte.Collections
         public DisposableScope(
             int capacity)
         {
-            _disposables = new Stack<IDisposable?>(capacity);
+            _disposables = new List<IDisposable?>(capacity);
         }
 
         /// <summary>
@@ -48,7 +49,7 @@ namespace Acolyte.Collections
         public T? Capture<T>(T? disposable)
             where T : IDisposable
         {
-            _disposables.Push(disposable);
+            _disposables.Add(disposable);
             return disposable;
         }
 
@@ -80,6 +81,38 @@ namespace Acolyte.Collections
         }
 
         /// <summary>
+        /// Transfers ownership of a resource to the caller without disposing it.
+        /// </summary>
+        /// <param name="disposable">The same instance passed to <see cref="Capture{T}" />.</param>
+        /// <returns>
+        /// <see langword="true" /> if the scope removed all registrations of this instance.
+        /// Returns <see langword="false" /> for a null or unknown resource or a closed scope.
+        /// </returns>
+        /// <remarks>For a value type, capture and release the same boxed instance.</remarks>
+        public bool TryRelease([NotNullWhen(true)] IDisposable? disposable)
+        {
+            if (Disposed || disposable is null) return false;
+
+            return _disposables.RemoveAll(item => ReferenceEquals(item, disposable)) != 0;
+        }
+
+        /// <summary>
+        /// Removes a resource from the scope and disposes it once.
+        /// </summary>
+        /// <param name="disposable">The instance to release.</param>
+        /// <returns>The result of <see cref="TryRelease" />.</returns>
+        /// <remarks>
+        /// If disposal throws, the exception reaches the caller. The scope does not retry disposal.
+        /// </remarks>
+        public bool TryDispose(IDisposable? disposable)
+        {
+            if (!TryRelease(disposable)) return false;
+
+            disposable.Dispose();
+            return true;
+        }
+
+        /// <summary>
         /// Removes all resources from the scope without disposing them.
         /// </summary>
         public void ReleaseAll()
@@ -107,10 +140,12 @@ namespace Acolyte.Collections
         /// </summary>
         protected override void DisposeInternal()
         {
-
-            foreach (IDisposable? disposable in _disposables)
+            // A callback can call ReleaseAll while disposal is in progress.
+            List<IDisposable?> pending = _disposables;
+            _disposables = [];
+            for (int i = pending.Count - 1; i >= 0; --i)
             {
-                disposable.DisposeSafe();
+                pending[i].DisposeSafe();
             }
         }
 
