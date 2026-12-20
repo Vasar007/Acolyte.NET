@@ -12,6 +12,10 @@ namespace Acolyte.Collections.Concurrent
     /// Removes expired entries on the next access to the dictionary.
     /// Each scan compares creation times with the time at the start of the scan.
     /// </summary>
+    /// <remarks>
+    /// Every entry needs a creation time. The dictionary rejects null value arguments even on a hit.
+    /// A factory that returns <see langword="null" /> causes an <see cref="InvalidOperationException" />.
+    /// </remarks>
     /// <typeparam name="TKey">The type of the keys in the dictionary.</typeparam>
     /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
     public class TimeBasedConcurrentDictionary<TKey, TValue> :
@@ -70,7 +74,7 @@ namespace Acolyte.Collections.Concurrent
         /// <param name="key">The key to read or update.</param>
         /// <returns>The value for <paramref name="key" />.</returns>
         /// <exception cref="ArgumentNullException">
-        /// <paramref name="key" /> is <see langword="null" />.
+        /// The key or the assigned value is <see langword="null" />.
         /// </exception>
         /// <exception cref="KeyNotFoundException">
         /// A read found no entry for <paramref name="key" /> after cleanup.
@@ -88,7 +92,7 @@ namespace Acolyte.Collections.Concurrent
                 CleanupExpiredObjects();
                 lock (_mutationLock)
                 {
-                    _dictionary[key] = value;
+                    _dictionary[key] = value.ThrowIfNullValue();
                     ++_revision;
                 }
             }
@@ -192,7 +196,7 @@ namespace Acolyte.Collections.Concurrent
                 CleanupExpiredObjects();
                 lock (_mutationLock)
                 {
-                    ((IDictionary) _dictionary)[key] = value;
+                    ((IDictionary) _dictionary)[key] = value.ThrowIfNull();
                     ++_revision;
                 }
             }
@@ -223,6 +227,7 @@ namespace Acolyte.Collections.Concurrent
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(collection);
+            ValidateInitialValues(nameof(collection));
         }
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.ConcurrentDictionary(IEqualityComparer{TKey})" />
@@ -249,6 +254,7 @@ namespace Acolyte.Collections.Concurrent
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(collection, comparer);
+            ValidateInitialValues(nameof(collection));
         }
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.ConcurrentDictionary(int, int)" />
@@ -279,6 +285,7 @@ namespace Acolyte.Collections.Concurrent
 
             _lifeTime = lifeTime;
             _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, collection, comparer);
+            ValidateInitialValues(nameof(collection));
         }
 
         /// <inheritdoc cref="ConcurrentDictionary{TKey, TValue}.ConcurrentDictionary(int, int, IEqualityComparer{TKey})" />
@@ -299,13 +306,32 @@ namespace Acolyte.Collections.Concurrent
 
         #endregion
 
+        private void ValidateInitialValues(string paramName)
+        {
+            if (default(TValue) is not null) return;
+
+            // Keep the source count available to the constructor and consume the source only once.
+            foreach (var entry in _dictionary)
+            {
+                if (entry.Value is null)
+                    throw new ArgumentException("An entry has a null value.", paramName);
+            }
+        }
+
+        private static TValue RequireFactoryResult(TValue value)
+        {
+            return value is null
+                ? throw new InvalidOperationException("The entry factory returned null.")
+                : value;
+        }
+
         #region IConcurrentDictionary<TKey, TValue> Implementation
 
         /// <inheritdoc />
         public TValue AddOrUpdate([DisallowNull] TKey key, TValue addValue,
             Func<TKey, TValue, TValue> updateValueFactory)
         {
-            return AddOrUpdateCore(key, addValue, null, updateValueFactory);
+            return AddOrUpdateCore(key, addValue.ThrowIfNullValue(), null, updateValueFactory);
         }
 
         /// <inheritdoc />
@@ -344,12 +370,12 @@ namespace Acolyte.Collections.Concurrent
             {
                 if (_dictionary.TryGetValue(key, out var current))
                 {
-                    TValue updated = updateValueFactory(key, current, factoryArgument);
+                    TValue updated = RequireFactoryResult(updateValueFactory(key, current, factoryArgument));
                     if (TryUpdateCore(key, updated, current, fromFactory: true)) return updated;
                 }
                 else
                 {
-                    TValue added = addValueFactory(key, factoryArgument);
+                    TValue added = RequireFactoryResult(addValueFactory(key, factoryArgument));
                     if (_dictionary.TryAdd(key, added)) return added;
                 }
             }
@@ -371,14 +397,15 @@ namespace Acolyte.Collections.Concurrent
         public TValue GetOrAdd([DisallowNull] TKey key, TValue value)
         {
             CleanupExpiredObjects();
-            return _dictionary.GetOrAdd(key, value);
+            return _dictionary.GetOrAdd(key, value.ThrowIfNullValue());
         }
 
         /// <inheritdoc />
         public TValue GetOrAdd([DisallowNull] TKey key, Func<TKey, TValue> valueFactory)
         {
             CleanupExpiredObjects();
-            return _dictionary.GetOrAdd(key, valueFactory);
+            valueFactory.ThrowIfNull();
+            return _dictionary.GetOrAdd(key, static (k, factory) => RequireFactoryResult(factory(k)), valueFactory);
         }
 
         /// <inheritdoc />
@@ -386,14 +413,21 @@ namespace Acolyte.Collections.Concurrent
             TArg factoryArgument)
         {
             CleanupExpiredObjects();
-            return _dictionary.GetOrAdd(key, valueFactory, factoryArgument);
+            valueFactory.ThrowIfNull();
+            return _dictionary.GetOrAdd(
+                key,
+                static (k, state) => RequireFactoryResult(state.Factory(k, state.Argument)),
+                new FactoryState<TArg>(valueFactory, factoryArgument)
+            );
         }
+
+        private readonly record struct FactoryState<TArg>(Func<TKey, TArg, TValue> Factory, TArg Argument);
 
         /// <inheritdoc />
         public bool TryAdd([DisallowNull] TKey key, TValue value)
         {
             CleanupExpiredObjects();
-            return _dictionary.TryAdd(key, value);
+            return _dictionary.TryAdd(key, value.ThrowIfNullValue());
         }
 
         /// <inheritdoc />
@@ -412,7 +446,7 @@ namespace Acolyte.Collections.Concurrent
         public bool TryUpdate([DisallowNull] TKey key, TValue newValue, TValue comparisonValue)
         {
             CleanupExpiredObjects();
-            return TryUpdateCore(key, newValue, comparisonValue, fromFactory: false);
+            return TryUpdateCore(key, newValue.ThrowIfNullValue(), comparisonValue, fromFactory: false);
         }
 
         private bool TryUpdateCore(TKey key, TValue newValue, TValue comparisonValue, bool fromFactory)
@@ -451,6 +485,7 @@ namespace Acolyte.Collections.Concurrent
         void ICollection<KeyValuePair<TKey, TValue>>.Add(KeyValuePair<TKey, TValue> item)
         {
             CleanupExpiredObjects();
+            if (item.Value is null) throw new ArgumentException("An entry has a null value.", nameof(item));
             ((ICollection<KeyValuePair<TKey, TValue>>) _dictionary).Add(item);
         }
 
@@ -510,7 +545,7 @@ namespace Acolyte.Collections.Concurrent
         void IDictionary<TKey, TValue>.Add([DisallowNull] TKey key, TValue value)
         {
             CleanupExpiredObjects();
-            ((IDictionary<TKey, TValue>) _dictionary).Add(key, value);
+            ((IDictionary<TKey, TValue>) _dictionary).Add(key, value.ThrowIfNullValue());
         }
 
         /// <inheritdoc />
@@ -527,7 +562,7 @@ namespace Acolyte.Collections.Concurrent
         void IDictionary.Add([DisallowNull] object key, object? value)
         {
             CleanupExpiredObjects();
-            ((IDictionary) _dictionary).Add(key, value);
+            ((IDictionary) _dictionary).Add(key, value.ThrowIfNull());
         }
 
         /// <inheritdoc />
