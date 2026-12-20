@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using Acolyte.Basic.Laziness;
+using Acolyte.Collections;
 
 namespace Acolyte.Basic.Disposal
 {
@@ -10,6 +11,23 @@ namespace Acolyte.Basic.Disposal
     /// </summary>
     public static class DisposableExtensions
     {
+        // Keep synchronous calls unambiguous now that DisposableScope implements both interfaces.
+        /// <summary>
+        /// Attempts synchronous cleanup. For an async-only resource, the scope stays open.
+        /// Use <c>await using</c> for a scope that owns asynchronous resources.
+        /// </summary>
+        /// <param name="self">The scope to dispose, or null to skip cleanup.</param>
+        public static void DisposeSafe(this DisposableScope? self) => DisposeSafe((IDisposable?) self);
+
+        /// <inheritdoc cref="DisposeSafe{T}(Lazy{T})" />
+        public static void DisposeSafe(this Lazy<DisposableScope?>? self) => DisposeSafe<DisposableScope>(self);
+
+        /// <inheritdoc cref="DisposeSafe{T}(ResetableLazy{T})" />
+        public static void DisposeSafe(this ResetableLazy<DisposableScope?>? self) => DisposeSafe<DisposableScope>(self);
+
+        /// <inheritdoc cref="DisposeSafe(IEnumerable{IDisposable})" />
+        public static void DisposeSafe(this IEnumerable<DisposableScope?>? self) => DisposeSafe((IEnumerable<IDisposable?>?) self);
+
         /// <summary>
         /// Disposes the resource and reports disposal exceptions as trace warnings.
         /// </summary>
