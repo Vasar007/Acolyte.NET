@@ -91,6 +91,27 @@ namespace Acolyte.Tests.Collections
             Assert.Equal(1, calls);
         }
 
+        [Fact]
+        public void TryRelease_InterleavedRegistrations_PreservesTheOtherResourcesInOrder()
+        {
+            var calls = new List<int>();
+            using var scope = new DisposableScope();
+            var released = new Resource(() => calls.Add(0));
+            scope.Capture(released);
+            scope.Capture(new Resource(() => calls.Add(1)));
+            scope.Capture<Resource>(null);
+            scope.Capture(released);
+            scope.Capture(new Resource(() => calls.Add(2)));
+            scope.Capture(new Resource(() => calls.Add(3)));
+            scope.Capture(released);
+
+            Assert.True(scope.TryRelease(released));
+            Assert.False(scope.TryRelease(released));
+            scope.Dispose();
+
+            Assert.Equal(new[] { 3, 2, 1 }, calls);
+        }
+
         private sealed record Resource(Action OnDispose) : IDisposable
         {
             public void Dispose() => OnDispose();
