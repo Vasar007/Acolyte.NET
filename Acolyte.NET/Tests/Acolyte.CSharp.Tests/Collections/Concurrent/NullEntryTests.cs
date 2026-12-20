@@ -48,6 +48,41 @@ public sealed class NullEntryTests
     }
 
     [Fact]
+    public void Constructor_CopiesValidDictionaryEntries()
+    {
+        var clock = _fixture.Dictionary.TimeProvider;
+        var items = new Dictionary<string, Entry>
+        {
+            ["first"] = new Entry(_fixture.Now, Key),
+            ["second"] = new Entry(_fixture.Now, Other),
+            ["third"] = new Entry(_fixture.Now, Key)
+        };
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var plain = new TimeBasedConcurrentDictionary<string, Entry>(Lifetime, items) { TimeProvider = clock };
+        var custom = new TimeBasedConcurrentDictionary<string, Entry>(Lifetime, items, comparer)
+        {
+            TimeProvider = clock
+        };
+        var concurrent = new TimeBasedConcurrentDictionary<string, Entry>(Lifetime, 1, items, comparer)
+        {
+            TimeProvider = clock
+        };
+
+        foreach (var copy in new[] { plain, custom, concurrent })
+        {
+            Assert.Equal(items.Count, copy.Count);
+            foreach (var pair in items)
+            {
+                Assert.Same(pair.Value, copy[pair.Key]);
+            }
+        }
+
+        Assert.False(plain.ContainsKey("FIRST"));
+        Assert.Same(items["first"], custom["FIRST"]);
+        Assert.Same(items["first"], concurrent["FIRST"]);
+    }
+
+    [Fact]
     public void Constructor_RejectsNullBetweenValidDictionaryEntries()
     {
         var valid = new Entry(_fixture.Now, Key);
