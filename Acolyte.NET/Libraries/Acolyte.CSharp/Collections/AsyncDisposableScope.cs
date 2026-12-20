@@ -59,7 +59,7 @@ namespace Acolyte.Collections
         {
             if (_disposed || disposable is null) return false;
 
-            return _resources.RemoveAll(item => ReferenceEquals(item, disposable)) != 0;
+            return ScopeResources.RemoveInstance(_resources, disposable);
         }
 
         /// <summary>
