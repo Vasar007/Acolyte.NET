@@ -43,8 +43,8 @@ public sealed class ScopeFailureTests
     {
         int calls = 0;
         var failure = new BrokenResource();
-        await using var scope = new AsyncDisposableScope();
-        scope.CaptureSync(new DisposableAction(() => ++calls));
+        await using var scope = new DisposableScope();
+        scope.Capture(new DisposableAction(() => ++calls));
         scope.Capture(failure);
 
         await scope.DisposeAsync();

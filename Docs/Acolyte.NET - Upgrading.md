@@ -3,8 +3,29 @@
 Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
+- [Resource scopes in 4.1](#resource-scopes-in-41)
 - [Upgrade to version 4](#upgrade-to-version-4)
 - [Upgrade to version 3](#upgrade-to-version-3)
+
+## Resource scopes in 4.1
+
+Use `DisposableScope` for both `using` and `await using`. Register synchronous resources with `Capture`
+and asynchronous resources with `CaptureAsyncDisposable`. Both calls return the original resource.
+Use `TryRelease` to take ownership without disposal, or `TryDispose` and `TryDisposeAsync` for immediate cleanup.
+
+Use `await using` for mixed resources. It prefers `DisposeAsync` for a resource with both interfaces.
+Synchronous disposal calls `Dispose` on such a resource. For example, an `AsyncDisposableAction` needs
+asynchronous disposal to run its callback. If any resource supports only asynchronous disposal,
+`Dispose` throws before cleanup. The scope stays open for `DisposeAsync`.
+
+The scope reports failures through trace warnings by default. Set `ThrowOnError = true` to receive
+the original exception or an `AggregateException` after all cleanup attempts.
+Register resources before disposal begins. A late registration of a non-null resource now throws
+`ObjectDisposedException` instead of leaving it outside cleanup.
+
+`scope.DisposeSafe()` still means synchronous disposal. For asynchronous cleanup with tracing,
+use `await ((IAsyncDisposable)scope).DisposeSafe()`. If an explicit call such as
+`lazy.DisposeSafe<DisposableScope>()` becomes ambiguous, use `lazy.DisposeSafe()` for synchronous cleanup.
 
 ## Upgrade to version 4
 

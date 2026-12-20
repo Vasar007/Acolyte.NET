@@ -25,6 +25,8 @@ dotnet run -c Release --project Acolyte.Benchmarks -- --filter "*ScopeBenchmarks
 
 - Scope cases create a scope, register existing resources and dispose the scope. A release targets the middle item.
   Async callbacks complete inline. These cases measure the cost of the scope without I/O.
+- Use `"*ScopeStorageBenchmarks*"` to compare a list and an immutable list in isolation.
+  Both cases reuse the same predicate and check the order of the remaining entries. They exclude disposal callbacks.
 - Expiry cases read or update an existing key. All entries stay live. Each operation includes the expiry scan.
 - Use `"*ConstructionBenchmarks*"` to measure a copy from a dictionary of known size. Setup creates the source.
 - Transition cases measure a pair of flag changes, a cached read or a reset followed by a read.
