@@ -323,17 +323,33 @@ namespace Acolyte.Collections.Concurrent
             key.ThrowIfNullValue();
             updateValueFactory.ThrowIfNull();
 
+            return ApplyUpdate(
+                key,
+                static (k, state) => state.Add is null ? state.Value : state.Add(k),
+                static (k, current, state) => state.Update(k, current),
+                new UpdateState(addValue, addValueFactory, updateValueFactory)
+            );
+        }
+
+        private readonly record struct UpdateState(
+            TValue Value,
+            Func<TKey, TValue>? Add,
+            Func<TKey, TValue, TValue> Update);
+
+        private TValue ApplyUpdate<TArg>(TKey key, Func<TKey, TArg, TValue> addValueFactory,
+            Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument)
+        {
             // Factories can block or call back into this dictionary. Run them outside the lock.
             while (true)
             {
                 if (_dictionary.TryGetValue(key, out var current))
                 {
-                    TValue updated = updateValueFactory(key, current);
+                    TValue updated = updateValueFactory(key, current, factoryArgument);
                     if (TryUpdateCore(key, updated, current, fromFactory: true)) return updated;
                 }
                 else
                 {
-                    TValue added = addValueFactory is null ? addValue : addValueFactory(key);
+                    TValue added = addValueFactory(key, factoryArgument);
                     if (_dictionary.TryAdd(key, added)) return added;
                 }
             }
@@ -346,11 +362,9 @@ namespace Acolyte.Collections.Concurrent
         {
             addValueFactory.ThrowIfNull();
             updateValueFactory.ThrowIfNull();
-            return AddOrUpdate(
-                key,
-                k => addValueFactory(k, factoryArgument),
-                (k, current) => updateValueFactory(k, current, factoryArgument)
-            );
+            CleanupExpiredObjects();
+            key.ThrowIfNullValue();
+            return ApplyUpdate(key, addValueFactory, updateValueFactory, factoryArgument);
         }
 
         /// <inheritdoc />

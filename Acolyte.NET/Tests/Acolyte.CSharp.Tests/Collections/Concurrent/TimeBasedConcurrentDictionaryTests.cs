@@ -177,6 +177,49 @@ namespace Acolyte.Tests.Collections.Concurrent
         #region AddOrUpdate Tests
 
         [Fact]
+        public void AddOrUpdate_ArgumentReachesBothFactoriesAndTheRetry()
+        {
+            var dictionary = _fixture.Dictionary;
+            var initial = new Entry(_fixture.Now, EntryId);
+            var replacement = new Entry(_fixture.Now, EntryId);
+            var final = new Entry(_fixture.Now, OtherEntryId);
+            int calls = 0;
+
+            var added = dictionary.AddOrUpdate(
+                Key,
+                static (_, entry) => entry,
+                static (_, _, _) => throw new InvalidOperationException(),
+                initial
+            );
+            var updated = dictionary.AddOrUpdate(
+                Key,
+                static (_, _) => throw new InvalidOperationException(),
+                (key, current, argument) =>
+                {
+                    Assert.Equal(Key, key);
+                    Assert.Same(final, argument);
+                    if (++calls == 1)
+                    {
+                        Assert.Same(initial, current);
+                        dictionary[key] = replacement;
+                    }
+                    else
+                    {
+                        Assert.Same(replacement, current);
+                    }
+
+                    return argument;
+                },
+                final
+            );
+
+            Assert.Same(initial, added);
+            Assert.Equal(2, calls);
+            Assert.Same(final, updated);
+            Assert.Same(final, dictionary[Key]);
+        }
+
+        [Fact]
         public void AddOrUpdate_EqualReplacementDuringFactory_PreservesTheRefresh()
         {
             // Arrange.
