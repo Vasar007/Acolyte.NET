@@ -9,6 +9,8 @@ namespace Acolyte.Tests.Basic.Laziness
 {
     public sealed class ResetableLazyTests
     {
+        private const int SampleValue = 42;
+
         public ResetableLazyTests()
         {
         }
@@ -71,10 +73,9 @@ namespace Acolyte.Tests.Basic.Laziness
         [InlineData(LazyThreadSafetyMode.ExecutionAndPublication)]
         public void Value_CachesFactoryFailureUntilReset(LazyThreadSafetyMode mode)
         {
-            const int created = 42;
             int calls = 0;
             var lazy = new ResetableLazy<int>(() =>
-                ++calls == 1 ? throw new FormatException() : created, mode);
+                ++calls == 1 ? throw new FormatException() : SampleValue, mode);
 
             var failure = Assert.Throws<FormatException>(() => lazy.Value);
             Assert.Same(failure, Assert.Throws<FormatException>(() => lazy.Value));
@@ -83,24 +84,24 @@ namespace Acolyte.Tests.Basic.Laziness
 
             lazy.Reset();
 
-            Assert.Equal(created, lazy.Value);
+            Assert.Equal(SampleValue, lazy.Value);
             Assert.Equal(2, calls);
         }
 
         [Fact]
         public void Value_RetriesCancellationOnlyOncePerRead()
         {
-            const int created = 42;
+            const int successfulAttempt = 3;
             int calls = 0;
             var lazy = new ResetableLazy<int>(() =>
-                ++calls < 3 ? throw new OperationCanceledException() : created);
+                ++calls < successfulAttempt ? throw new OperationCanceledException() : SampleValue);
 
             Assert.Throws<OperationCanceledException>(() => lazy.Value);
             Assert.Equal(2, calls);
             Assert.False(lazy.IsValueCreated);
 
-            Assert.Equal(created, lazy.Value);
-            Assert.Equal(3, calls);
+            Assert.Equal(SampleValue, lazy.Value);
+            Assert.Equal(successfulAttempt, calls);
         }
 
         [Fact]
@@ -134,12 +135,12 @@ namespace Acolyte.Tests.Basic.Laziness
             lazy.Reset();
             Assert.Null(disposed);
             Assert.Equal(0, calls);
-            lazy.Value = 42;
-            Assert.Equal(42, validated);
-            Assert.Equal(42, lazy.Value);
+            lazy.Value = SampleValue;
+            Assert.Equal(SampleValue, validated);
+            Assert.Equal(SampleValue, lazy.Value);
             lazy.Reset();
 
-            Assert.Equal(42, disposed);
+            Assert.Equal(SampleValue, disposed);
             Assert.False(lazy.IsValueCreated);
             Assert.Equal(1, lazy.Value);
             Assert.Equal(1, lazy.Value);

@@ -13,6 +13,8 @@ namespace Acolyte.Tests.Collections.Concurrent
         private const int OtherKey = 2;
         private const int EntryId = 1;
         private const int OtherEntryId = 2;
+        private const int CallsAfterRetry = 2;
+        private static readonly TimeSpan OneTick = TimeSpan.FromTicks(1);
 
         private readonly ExpirationFixture _fixture;
 
@@ -56,7 +58,7 @@ namespace Acolyte.Tests.Collections.Concurrent
             Assert.True(dictionary.TryGetValue(Key, out var current));
             Assert.Same(entry, current);
 
-            _fixture.Advance(TimeSpan.FromTicks(1));
+            _fixture.Advance(OneTick);
             Assert.False(dictionary.TryGetValue(Key, out _));
         }
 
@@ -71,7 +73,7 @@ namespace Acolyte.Tests.Collections.Concurrent
             expired.OnExpirationCheck(ExpirationCheck.BeforeRemoval, () =>
             {
                 dictionary[Key] = replacement;
-                _fixture.Advance(TimeSpan.FromTicks(1));
+                _fixture.Advance(OneTick);
             });
 
             // Act.
@@ -117,8 +119,8 @@ namespace Acolyte.Tests.Collections.Concurrent
             dictionary[Key] = first;
             dictionary[OtherKey] = second;
             _fixture.Advance(dictionary.LifeTime);
-            first.OnExpirationCheck(ExpirationCheck.CleanupScan, () => _fixture.Advance(TimeSpan.FromTicks(1)));
-            second.OnExpirationCheck(ExpirationCheck.CleanupScan, () => _fixture.Advance(TimeSpan.FromTicks(1)));
+            first.OnExpirationCheck(ExpirationCheck.CleanupScan, () => _fixture.Advance(OneTick));
+            second.OnExpirationCheck(ExpirationCheck.CleanupScan, () => _fixture.Advance(OneTick));
 
             // Act.
             int count = dictionary.Count;
@@ -214,7 +216,7 @@ namespace Acolyte.Tests.Collections.Concurrent
             );
 
             Assert.Same(initial, added);
-            Assert.Equal(2, calls);
+            Assert.Equal(CallsAfterRetry, calls);
             Assert.Same(final, updated);
             Assert.Same(final, dictionary[Key]);
         }
@@ -298,7 +300,7 @@ namespace Acolyte.Tests.Collections.Concurrent
                 }
                 else
                 {
-                    Assert.Equal(2, factoryCalls);
+                    Assert.Equal(CallsAfterRetry, factoryCalls);
                     Assert.Same(fresh, current);
                 }
 
@@ -313,7 +315,7 @@ namespace Acolyte.Tests.Collections.Concurrent
 
             // Assert.
             Assert.Same(fresh, result);
-            Assert.Equal(2, factoryCalls);
+            Assert.Equal(CallsAfterRetry, factoryCalls);
             Assert.Same(fresh, dictionary[Key]);
         }
 
