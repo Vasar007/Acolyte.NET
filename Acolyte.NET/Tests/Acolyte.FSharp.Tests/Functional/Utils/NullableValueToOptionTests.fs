@@ -5,7 +5,6 @@ open Acolyte.Functional
 open Acolyte.Functional.Tests.Helpers
 open Acolyte.Tests.Cases.Parameterized
 open Acolyte.Tests.Creators
-open FsUnit.Xunit
 open Xunit
 
 
@@ -14,12 +13,7 @@ open Xunit
 /// region: Private Methods
 
 let customEquals (expected: Nullable<'T>) (actual: option<'T>) =
-    if expected.HasValue then
-        actual.IsSome |> should be True
-        actual.Value |> should equal expected.Value
-    else
-        actual |> should be Null
-        actual.IsNone |> should be True
+    Assert.Equal<'T option>(Option.ofNullable expected, actual)
 
 /// endregion
 

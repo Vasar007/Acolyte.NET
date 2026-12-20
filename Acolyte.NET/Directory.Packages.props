@@ -6,8 +6,7 @@
     <PackageVersion Include="FSharp.Core" Version="11.0.102" />
     <!-- Keep the F# 8 library compatible with the FSharp.Core version in .NET 10 SDKs. -->
     <PackageVersion Update="FSharp.Core" Version="8.0.403" Condition="'$(MSBuildProjectName)' == 'Acolyte.FSharp'" />
-    <!-- FsUnit 7 and 8 require xUnit v3. -->
-    <PackageVersion Include="FsUnit.xUnit" Version="[6.0.1]" />
+    <PackageVersion Include="FsUnit.xUnit" Version="8.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />
@@ -15,6 +14,7 @@
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.assert" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
   </ItemGroup>
 
 </Project>
