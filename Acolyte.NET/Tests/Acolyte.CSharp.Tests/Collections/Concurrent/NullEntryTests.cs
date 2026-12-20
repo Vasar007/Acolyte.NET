@@ -12,6 +12,10 @@ public sealed class NullEntryTests
 {
     private const int Key = 1;
     private const int Other = 2;
+    private const string CollectionParameter = "collection";
+    private const string ValueParameter = "value";
+    private const string AddValueParameter = "addValue";
+    private const string NewValueParameter = "newValue";
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
 
     private readonly ExpirationFixture _fixture = new(Lifetime, TimeSpan.FromDays(1));
@@ -27,7 +31,7 @@ public sealed class NullEntryTests
         var valid = new Entry(_fixture.Now, Key);
         dictionary[Key] = valid;
 
-        Assert.Throws<ArgumentNullException>("value", () => dictionary.TryAdd(Other, null!));
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => dictionary.TryAdd(Other, null!));
 
         Assert.False(dictionary.ContainsKey(Other));
         Assert.Same(valid, dictionary[Key]);
@@ -39,11 +43,11 @@ public sealed class NullEntryTests
         var items = new[] { KeyValuePair.Create(Key, (Entry) null!) };
         var comparer = EqualityComparer<int>.Default;
 
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items));
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items, comparer));
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, 1, items, comparer));
     }
 
@@ -51,9 +55,11 @@ public sealed class NullEntryTests
     public void Constructor_CopiesValidDictionaryEntries()
     {
         var clock = _fixture.Dictionary.TimeProvider;
+        const string firstKey = "first";
+        const string upperKey = "FIRST";
         var items = new Dictionary<string, Entry>
         {
-            ["first"] = new Entry(_fixture.Now, Key),
+            [firstKey] = new Entry(_fixture.Now, Key),
             ["second"] = new Entry(_fixture.Now, Other),
             ["third"] = new Entry(_fixture.Now, Key),
         };
@@ -77,9 +83,9 @@ public sealed class NullEntryTests
             }
         }
 
-        Assert.False(plain.ContainsKey("FIRST"));
-        Assert.Same(items["first"], custom["FIRST"]);
-        Assert.Same(items["first"], concurrent["FIRST"]);
+        Assert.False(plain.ContainsKey(upperKey));
+        Assert.Same(items[firstKey], custom[upperKey]);
+        Assert.Same(items[firstKey], concurrent[upperKey]);
     }
 
     [Fact]
@@ -89,11 +95,11 @@ public sealed class NullEntryTests
         var items = new Dictionary<int, Entry> { [Key] = valid, [Other] = null!, [3] = valid };
         var comparer = EqualityComparer<int>.Default;
 
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items));
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items, comparer));
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, 1, items, comparer));
     }
 
@@ -111,7 +117,7 @@ public sealed class NullEntryTests
             }
         );
 
-        Assert.Throws<ArgumentException>("collection", () =>
+        Assert.Throws<ArgumentException>(CollectionParameter, () =>
             new TimeBasedConcurrentDictionary<int, Entry>(Lifetime, items, comparer));
     }
 
@@ -157,10 +163,10 @@ public sealed class NullEntryTests
         IDictionary<int, Entry> typed = dictionary;
         ICollection<KeyValuePair<int, Entry>> pairs = dictionary;
 
-        Assert.Throws<ArgumentNullException>("value", () => untyped[Key] = null);
-        Assert.Throws<ArgumentNullException>("value", () => untyped.Add(Key, null));
-        Assert.Throws<ArgumentNullException>("value", () => typed[Key] = null!);
-        Assert.Throws<ArgumentNullException>("value", () => typed.Add(Key, null!));
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => untyped[Key] = null);
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => untyped.Add(Key, null));
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => typed[Key] = null!);
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => typed.Add(Key, null!));
         Assert.Throws<ArgumentException>("item", () => pairs.Add(new KeyValuePair<int, Entry>(Key, null!)));
 
         Assert.Empty(dictionary);
@@ -170,7 +176,7 @@ public sealed class NullEntryTests
     public void GetOrAdd_RejectsNullFactoryResultsAndSkipsTheFactoryOnHit()
     {
         var dictionary = _fixture.Dictionary;
-        Assert.Throws<ArgumentNullException>("value", () => dictionary.GetOrAdd(Key, (Entry) null!));
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => dictionary.GetOrAdd(Key, (Entry) null!));
         Assert.Throws<InvalidOperationException>(() => dictionary.GetOrAdd(Key, _ => null!));
         Assert.Throws<InvalidOperationException>(() => dictionary.GetOrAdd(Key, (_, _) => null!, Other));
 
@@ -187,10 +193,10 @@ public sealed class NullEntryTests
         var valid = new Entry(_fixture.Now, Key);
         dictionary[Key] = valid;
 
-        Assert.Throws<ArgumentNullException>("value", () => dictionary.GetOrAdd(Key, (Entry) null!));
-        Assert.Throws<ArgumentNullException>("value", () => dictionary.TryAdd(Key, null!));
-        Assert.Throws<ArgumentNullException>("addValue", () => dictionary.AddOrUpdate(Key, (Entry) null!, (_, v) => v));
-        Assert.Throws<ArgumentNullException>("newValue", () => dictionary.TryUpdate(Other, null!, valid));
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => dictionary.GetOrAdd(Key, (Entry) null!));
+        Assert.Throws<ArgumentNullException>(ValueParameter, () => dictionary.TryAdd(Key, null!));
+        Assert.Throws<ArgumentNullException>(AddValueParameter, () => dictionary.AddOrUpdate(Key, (Entry) null!, (_, v) => v));
+        Assert.Throws<ArgumentNullException>(NewValueParameter, () => dictionary.TryUpdate(Other, null!, valid));
 
         Assert.Same(valid, dictionary[Key]);
     }
@@ -200,12 +206,12 @@ public sealed class NullEntryTests
     {
         var dictionary = _fixture.Dictionary;
         var valid = new Entry(_fixture.Now, Key);
-        Assert.Throws<ArgumentNullException>("addValue", () => dictionary.AddOrUpdate(Key, (Entry) null!, (_, v) => v));
+        Assert.Throws<ArgumentNullException>(AddValueParameter, () => dictionary.AddOrUpdate(Key, (Entry) null!, (_, v) => v));
         Assert.Throws<InvalidOperationException>(() => dictionary.AddOrUpdate(Key, _ => null!, (_, v) => v));
         Assert.Throws<InvalidOperationException>(() => dictionary.AddOrUpdate(Key, (_, _) => null!, (_, v, _) => v, Other));
         dictionary[Key] = valid;
 
-        Assert.Throws<ArgumentNullException>("newValue", () => dictionary.TryUpdate(Key, null!, valid));
+        Assert.Throws<ArgumentNullException>(NewValueParameter, () => dictionary.TryUpdate(Key, null!, valid));
         Assert.Throws<InvalidOperationException>(() => dictionary.AddOrUpdate(Key, valid, (_, _) => null!));
         Assert.Throws<InvalidOperationException>(() => dictionary.AddOrUpdate(Key, (_, v) => v, (_, _, _) => null!, valid));
 
