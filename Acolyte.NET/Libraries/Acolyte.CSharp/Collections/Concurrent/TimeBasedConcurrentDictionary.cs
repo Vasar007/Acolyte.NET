@@ -30,6 +30,7 @@ namespace Acolyte.Collections.Concurrent
         #region Private Fields
 
         private readonly TimeSpan _lifeTime;
+        private readonly TimeProvider _timeProvider = TimeProvider.System;
 
         private readonly ConcurrentDictionary<TKey, TValue> _dictionary;
 
@@ -40,6 +41,16 @@ namespace Acolyte.Collections.Concurrent
         #endregion
 
         #region Public Properties
+
+        /// <summary>
+        /// Gets or initializes the clock for expiry scans. Defaults to <see cref="TimeProvider.System" />.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">The supplied clock is <see langword="null" />.</exception>
+        public TimeProvider TimeProvider
+        {
+            get => _timeProvider;
+            init => _timeProvider = value.ThrowIfNull();
+        }
 
         /// <summary>
         /// Gets the maximum age of an entry. Reading this property also removes expired entries.
@@ -564,7 +575,7 @@ namespace Acolyte.Collections.Concurrent
         /// </remarks>
         protected void CleanupExpiredObjects()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
             foreach (var kvp in _dictionary)
             {
                 if (now - kvp.Value.CreationTimeUtc > _lifeTime)
