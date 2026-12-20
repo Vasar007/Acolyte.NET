@@ -8,12 +8,12 @@ using Xunit;
 
 namespace Acolyte.Tests.Collections
 {
-    public sealed class AsyncDisposableScopeTests
+    public sealed class DisposableScopeAsyncTests
     {
         private const string AsyncCall = "async";
         private const string SyncCall = "sync";
 
-        public AsyncDisposableScopeTests()
+        public DisposableScopeAsyncTests()
         {
         }
 
