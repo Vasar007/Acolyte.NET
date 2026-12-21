@@ -378,7 +378,8 @@ namespace Acolyte.Basic.Randomness
         /// <paramref name="maxValue" /> is less or equal to <see cref="decimal.Zero" /> (0.0M).
         /// </exception>
         /// <remarks>
-        /// In a narrow interval, decimal rounding can make some values more likely than others.
+        /// If the interval contains few representable decimal values,
+        /// rounding can make some values more likely than others.
         /// The result is always less than <paramref name="maxValue" />.
         /// </remarks>
         public static decimal NextDecimal(this Random random, decimal maxValue)
@@ -405,7 +406,8 @@ namespace Acolyte.Basic.Randomness
         /// <paramref name="maxValue" /> is less or equal to <paramref name="minValue" />.
         /// </exception>
         /// <remarks>
-        /// In a narrow interval, decimal rounding can make some values more likely than others.
+        /// If the interval contains few representable decimal values,
+        /// rounding can make some values more likely than others.
         /// The result is always less than <paramref name="maxValue" />.
         /// </remarks>
         public static decimal NextDecimal(this Random random, decimal minValue, decimal maxValue)

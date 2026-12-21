@@ -18,3 +18,4 @@ var delay = random.NextTimeSpan(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5)
 The single argument sets the maximum and starts the range at zero.
 Use `StaticRandom.NextTimeSpan` for a shared generator.
 For integer ranges, use [Random.NextInt64](https://learn.microsoft.com/en-us/dotnet/api/system.random.nextint64?view=net-10.0).
+This .NET method accepts equal bounds and returns their common value.
