@@ -72,6 +72,24 @@ namespace Acolyte.Basic.Randomness
 
         #region Extended Random Methods
 
+        /// <inheritdoc cref="RandomExtensionMethods.NextTimeSpan(Random, TimeSpan)" />
+        public static TimeSpan NextTimeSpan(TimeSpan maxValue)
+        {
+            lock (_lock)
+            {
+                return _random.NextTimeSpan(maxValue);
+            }
+        }
+
+        /// <inheritdoc cref="RandomExtensionMethods.NextTimeSpan(Random, TimeSpan, TimeSpan)" />
+        public static TimeSpan NextTimeSpan(TimeSpan minValue, TimeSpan maxValue)
+        {
+            lock (_lock)
+            {
+                return _random.NextTimeSpan(minValue, maxValue);
+            }
+        }
+
         /// <inheritdoc cref="RandomExtensionMethods.NextInt64(Random, long, long)" />
         public static long NextInt64(long minValue, long maxValue)
         {
