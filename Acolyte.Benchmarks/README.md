@@ -41,6 +41,8 @@ Text inputs include clean, mixed and blank strings. Path cases make no file syst
 ## Resource ownership and concurrency
 
 Run the same cases against each revision. Use a separate output directory for each run.
+Match rows by method and parameters across the namespace change.
+In 4.1.0, `TransitionBenchmarks` also contains the three methods that now belong to `ResetableLazyBenchmarks`.
 For the 4.1 baseline, set `DOTNET_TieredCompilation=0` in the benchmark process.
 
 ```shell
