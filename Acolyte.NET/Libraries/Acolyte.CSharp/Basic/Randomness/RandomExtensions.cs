@@ -14,6 +14,32 @@ namespace Acolyte.Basic.Randomness
     public static class RandomExtensionMethods
     {
         /// <summary>
+        /// Returns a duration from zero up to but excluding <paramref name="maxValue" />.
+        /// A zero maximum returns zero.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The maximum is negative.
+        /// </exception>
+        public static TimeSpan NextTimeSpan(this Random random, TimeSpan maxValue)
+        {
+            random.ThrowIfNull();
+            return TimeSpan.FromTicks(random.NextInt64(maxValue.Ticks));
+        }
+
+        /// <summary>
+        /// Returns a duration in ticks from <paramref name="minValue" /> (inclusive)
+        /// to <paramref name="maxValue" /> (exclusive). Equal bounds return that value.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// The minimum exceeds the maximum.
+        /// </exception>
+        public static TimeSpan NextTimeSpan(this Random random, TimeSpan minValue, TimeSpan maxValue)
+        {
+            random.ThrowIfNull();
+            return TimeSpan.FromTicks(random.NextInt64(minValue.Ticks, maxValue.Ticks));
+        }
+
+        /// <summary>
         /// Returns a random long number from <paramref name="minValue" /> (inclusive) to
         /// <paramref name="maxValue" /> (exclusive).
         /// </summary>
