@@ -27,6 +27,11 @@ public static partial class ThrowsExtensions
     /// <exception cref="ArgumentOutOfRangeException">
     /// The <c>&lt;</c> comparison returns true.
     /// </exception>
+    /// <remarks>
+    /// If either operand is NaN, the value passes this guard. To reject NaN, first call
+    /// <see cref="ThrowIfNaN{T}" /> on each operand. To reject infinities too, use
+    /// <see cref="ThrowIfNotFinite{T}" />.
+    /// </remarks>
     public static T ThrowIfLessThan<T>(
         this T value,
         T minValue,
@@ -66,6 +71,11 @@ public static partial class ThrowsExtensions
     /// <exception cref="ArgumentOutOfRangeException">
     /// The <c>&lt;=</c> comparison returns true.
     /// </exception>
+    /// <remarks>
+    /// If either operand is NaN, the value passes this guard. To reject NaN, first call
+    /// <see cref="ThrowIfNaN{T}" /> on each operand. To reject infinities too, use
+    /// <see cref="ThrowIfNotFinite{T}" />.
+    /// </remarks>
     public static T ThrowIfLessThanOrEqual<T>(
         this T value,
         T minValue,

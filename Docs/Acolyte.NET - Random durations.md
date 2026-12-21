@@ -1,5 +1,7 @@
 # Random durations
 
+`NextTimeSpan` requires Acolyte.CSharp 4.2 or later.
+
 Use `NextTimeSpan` in `Acolyte.Basic.Randomness` to choose a delay in ticks.
 The lower bound is inclusive. The upper bound is exclusive unless both bounds are equal.
 Equal bounds return that duration. Reversed bounds throw `ArgumentOutOfRangeException`.

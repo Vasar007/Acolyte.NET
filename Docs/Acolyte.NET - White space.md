@@ -1,5 +1,7 @@
 # White space
 
+These methods require Acolyte.CSharp 4.2 or later.
+
 Use `Acolyte.Common` to turn a multiline label into one line or remove spaces from a code.
 Both operations follow `char.IsWhiteSpace`, so they also recognize tabs and nonbreaking spaces.
 

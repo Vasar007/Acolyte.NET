@@ -1,6 +1,6 @@
 # C# argument guards
 
-These examples require the version 4 API. If NuGet still lists version 3,
+These examples use the version 4 API. If your package lacks a method,
 [build the packages from source](Acolyte.NET%20-%20Build%20and%20Test.md#try-the-packages). Add
 `using Acolyte.Assertions;` to call the [extension methods][extensions].
 They use standard .NET guards where available.
@@ -32,10 +32,15 @@ its result.
 
 ## Set bounds and messages
 
+The `ThrowIfLessThan` and `ThrowIfLessThanOrEqual` guards require version 4.2 or later.
 Use `value.ThrowIfLessThan(minimum)` to allow the minimum.
 Use `value.ThrowIfLessThanOrEqual(minimum)` to require a larger value.
-Both use comparison operators. For example, `size.ThrowIfLessThan(0m)`
-accepts a decimal zero with either sign. `ThrowIfNegative` checks the sign.
+Both guards use comparison operators.
+If either operand is NaN, both comparisons return false and the value passes. To reject NaN, call
+`ThrowIfNaN` on each operand first. To reject infinities too, use `ThrowIfNotFinite`.
+
+For example, `size.ThrowIfLessThan(0m)` accepts a decimal zero with either sign.
+`ThrowIfNegative` checks the sign.
 
 Both bounds of `key.ThrowIfValueIsOutOfRange("a", "z")` are inclusive.
 If you pass three positional strings, the first is the parameter name and
