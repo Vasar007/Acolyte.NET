@@ -28,7 +28,7 @@ public sealed class ComparisonThrowExtensionsTests
         );
 
         Assert.Equal(counts[0], error.ActualValue);
-        Assert.Contains(nameof(minimum), error.Message);
+        Assert.Contains(minimum.ToString(), error.Message);
         Assert.Equal(minimum, minimum.ThrowIfLessThan(minimum));
         Assert.Equal(minimum, minimum.ThrowIfLessThan(counts[0]));
     }

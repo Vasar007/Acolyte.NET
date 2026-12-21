@@ -15,14 +15,11 @@ public static partial class ThrowsExtensions
     /// <param name="value">
     /// The value to validate.
     /// </param>
-    /// <param name="minimum">
+    /// <param name="minValue">
     /// The inclusive lower bound.
     /// </param>
     /// <param name="paramName">
     /// The argument name to report. By default, C# supplies the caller expression.
-    /// </param>
-    /// <param name="minimumName">
-    /// The name of the lower bound in the error message.
     /// </param>
     /// <returns>
     /// The original value.
@@ -32,17 +29,16 @@ public static partial class ThrowsExtensions
     /// </exception>
     public static T ThrowIfLessThan<T>(
         this T value,
-        T minimum,
-        [CallerArgumentExpression(nameof(value))] string? paramName = null,
-        [CallerArgumentExpression(nameof(minimum))] string? minimumName = null)
+        T minValue,
+        [CallerArgumentExpression(nameof(value))] string? paramName = null)
         where T : struct, IComparisonOperators<T, T, bool>
     {
-        if (value < minimum)
+        if (value < minValue)
         {
             throw new ArgumentOutOfRangeException(
                 paramName,
                 value,
-                $"{paramName} ({value}) must be greater than or equal to {minimumName} ({minimum})."
+                $"{paramName ?? nameof(value)} ({value}) must be greater than or equal to {nameof(minValue)} ({minValue})."
             );
         }
 
@@ -58,14 +54,11 @@ public static partial class ThrowsExtensions
     /// <param name="value">
     /// The value to validate.
     /// </param>
-    /// <param name="minimum">
+    /// <param name="minValue">
     /// The exclusive lower bound.
     /// </param>
     /// <param name="paramName">
     /// The argument name to report. By default, C# supplies the caller expression.
-    /// </param>
-    /// <param name="minimumName">
-    /// The name of the lower bound in the error message.
     /// </param>
     /// <returns>
     /// The original value.
@@ -75,17 +68,16 @@ public static partial class ThrowsExtensions
     /// </exception>
     public static T ThrowIfLessThanOrEqual<T>(
         this T value,
-        T minimum,
-        [CallerArgumentExpression(nameof(value))] string? paramName = null,
-        [CallerArgumentExpression(nameof(minimum))] string? minimumName = null)
+        T minValue,
+        [CallerArgumentExpression(nameof(value))] string? paramName = null)
         where T : struct, IComparisonOperators<T, T, bool>
     {
-        if (value <= minimum)
+        if (value <= minValue)
         {
             throw new ArgumentOutOfRangeException(
                 paramName,
                 value,
-                $"{paramName} ({value}) must be greater than {minimumName} ({minimum})."
+                $"{paramName ?? nameof(value)} ({value}) must be greater than {nameof(minValue)} ({minValue})."
             );
         }
 
