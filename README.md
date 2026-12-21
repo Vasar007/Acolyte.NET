@@ -30,6 +30,7 @@ in one pass over a nonempty sequence of integers.
 ## Guides
 
 - [Run the console example][example]
+- [Random durations](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Random%20durations.md)
 - [Use C# argument guards][guards]
 - [Upgrade to version 3 or 4][upgrade]
 - [Build and test the source][build]
