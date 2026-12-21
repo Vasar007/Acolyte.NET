@@ -32,6 +32,7 @@ in one pass over a nonempty sequence of integers.
 - [Run the console example][example]
 - [Use C# argument guards][guards]
 - [Upgrade to version 3 or 4][upgrade]
+- [White space](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20White%20space.md)
 - [Build and test the source][build]
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
