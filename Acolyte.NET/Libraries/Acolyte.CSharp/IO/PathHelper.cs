@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using Acolyte.Assertions;
 
 namespace Acolyte.IO;
 
@@ -24,7 +25,7 @@ public static class PathHelper
     /// </exception>
     public static string? GetParentDirectoryName(string path)
     {
-        ArgumentNullException.ThrowIfNull(path);
+        path.ThrowIfNull();
 
         ReadOnlySpan<char> value = path.AsSpan();
         int rootLength = Path.GetPathRoot(value).Length;

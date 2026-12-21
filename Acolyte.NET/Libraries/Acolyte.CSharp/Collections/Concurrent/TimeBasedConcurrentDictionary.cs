@@ -318,8 +318,11 @@ namespace Acolyte.Collections.Concurrent
                 ? new ConcurrentDictionary<TKey, TValue>(concurrencyLevel.Value, collection, comparer)
                 : new ConcurrentDictionary<TKey, TValue>(collection, comparer);
 
-            if (default(TValue) is null && (collection is CheckedEntries entries ? entries.HasNull : ContainsNull(copy)))
-                throw new ArgumentException("An entry has a null value.", nameof(collection));
+            if (default(TValue) is null)
+            {
+                bool hasNull = collection is CheckedEntries entries ? entries.HasNull : ContainsNull(copy);
+                ThrowsExtensions.ThrowIfEntryHasNullValue(hasNull, nameof(collection));
+            }
 
             return copy;
         }
@@ -539,7 +542,7 @@ namespace Acolyte.Collections.Concurrent
         void ICollection<KeyValuePair<TKey, TValue>>.Add(KeyValuePair<TKey, TValue> item)
         {
             CleanupExpiredObjects();
-            if (item.Value is null) throw new ArgumentException("An entry has a null value.", nameof(item));
+            ThrowsExtensions.ThrowIfEntryHasNullValue(item.Value is null, nameof(item));
             ((ICollection<KeyValuePair<TKey, TValue>>) _dictionary).Add(item);
         }
 

@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Numerics;
+using Acolyte.Assertions;
 
 namespace Acolyte.Numeric;
 
@@ -24,8 +26,7 @@ public readonly record struct DataSize
     /// </exception>
     public DataSize(long bytes)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(bytes);
-        Bytes = bytes;
+        Bytes = bytes.ThrowIfNegative();
     }
 
     /// <summary>
@@ -49,7 +50,7 @@ public readonly record struct DataSize
     /// </exception>
     public static DataSize From(decimal value, DataSizeUnit unit)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(value, 0m);
+        value.ThrowIfLessThan(0m);
         long factor = BytesPerUnit(unit);
         decimal bytes = value * factor;
         if (bytes % 1m != 0.5m)
@@ -90,7 +91,7 @@ public readonly record struct DataSize
         return (decimal) Bytes / BytesPerUnit(unit);
     }
 
-    private static long BytesPerUnit(DataSizeUnit unit) => unit switch
+    private static long BytesPerUnit(DataSizeUnit unit) => unit.ThrowIfUndefined() switch
     {
         DataSizeUnit.Byte => 1,
         DataSizeUnit.Kilobyte => 1_000,
@@ -105,6 +106,6 @@ public readonly record struct DataSize
         DataSizeUnit.Tebibyte => 1L << 40,
         DataSizeUnit.Pebibyte => 1L << 50,
         DataSizeUnit.Exbibyte => 1L << 60,
-        _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unknown data size unit."),
+        _ => throw new UnreachableException(),
     };
 }

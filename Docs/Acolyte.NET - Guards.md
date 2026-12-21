@@ -32,6 +32,11 @@ its result.
 
 ## Set bounds and messages
 
+Use `value.ThrowIfLessThan(minimum)` to allow the minimum.
+Use `value.ThrowIfLessThanOrEqual(minimum)` to require a larger value.
+Both use comparison operators. For example, `size.ThrowIfLessThan(0m)`
+accepts a decimal zero with either sign. `ThrowIfNegative` checks the sign.
+
 Both bounds of `key.ThrowIfValueIsOutOfRange("a", "z")` are inclusive.
 If you pass three positional strings, the first is the parameter name and
 the next two are the bounds.
