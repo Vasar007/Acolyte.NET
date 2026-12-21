@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Acolyte.Numeric;
 using Xunit;
 
@@ -6,6 +8,10 @@ namespace Acolyte.Tests.Numeric;
 
 public sealed class DataSizeTests
 {
+    public DataSizeTests()
+    {
+    }
+
     [Fact]
     public void From_Zero_EqualsTheDefaultSize()
     {
@@ -111,5 +117,26 @@ public sealed class DataSizeTests
         const DataSizeUnit unit = (DataSizeUnit) (-1);
         Assert.Throws<ArgumentOutOfRangeException>("unit", () => DataSize.From(0, unit));
         Assert.Throws<ArgumentOutOfRangeException>("unit", () => default(DataSize).ToUnit(unit));
+    }
+
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(1536L)]
+    [InlineData(long.MaxValue)]
+    public void Json_RoundTrip_PreservesTheByteCount(long bytes)
+    {
+        string json = JsonSerializer.Serialize(new DataSize(bytes));
+
+        var restored = JsonSerializer.Deserialize<DataSize>(json);
+
+        Assert.Equal(bytes, restored.Bytes);
+    }
+
+    [Fact]
+    public void Json_NegativeByteCount_IsRejected()
+    {
+        var json = new JsonObject { [nameof(DataSize.Bytes)] = -1L };
+
+        Assert.Throws<ArgumentOutOfRangeException>("bytes", () => json.Deserialize<DataSize>());
     }
 }
