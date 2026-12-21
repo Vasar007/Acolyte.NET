@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Acolyte.Assertions;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Assertions;
 
 [MemoryDiagnoser]
 public class ScalarBenchmarks

@@ -4,7 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Collections;
 
 [MemoryDiagnoser]
 public class ScopeStorageBenchmarks

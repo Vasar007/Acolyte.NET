@@ -2,7 +2,7 @@ using System;
 using Acolyte.Common;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Common;
 
 [MemoryDiagnoser]
 public class WhiteSpaceBenchmarks

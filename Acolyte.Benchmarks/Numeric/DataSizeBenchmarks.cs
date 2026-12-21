@@ -2,7 +2,7 @@ using System;
 using Acolyte.Numeric;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Numeric;
 
 [MemoryDiagnoser]
 public class DataSizeBenchmarks

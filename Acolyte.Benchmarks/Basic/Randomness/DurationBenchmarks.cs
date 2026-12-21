@@ -2,7 +2,7 @@ using System;
 using Acolyte.Basic.Randomness;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Basic.Randomness;
 
 [MemoryDiagnoser]
 public class DurationBenchmarks
