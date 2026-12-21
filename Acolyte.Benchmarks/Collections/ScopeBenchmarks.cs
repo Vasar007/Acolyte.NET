@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Acolyte.Collections;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Collections;
 
 [MemoryDiagnoser]
 public class ScopeBenchmarks
