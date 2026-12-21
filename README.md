@@ -32,6 +32,7 @@ in one pass over a nonempty sequence of integers.
 - [Run the console example][example]
 - [Random durations](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Random%20durations.md)
 - [Use C# argument guards][guards]
+- [Data sizes](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Data%20sizes.md)
 - [Upgrade to version 3 or 4][upgrade]
 - [Build and test the source][build]
 - [Parent directory names](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Parent%20directory%20names.md)

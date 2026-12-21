@@ -1,0 +1,107 @@
+﻿using System;
+using Acolyte.Numeric;
+using Xunit;
+
+namespace Acolyte.Tests.Numeric;
+
+public sealed class DataSizeTests
+{
+    [Fact]
+    public void From_Zero_EqualsTheDefaultSize()
+    {
+        Assert.Equal(default, DataSize.From(0, DataSizeUnit.Exbibyte));
+        Assert.Equal(0, default(DataSize).Bytes);
+    }
+
+    [Fact]
+    public void ToUnit_DecimalAndBinaryBoundaries_HaveDifferentScales()
+    {
+        var kilo = new DataSize(1000);
+        var kibi = new DataSize(1024);
+        Assert.Equal(1m, kilo.ToUnit(DataSizeUnit.Kilobyte));
+        Assert.Equal(0.9765625m, kilo.ToUnit(DataSizeUnit.Kibibyte));
+        Assert.Equal(1.024m, kibi.ToUnit(DataSizeUnit.Kilobyte));
+        Assert.Equal(1m, kibi.ToUnit(DataSizeUnit.Kibibyte));
+    }
+
+    [Fact]
+    public void From_OneUnit_UsesTheExpectedByteCount()
+    {
+        long decimalBytes = 1;
+        long binaryBytes = 1;
+        foreach (var unit in Enum.GetValues<DataSizeUnit>())
+        {
+            if (unit == DataSizeUnit.Byte)
+            {
+                Assert.Equal(1, DataSize.From(1, unit).Bytes);
+            }
+            else if (unit <= DataSizeUnit.Exabyte)
+            {
+                decimalBytes *= 1000;
+                Assert.Equal(decimalBytes, DataSize.From(1, unit).Bytes);
+            }
+            else
+            {
+                binaryBytes *= 1024;
+                Assert.Equal(binaryBytes, DataSize.From(1, unit).Bytes);
+            }
+        }
+    }
+
+    [Fact]
+    public void From_LargestSize_RoundTripsThroughEveryUnit()
+    {
+        var size = new DataSize(long.MaxValue);
+        foreach (var unit in Enum.GetValues<DataSizeUnit>())
+        {
+            Assert.Equal(size, DataSize.From(size.ToUnit(unit), unit));
+        }
+    }
+
+    [Fact]
+    public void From_FractionalBytes_RoundsOnceAfterScalingToTheNearestEvenByte()
+    {
+        const DataSizeUnit unit = DataSizeUnit.Kilobyte;
+        Assert.Equal(2, DataSize.From(0.0015m, unit).Bytes);
+        Assert.Equal(2, DataSize.From(0.0025m, unit).Bytes);
+        Assert.Equal(3, DataSize.From(0.00251m, unit).Bytes);
+    }
+
+    [Fact]
+    public void From_NegativeInput_RejectsEvenFractionsThatRoundToZero()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("bytes", () => new DataSize(-1));
+        Assert.Throws<ArgumentOutOfRangeException>("value", () => DataSize.From(-0.1m, DataSizeUnit.Byte));
+    }
+
+    [Fact]
+    public void From_JustBelowHalfAByte_DoesNotRoundTwice()
+    {
+        const decimal exbibytes = 1.0000000000000000047704895589m;
+        Assert.Equal(1_152_921_504_606_846_981, DataSize.From(exbibytes, DataSizeUnit.Exbibyte).Bytes);
+    }
+
+    [Fact]
+    public void From_JustAboveHalfAByte_DoesNotRoundTwice()
+    {
+        const decimal exbibytes = 1.0000000000000000004336808690m;
+        Assert.Equal(1_152_921_504_606_846_977, DataSize.From(exbibytes, DataSizeUnit.Exbibyte).Bytes);
+    }
+
+    [Fact]
+    public void From_Overflow_RejectsBothByteAndDecimalOverflow()
+    {
+        const decimal limit = long.MaxValue;
+        Assert.Equal(long.MaxValue, DataSize.From(limit + 0.4m, DataSizeUnit.Byte).Bytes);
+        Assert.Throws<OverflowException>(() => DataSize.From(limit + 0.5m, DataSizeUnit.Byte));
+        Assert.Throws<OverflowException>(() => DataSize.From(decimal.MaxValue, DataSizeUnit.Exbibyte));
+    }
+
+    [Fact]
+    public void UnknownUnit_ThrowsInBothDirections()
+    {
+        const DataSizeUnit unit = (DataSizeUnit) (-1);
+        Assert.Throws<ArgumentOutOfRangeException>("unit", () => DataSize.From(0, unit));
+        Assert.Throws<ArgumentOutOfRangeException>("unit", () => default(DataSize).ToUnit(unit));
+    }
+}
