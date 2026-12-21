@@ -1,27 +1,26 @@
 ﻿using Acolyte.Common;
 using Xunit.Sdk;
 
-namespace Xunit
+namespace Xunit;
+
+public static class CustomAssert
 {
-    public static class CustomAssert
+    public static void Fail(string message)
     {
-        public static void Fail(string message)
-        {
-            throw new XunitException(message);
-        }
+        throw new XunitException(message);
+    }
 
-        public static void True(Reasonable<bool> value)
-        {
-            if (value) return;
+    public static void True(Reasonable<bool> value)
+    {
+        if (value) return;
 
-            Fail(value.Reason);
-        }
+        Fail(value.Reason);
+    }
 
-        public static void False(Reasonable<bool> value)
-        {
-            if (!value) return;
+    public static void False(Reasonable<bool> value)
+    {
+        if (!value) return;
 
-            Fail(value.Reason);
-        }
+        Fail(value.Reason);
     }
 }

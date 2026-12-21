@@ -3,125 +3,124 @@ using System.Collections.Generic;
 using System.Linq;
 using Acolyte.Assertions;
 
-namespace Acolyte.Common
+namespace Acolyte.Common;
+
+/// <summary>
+/// Formats text on first use and caches it for later calls.
+/// Concurrent access during the first use requires external synchronization.
+/// </summary>
+public sealed class FormatString : IEquatable<FormatString>
 {
+    private readonly Lazy<string> _lazyValue;
+
     /// <summary>
-    /// Formats text on first use and caches it for later calls.
-    /// Concurrent access during the first use requires external synchronization.
+    /// Gets the formatted text. The first access uses the current culture.
     /// </summary>
-    public sealed class FormatString : IEquatable<FormatString>
+    /// <exception cref="System.FormatException">
+    /// The format is invalid or refers to an argument outside the list.
+    /// </exception>
+    public string Value => _lazyValue.Value;
+
+
+    /// <summary>
+    /// Stores the format and its arguments for use on the first read.
+    /// </summary>
+    /// <param name="format">The composite format string.</param>
+    /// <param name="args">The sequence of arguments in placeholder order.</param>
+    /// <exception cref="System.ArgumentNullException">
+    /// <paramref name="format" /> or <paramref name="args" /> is <see langword="null" />.
+    /// </exception>
+    public FormatString(
+        string format,
+        IEnumerable<object> args)
     {
-        private readonly Lazy<string> _lazyValue;
+        format.ThrowIfNull();
+        args.ThrowIfNull();
 
-        /// <summary>
-        /// Gets the formatted text. The first access uses the current culture.
-        /// </summary>
-        /// <exception cref="System.FormatException">
-        /// The format is invalid or refers to an argument outside the list.
-        /// </exception>
-        public string Value => _lazyValue.Value;
+        _lazyValue = new Lazy<string>(() => FormatInternal(format, args), isThreadSafe: false);
+    }
 
+    /// <summary>
+    /// Stores the format and its arguments for use on the first read.
+    /// </summary>
+    /// <param name="format">The composite format string.</param>
+    /// <param name="args">The array of arguments in placeholder order.</param>
+    /// <exception cref="System.ArgumentNullException">
+    /// <paramref name="format" /> or <paramref name="args" /> is <see langword="null" />.
+    /// </exception>
+    public FormatString(
+        string format,
+        params object[] args)
+        : this(format, args.ThrowIfNull().AsEnumerable())
+    {
+    }
 
-        /// <summary>
-        /// Stores the format and its arguments for use on the first read.
-        /// </summary>
-        /// <param name="format">The composite format string.</param>
-        /// <param name="args">The sequence of arguments in placeholder order.</param>
-        /// <exception cref="System.ArgumentNullException">
-        /// <paramref name="format" /> or <paramref name="args" /> is <see langword="null" />.
-        /// </exception>
-        public FormatString(
-            string format,
-            IEnumerable<object> args)
-        {
-            format.ThrowIfNull();
-            args.ThrowIfNull();
+    #region Object Overridden Methods
 
-            _lazyValue = new Lazy<string>(() => FormatInternal(format, args), isThreadSafe: false);
-        }
+    /// <inheritdoc />
+    public override string ToString()
+    {
+        return Value;
+    }
 
-        /// <summary>
-        /// Stores the format and its arguments for use on the first read.
-        /// </summary>
-        /// <param name="format">The composite format string.</param>
-        /// <param name="args">The array of arguments in placeholder order.</param>
-        /// <exception cref="System.ArgumentNullException">
-        /// <paramref name="format" /> or <paramref name="args" /> is <see langword="null" />.
-        /// </exception>
-        public FormatString(
-            string format,
-            params object[] args)
-            : this(format, args.ThrowIfNull().AsEnumerable())
-        {
-        }
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        return System.HashCode.Combine(Value);
+    }
 
-        #region Object Overridden Methods
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as FormatString);
+    }
 
-        /// <inheritdoc />
-        public override string ToString()
-        {
-            return Value;
-        }
+    #endregion
 
-        /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return System.HashCode.Combine(Value);
-        }
+    #region IEquatable<FormatString> Implementation
 
-        /// <inheritdoc />
-        public override bool Equals(object? obj)
-        {
-            return Equals(obj as FormatString);
-        }
+    /// <inheritdoc />
+    public bool Equals(FormatString? other)
+    {
+        if (other is null) return false;
 
-        #endregion
+        if (ReferenceEquals(this, other)) return true;
 
-        #region IEquatable<FormatString> Implementation
+        return Value.Equals(other.Value);
+    }
 
-        /// <inheritdoc />
-        public bool Equals(FormatString? other)
-        {
-            if (other is null) return false;
+    #endregion
 
-            if (ReferenceEquals(this, other)) return true;
+    /// <summary>
+    /// Determines whether two specified instances of <see cref="FormatString" /> are equal.
+    /// </summary>
+    /// <param name="left">Left hand side object to compare.</param>
+    /// <param name="right">Right hand side object to compare.</param>
+    /// <returns>
+    /// <see langword="true" /> if values are memberwise equals; otherwise,
+    /// <see langword="false" />.
+    /// </returns>
+    public static bool operator ==(FormatString? left, FormatString? right)
+    {
+        return Equals(left, right);
+    }
 
-            return Value.Equals(other.Value);
-        }
+    /// <summary>
+    /// Determines whether two specified instances of <see cref="FormatString" /> are not equal.
+    /// </summary>
+    /// <param name="left">Left hand side object to compare.</param>
+    /// <param name="right">Right hand side object to compare.</param>
+    /// <returns>
+    /// <see langword="true" /> if values are not memberwise equals; otherwise,
+    /// <see langword="false" />.
+    /// </returns>
+    public static bool operator !=(FormatString? left, FormatString? right)
+    {
+        return !(left == right);
+    }
 
-        #endregion
-
-        /// <summary>
-        /// Determines whether two specified instances of <see cref="FormatString" /> are equal.
-        /// </summary>
-        /// <param name="left">Left hand side object to compare.</param>
-        /// <param name="right">Right hand side object to compare.</param>
-        /// <returns>
-        /// <see langword="true" /> if values are memberwise equals; otherwise,
-        /// <see langword="false" />.
-        /// </returns>
-        public static bool operator ==(FormatString? left, FormatString? right)
-        {
-            return Equals(left, right);
-        }
-
-        /// <summary>
-        /// Determines whether two specified instances of <see cref="FormatString" /> are not equal.
-        /// </summary>
-        /// <param name="left">Left hand side object to compare.</param>
-        /// <param name="right">Right hand side object to compare.</param>
-        /// <returns>
-        /// <see langword="true" /> if values are not memberwise equals; otherwise,
-        /// <see langword="false" />.
-        /// </returns>
-        public static bool operator !=(FormatString? left, FormatString? right)
-        {
-            return !(left == right);
-        }
-
-        private static string FormatInternal(string format, IEnumerable<object> args)
-        {
-            return string.Format(format, args.ToArray());
-        }
+    private static string FormatInternal(string format, IEnumerable<object> args)
+    {
+        return string.Format(format, args.ToArray());
     }
 }

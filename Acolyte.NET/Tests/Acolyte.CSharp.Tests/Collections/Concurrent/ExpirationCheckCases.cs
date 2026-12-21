@@ -1,29 +1,28 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 
-namespace Acolyte.Tests.Collections.Concurrent
+namespace Acolyte.Tests.Collections.Concurrent;
+
+public enum ExpirationCheck
 {
-    public enum ExpirationCheck
+    CleanupScan,
+    BeforeRemoval,
+}
+
+internal sealed class ExpirationCheckCases : IEnumerable<object[]>
+{
+    public ExpirationCheckCases()
     {
-        CleanupScan,
-        BeforeRemoval,
     }
 
-    internal sealed class ExpirationCheckCases : IEnumerable<object[]>
+    public IEnumerator<object[]> GetEnumerator()
     {
-        public ExpirationCheckCases()
-        {
-        }
+        yield return [ExpirationCheck.CleanupScan];
+        yield return [ExpirationCheck.BeforeRemoval];
+    }
 
-        public IEnumerator<object[]> GetEnumerator()
-        {
-            yield return [ExpirationCheck.CleanupScan];
-            yield return [ExpirationCheck.BeforeRemoval];
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 }

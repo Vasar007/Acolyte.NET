@@ -8,58 +8,57 @@ using Acolyte.Common;
 using Acolyte.Linq;
 using Acolyte.Threading.Tasks;
 
-namespace Acolyte.Examples.ConsoleApp
+namespace Acolyte.Examples.ConsoleApp;
+
+internal static class Samples
 {
-    internal static class Samples
+    internal static IEnumerable<T> GenerateCollection<T>(Func<T> generator, int count)
     {
-        internal static IEnumerable<T> GenerateCollection<T>(Func<T> generator, int count)
-        {
-            generator.ThrowIfNull();
-            count.ThrowIfValueIsOutOfRange(includedLowerBound: 1, includedUpperBound: 1000);
+        generator.ThrowIfNull();
+        count.ThrowIfValueIsOutOfRange(includedLowerBound: 1, includedUpperBound: 1000);
 
-            return Enumerable
-                .Range(0, count)
-                .Select(_ => generator());
-        }
+        return Enumerable
+            .Range(0, count)
+            .Select(_ => generator());
+    }
 
-        internal static IEnumerable<string> GetItemsByPattern(IEnumerable<string> source,
-            string pattern)
-        {
-            source.ThrowIfNull();
-            pattern.ThrowIfNullOrEmpty();
+    internal static IEnumerable<string> GetItemsByPattern(IEnumerable<string> source,
+        string pattern)
+    {
+        source.ThrowIfNull();
+        pattern.ThrowIfNullOrEmpty();
 
-            return source.Where(item => Regex.IsMatch(item, pattern));
-        }
+        return source.Where(item => Regex.IsMatch(item, pattern));
+    }
 
-        internal static void OutputCollection<T>(IEnumerable<T> collection)
-        {
-            collection.ThrowIfNull();
+    internal static void OutputCollection<T>(IEnumerable<T> collection)
+    {
+        collection.ThrowIfNull();
 
-            Console.WriteLine($"Collection: [{collection.ToSingleString()}].");
-        }
+        Console.WriteLine($"Collection: [{collection.ToSingleString()}].");
+    }
 
-        internal static int DistanceBetweenMinAndMax(IEnumerable<int> source)
-        {
-            source.ThrowIfNullOrEmpty();
+    internal static int DistanceBetweenMinAndMax(IEnumerable<int> source)
+    {
+        source.ThrowIfNullOrEmpty();
 
-            (int minValue, int maxValue) = source.MinMax();
-            return maxValue - minValue;
-        }
+        (int minValue, int maxValue) = source.MinMax();
+        return maxValue - minValue;
+    }
 
-        internal static async Task ExecuteAllTasksSafe(params Task[] tasks)
-        {
-            IReadOnlyList<Result<NoneResult, Exception>> resultObjects =
-                await TaskHelper.WhenAllResultsOrExceptions(tasks);
+    internal static async Task ExecuteAllTasksSafe(params Task[] tasks)
+    {
+        IReadOnlyList<Result<NoneResult, Exception>> resultObjects =
+            await TaskHelper.WhenAllResultsOrExceptions(tasks);
 
-            IReadOnlyList<Exception> exceptions = resultObjects.UnwrapResultsOrExceptions();
+        IReadOnlyList<Exception> exceptions = resultObjects.UnwrapResultsOrExceptions();
 
-            string separator = Environment.NewLine;
-            const string emptyCollectionMessage = "No exceptions occurred.";
-            string exceptionsToLog = exceptions.ToSingleString(
-                emptyCollectionMessage, separator, selector: ex => ex.ToString()
-            );
+        string separator = Environment.NewLine;
+        const string emptyCollectionMessage = "No exceptions occurred.";
+        string exceptionsToLog = exceptions.ToSingleString(
+            emptyCollectionMessage, separator, selector: ex => ex.ToString()
+        );
 
-            Console.WriteLine($"{separator}{exceptionsToLog}{separator}");
-        }
+        Console.WriteLine($"{separator}{exceptionsToLog}{separator}");
     }
 }
