@@ -33,7 +33,7 @@ public readonly record struct DataSize
     /// </exception>
     public static DataSize From(decimal value, DataSizeUnit unit)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(value);
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, 0m);
         long factor = BytesPerUnit(unit);
         decimal bytes = value * factor;
         if (bytes % 1m != 0.5m)
