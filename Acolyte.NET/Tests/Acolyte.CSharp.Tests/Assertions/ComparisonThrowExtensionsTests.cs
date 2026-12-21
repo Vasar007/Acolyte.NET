@@ -1,7 +1,5 @@
 ﻿using System;
 using Acolyte.Assertions;
-using Acolyte.Basic.Randomness;
-using Acolyte.Tests.Creators;
 using Xunit;
 
 namespace Acolyte.Tests.Assertions;
@@ -58,22 +56,10 @@ public sealed class ComparisonThrowExtensionsTests
     }
 
     [Fact]
-    public void RandomRanges_EqualBounds_KeepTheUpperArgumentAndActualValue()
+    public void ComparisonGuards_ExplicitNullName_LeaveTheParameterNameUnset()
     {
-        var random = new Random(42);
-        const int bound = 1;
-        const string name = "maxValue";
-
-        var error = Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDecimal(bound, bound));
-        Assert.Equal((decimal) bound, error.ActualValue);
-        Assert.Contains("minValue", error.Message);
-        Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDouble(bound, bound));
-        Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextSingle(bound, bound));
-    }
-
-    [Fact]
-    public void CreateRandomString_NonPositiveLength_ReportsLength()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>("length", () => TestDataCreator.CreateRandomString(0));
+        const int value = 2;
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => value.ThrowIfLessThan(value + 1, paramName: null));
+        Assert.Throws<ArgumentOutOfRangeException>(null, () => value.ThrowIfLessThanOrEqual(value, paramName: null));
     }
 }

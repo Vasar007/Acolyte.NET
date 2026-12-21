@@ -28,6 +28,27 @@ namespace Acolyte.Tests.Basic.Randomness
             Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextInt64(null!, 1));
         }
 
+        [Fact]
+        public void RandomRanges_EqualBounds_KeepTheUpperArgumentAndActualValue()
+        {
+            var random = new Random(42);
+            const int bound = 1;
+            const string name = "maxValue";
+
+            var error = Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDecimal(bound, bound));
+            Assert.Equal((decimal) bound, error.ActualValue);
+            Assert.Contains("minValue", error.Message);
+            Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDouble(bound, bound));
+            Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextSingle(bound, bound));
+        }
+
+        [Fact]
+        public void NextDecimal_NullSource_ReportsTheParameterName()
+        {
+            // Call the extension directly to exercise its runtime null guard.
+            Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextDecimal(null!, 0m, 1m));
+        }
+
         #region NextSingle Tests
 
         [Theory]
