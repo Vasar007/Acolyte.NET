@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text;
 
 namespace Acolyte.Common
 {
@@ -29,26 +28,52 @@ namespace Acolyte.Common
         {
             ArgumentNullException.ThrowIfNull(value);
 
-            var result = new StringBuilder(value.Length);
+            int length = 0;
+            bool changed = false;
             bool pendingSpace = false;
             foreach (char character in value)
             {
                 if (char.IsWhiteSpace(character))
                 {
-                    pendingSpace = separateWords && result.Length > 0;
+                    changed |= character != ' ';
+                    pendingSpace = separateWords && length > 0;
+                    continue;
+                }
+
+                length += pendingSpace ? 2 : 1;
+                pendingSpace = false;
+            }
+
+            if (!changed && length == value.Length)
+            {
+                return value;
+            }
+
+            return string.Create(length, new TextInput(value, separateWords), WriteText);
+        }
+
+        private readonly record struct TextInput(string Value, bool SeparateWords);
+
+        private static void WriteText(Span<char> result, TextInput input)
+        {
+            int index = 0;
+            bool pendingSpace = false;
+            foreach (char character in input.Value)
+            {
+                if (char.IsWhiteSpace(character))
+                {
+                    pendingSpace = input.SeparateWords && index > 0;
                     continue;
                 }
 
                 if (pendingSpace)
                 {
-                    result.Append(' ');
+                    result[index++] = ' ';
                     pendingSpace = false;
                 }
 
-                result.Append(character);
+                result[index++] = character;
             }
-
-            return result.ToString();
         }
 
         /// <summary>

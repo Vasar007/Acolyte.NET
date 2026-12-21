@@ -21,6 +21,19 @@ public sealed class WhiteSpaceTests
     }
 
     [Fact]
+    public void CollapseWhiteSpace_SingleTab_ChangesTheSeparatorWithoutChangingLength()
+    {
+        Assert.Equal("one two", "one\ttwo".CollapseWhiteSpace());
+    }
+
+    [Fact]
+    public void CollapseWhiteSpace_SingleSpaces_PreservesWordBoundaries()
+    {
+        const string text = "one two three";
+        Assert.Equal(text, text.CollapseWhiteSpace());
+    }
+
+    [Fact]
     public void EmptyOrWhiteSpace_ReturnsEmptyText()
     {
         const string blank = "\u2028\t ";
