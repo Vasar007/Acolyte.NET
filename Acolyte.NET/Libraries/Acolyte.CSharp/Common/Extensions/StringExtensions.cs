@@ -1,10 +1,56 @@
-﻿namespace Acolyte.Common
+﻿using System;
+using System.Text;
+
+namespace Acolyte.Common
 {
     /// <summary>
-    /// Provides text representations for values that can be <see langword="null" />.
+    /// Formats values and handles white space in text.
     /// </summary>
     public static class StringExtensions
     {
+        /// <summary>
+        /// Removes all characters that <see cref="char.IsWhiteSpace(char)" /> recognizes.
+        /// </summary>
+        public static string RemoveWhiteSpace(this string value)
+        {
+            return NormalizeWhiteSpace(value, separateWords: false);
+        }
+
+        /// <summary>
+        /// Removes leading and trailing white space and replaces each internal run
+        /// of <see cref="char.IsWhiteSpace(char)" /> characters with one space.
+        /// </summary>
+        public static string CollapseWhiteSpace(this string value)
+        {
+            return NormalizeWhiteSpace(value, separateWords: true);
+        }
+
+        private static string NormalizeWhiteSpace(string value, bool separateWords)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+
+            var result = new StringBuilder(value.Length);
+            bool pendingSpace = false;
+            foreach (char character in value)
+            {
+                if (char.IsWhiteSpace(character))
+                {
+                    pendingSpace = separateWords && result.Length > 0;
+                    continue;
+                }
+
+                if (pendingSpace)
+                {
+                    result.Append(' ');
+                    pendingSpace = false;
+                }
+
+                result.Append(character);
+            }
+
+            return result.ToString();
+        }
+
         /// <summary>
         /// Returns a string with a fallback for a missing reference.
         /// </summary>
