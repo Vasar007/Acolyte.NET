@@ -1,5 +1,7 @@
 # Parent directory names
 
+`GetParentDirectoryName` requires Acolyte.CSharp 4.2 or later.
+
 Use `PathHelper` in `Acolyte.IO` to read the name of the directory that contains a file or directory.
 The helper ignores trailing separators. It never opens the path.
 

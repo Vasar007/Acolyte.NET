@@ -1,5 +1,7 @@
 # Data sizes
 
+`DataSize` requires Acolyte.CSharp 4.2 or later.
+
 Use `DataSize` in `Acolyte.Numeric` to store a nonnegative `long` byte count.
 Decimal units use powers of 1000. Binary units use powers of 1024.
 Choose the unit on each conversion.

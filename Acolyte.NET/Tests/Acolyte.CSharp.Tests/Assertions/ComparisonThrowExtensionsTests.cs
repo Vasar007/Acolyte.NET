@@ -6,6 +6,10 @@ namespace Acolyte.Tests.Assertions;
 
 public sealed class ComparisonThrowExtensionsTests
 {
+    public ComparisonThrowExtensionsTests()
+    {
+    }
+
     [Fact]
     public void ThrowIfLessThan_InclusiveMinimum_AcceptsBothSignsOfZero()
     {
@@ -51,8 +55,12 @@ public sealed class ComparisonThrowExtensionsTests
     [Fact]
     public void ComparisonGuards_UnorderedValue_FollowTheOperators()
     {
-        Assert.True(double.IsNaN(double.NaN.ThrowIfLessThan(0d)));
-        Assert.True(double.IsNaN(double.NaN.ThrowIfLessThanOrEqual(0d)));
+        const double value = 5d;
+        const double unordered = double.NaN;
+        Assert.True(double.IsNaN(unordered.ThrowIfLessThan(value)));
+        Assert.True(double.IsNaN(unordered.ThrowIfLessThanOrEqual(value)));
+        Assert.Equal(value, value.ThrowIfLessThan(unordered));
+        Assert.Equal(value, value.ThrowIfLessThanOrEqual(unordered));
     }
 
     [Fact]
