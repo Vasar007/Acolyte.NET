@@ -305,8 +305,7 @@ namespace Acolyte.Basic.Randomness
         }
 
         /// <summary>
-        /// Returns a random floating-point number in the range [0.0000000000000000000000000000,
-        /// 0.9999999999999999999999999999) with (theoretical) uniform and discrete distribution.
+        /// Returns a random decimal from zero (inclusive) to one (exclusive).
         /// </summary>
         /// <param name="random">The given random instance.</param>
         /// <returns>
@@ -385,9 +384,25 @@ namespace Acolyte.Basic.Randomness
                 );
             }
 
-            decimal nextDecimalSample = random.NextDecimal();
-            decimal scaled = maxValue * nextDecimalSample + minValue * (1 - nextDecimalSample);
-            return scaled;
+            decimal sample = random.NextDecimal();
+            // Opposite signs can overflow the width. Same-sign weighted terms can overflow their sum.
+            decimal scaled = minValue < 0 && maxValue > 0
+                ? maxValue * sample + minValue * (1 - sample)
+                : minValue + (maxValue - minValue) * sample;
+
+            if (scaled < maxValue)
+            {
+                return Math.Max(minValue, scaled);
+            }
+
+            // Increase the step until subtraction changes the rounded decimal.
+            decimal step = 1e-28m;
+            while (maxValue - step == maxValue)
+            {
+                step *= 10;
+            }
+
+            return Math.Max(minValue, maxValue - step);
         }
     }
 }
