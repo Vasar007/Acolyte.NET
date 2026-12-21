@@ -1,5 +1,4 @@
 ﻿using System;
-using Acolyte.Assertions;
 
 namespace Acolyte.Common
 {
@@ -23,18 +22,6 @@ namespace Acolyte.Common
         public static Exception NoMatch()
         {
             return new InvalidOperationException(Strings.NoMatchErrorMessage);
-        }
-
-        public static Exception ArgumentNull(string paramName)
-        {
-            paramName.ThrowIfNullOrWhiteSpace();
-            return new ArgumentNullException(paramName);
-        }
-
-        public static Exception ArgumentOutOfRange(string paramName)
-        {
-            paramName.ThrowIfNullOrWhiteSpace();
-            return new ArgumentOutOfRangeException(paramName);
         }
 
         public static Exception NotImplemented()

@@ -86,14 +86,7 @@ namespace Acolyte.Basic.Randomness
         {
             random.ThrowIfNull();
 
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            maxValue.ThrowIfLessThanOrEqual(minValue);
 
             // Working with unsigned long.
             // So, that modulo works correctly with values > long.MaxValue.
@@ -166,14 +159,7 @@ namespace Acolyte.Basic.Randomness
         {
             random.ThrowIfNull();
 
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            maxValue.ThrowIfLessThanOrEqual(minValue);
 
             float value = (float) ScaleSample(random.NextDouble(), minValue, maxValue);
             return value >= maxValue ? PreviousSingle(maxValue) : value;
@@ -237,14 +223,7 @@ namespace Acolyte.Basic.Randomness
         {
             random.ThrowIfNull();
 
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            maxValue.ThrowIfLessThanOrEqual(minValue);
 
             // Compare the rounded result. An extended x86 intermediate can round up to maxValue.
             double value = (double) ScaleSample(random.NextDouble(), minValue, maxValue);
@@ -412,14 +391,7 @@ namespace Acolyte.Basic.Randomness
         /// </remarks>
         public static decimal NextDecimal(this Random random, decimal minValue, decimal maxValue)
         {
-            if (maxValue <= minValue)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(maxValue), maxValue,
-                    $"{nameof(maxValue)} ({maxValue.ToString()}) must be greater than " +
-                    $"{nameof(minValue)} ({minValue.ToString()})."
-                );
-            }
+            maxValue.ThrowIfLessThanOrEqual(minValue);
 
             decimal sample = random.NextDecimal();
             // Preserve seeded results unless the rounded terms can overflow their sum.

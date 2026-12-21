@@ -8,6 +8,14 @@ namespace Acolyte.Assertions
 {
     public static partial class ThrowsExtensions
     {
+        internal static void ThrowIfEntryHasNullValue(bool hasNullValue, string paramName)
+        {
+            if (hasNullValue)
+            {
+                throw new ArgumentException("An entry has a null value.", paramName);
+            }
+        }
+
         /// <summary>
         /// Checks if collection is <see langword="null" /> or empty.
         /// </summary>

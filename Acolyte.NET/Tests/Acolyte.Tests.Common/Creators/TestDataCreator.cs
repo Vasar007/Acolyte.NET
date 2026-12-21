@@ -177,12 +177,7 @@ namespace Acolyte.Tests.Creators
 
         public static string CreateRandomString(int length, Random? random = null)
         {
-            if (length <= 0)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(length), length, "Length must be positive."
-                );
-            }
+            length.ThrowIfLessThanOrEqual(0);
 
             random ??= RandomInstance;
 

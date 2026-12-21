@@ -1,4 +1,5 @@
 ﻿using System;
+using Acolyte.Assertions;
 
 namespace Acolyte.Common
 {
@@ -44,7 +45,7 @@ namespace Acolyte.Common
 
         private static string NormalizeWhiteSpace(string value, bool separateWords)
         {
-            ArgumentNullException.ThrowIfNull(value);
+            value.ThrowIfNull();
 
             ReadOnlySpan<char> text = value.AsSpan().Trim();
             if (text.IsEmpty)
