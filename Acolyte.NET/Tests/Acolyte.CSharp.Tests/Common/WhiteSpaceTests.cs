@@ -27,6 +27,23 @@ public sealed class WhiteSpaceTests
     }
 
     [Fact]
+    public void OrdinarySpaces_TrimOrJoinTheWords()
+    {
+        const string text = " one  two ";
+        Assert.Equal("one two", text.CollapseWhiteSpace());
+        Assert.Equal("onetwo", text.RemoveWhiteSpace());
+    }
+
+    [Fact]
+    public void LongText_PreservesThePrefixAndNormalizesTheRemainingWords()
+    {
+        string prefix = new('x', 1024);
+        string text = prefix + " \t  one two   ";
+        Assert.Equal(prefix + " one two", text.CollapseWhiteSpace());
+        Assert.Equal(prefix + "onetwo", text.RemoveWhiteSpace());
+    }
+
+    [Fact]
     public void CollapseWhiteSpace_SingleSpaces_PreservesWordBoundaries()
     {
         const string text = "one two three";

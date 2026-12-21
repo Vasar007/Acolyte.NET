@@ -28,52 +28,46 @@ namespace Acolyte.Common
         {
             ArgumentNullException.ThrowIfNull(value);
 
-            int length = 0;
-            bool changed = false;
-            bool pendingSpace = false;
-            foreach (char character in value)
+            ReadOnlySpan<char> text = value.AsSpan().Trim();
+            if (text.IsEmpty)
             {
-                if (char.IsWhiteSpace(character))
-                {
-                    changed |= character != ' ';
-                    pendingSpace = separateWords && length > 0;
-                    continue;
-                }
-
-                length += pendingSpace ? 2 : 1;
-                pendingSpace = false;
+                return string.Empty;
             }
 
-            if (!changed && length == value.Length)
+            int start = 0;
+            while (start < text.Length)
             {
-                return value;
-            }
-
-            return string.Create(length, new TextInput(value, separateWords), WriteText);
-        }
-
-        private readonly record struct TextInput(string Value, bool SeparateWords);
-
-        private static void WriteText(Span<char> result, TextInput input)
-        {
-            int index = 0;
-            bool pendingSpace = false;
-            foreach (char character in input.Value)
-            {
-                if (char.IsWhiteSpace(character))
+                char c = text[start];
+                if (char.IsWhiteSpace(c) && (!separateWords || c != ' ' || char.IsWhiteSpace(text[start + 1])))
                 {
-                    pendingSpace = input.SeparateWords && index > 0;
-                    continue;
+                    break;
                 }
 
-                if (pendingSpace)
-                {
-                    result[index++] = ' ';
-                    pendingSpace = false;
-                }
-
-                result[index++] = character;
+                ++start;
             }
+
+            if (start == text.Length)
+            {
+                return text.Length == value.Length ? value : text.ToString();
+            }
+
+            const int MaxStackChars = 256;
+            Span<char> buffer = text.Length <= MaxStackChars ? stackalloc char[text.Length] : new char[text.Length];
+            text[..start].CopyTo(buffer);
+            int length = start;
+            foreach (char character in text[start..])
+            {
+                if (!char.IsWhiteSpace(character))
+                {
+                    buffer[length++] = character;
+                }
+                else if (separateWords && buffer[length - 1] != ' ')
+                {
+                    buffer[length++] = ' ';
+                }
+            }
+
+            return buffer[..length].ToString();
         }
 
         /// <summary>
