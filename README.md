@@ -34,6 +34,7 @@ in one pass over a nonempty sequence of integers.
 - [Use C# argument guards][guards]
 - [Upgrade to version 3 or 4][upgrade]
 - [Build and test the source][build]
+- [Parent directory names](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Parent%20directory%20names.md)
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
 
