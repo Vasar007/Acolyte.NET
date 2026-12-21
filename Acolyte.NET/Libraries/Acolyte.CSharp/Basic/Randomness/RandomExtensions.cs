@@ -153,14 +153,16 @@ public static class RandomExtensionMethods
     /// <paramref name="random" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="maxValue" /> is less or equal to <paramref name="minValue" />.
+    /// Either bound is NaN or infinite, or <paramref name="maxValue" /> is less than or equal to
+    /// <paramref name="minValue" />.
     /// </exception>
     public static float NextSingle(this Random random, float minValue, float maxValue)
     {
         random.ThrowIfNull();
 
-        // A NaN bound still consumes a sample and propagates through the calculation.
-        if (!float.IsNaN(maxValue)) maxValue.ThrowIfLessThanOrEqual(minValue);
+        minValue.ThrowIfNotFinite();
+        maxValue.ThrowIfNotFinite();
+        maxValue.ThrowIfLessThanOrEqual(minValue);
 
         float value = (float) ScaleSample(random.NextDouble(), minValue, maxValue);
         return value >= maxValue ? PreviousSingle(maxValue) : value;
@@ -179,7 +181,7 @@ public static class RandomExtensionMethods
     /// <paramref name="random" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="maxValue" /> is less or equal to 0.0F.
+    /// <paramref name="maxValue" /> is NaN, infinite or less than or equal to zero.
     /// </exception>
     public static float NextSingle(this Random random, float maxValue)
     {
@@ -218,14 +220,16 @@ public static class RandomExtensionMethods
     /// <paramref name="random" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="maxValue" /> is less or equal to <paramref name="minValue" />.
+    /// Either bound is NaN or infinite, or <paramref name="maxValue" /> is less than or equal to
+    /// <paramref name="minValue" />.
     /// </exception>
     public static double NextDouble(this Random random, double minValue, double maxValue)
     {
         random.ThrowIfNull();
 
-        // A NaN bound still consumes a sample and propagates through the calculation.
-        if (!double.IsNaN(maxValue)) maxValue.ThrowIfLessThanOrEqual(minValue);
+        minValue.ThrowIfNotFinite();
+        maxValue.ThrowIfNotFinite();
+        maxValue.ThrowIfLessThanOrEqual(minValue);
 
         // Compare the rounded result. An extended x86 intermediate can round up to maxValue.
         double value = (double) ScaleSample(random.NextDouble(), minValue, maxValue);
@@ -243,7 +247,7 @@ public static class RandomExtensionMethods
     /// <paramref name="random" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="maxValue" /> is less or equal to 0.0.
+    /// <paramref name="maxValue" /> is NaN, infinite or less than or equal to zero.
     /// </exception>
     public static double NextDouble(this Random random, double maxValue)
     {

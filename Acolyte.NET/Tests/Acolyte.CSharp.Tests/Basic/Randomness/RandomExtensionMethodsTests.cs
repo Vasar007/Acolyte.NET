@@ -9,6 +9,11 @@ namespace Acolyte.Tests.Basic.Randomness;
 public sealed class RandomExtensionMethodsTests
 {
     private const int Seed = 42;
+    private const float FiniteBound = 1f;
+    private const float MissingBound = float.NaN;
+    private const string SourceName = "random";
+    private const string MinimumName = "minValue";
+    private const string MaximumName = "maxValue";
 
     public RandomExtensionMethodsTests()
     {
@@ -19,15 +24,15 @@ public sealed class RandomExtensionMethodsTests
     {
         var random = new Random();
 
-        Assert.Throws<ArgumentOutOfRangeException>("maxValue", () => RandomExtensionMethods.NextInt64(random, 0));
-        Assert.Throws<ArgumentOutOfRangeException>("maxValue", () => StaticRandom.NextInt64(0));
+        Assert.Throws<ArgumentOutOfRangeException>(MaximumName, () => RandomExtensionMethods.NextInt64(random, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(MaximumName, () => StaticRandom.NextInt64(0));
     }
 
     [Fact]
     public void NextInt64_NullRandom_ReportsTheParameterName()
     {
-        Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextInt64(null!));
-        Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextInt64(null!, 1));
+        Assert.Throws<ArgumentNullException>(SourceName, () => RandomExtensionMethods.NextInt64(null!));
+        Assert.Throws<ArgumentNullException>(SourceName, () => RandomExtensionMethods.NextInt64(null!, 1));
     }
 
     [Fact]
@@ -35,39 +40,80 @@ public sealed class RandomExtensionMethodsTests
     {
         var random = new Random(Seed);
         const int bound = 1;
-        const string name = "maxValue";
 
-        var error = Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDecimal(bound, bound));
+        var error = Assert.Throws<ArgumentOutOfRangeException>(MaximumName, () => random.NextDecimal(bound, bound));
         Assert.Equal((decimal) bound, error.ActualValue);
-        Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDouble(bound, bound));
-        Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextSingle(bound, bound));
+        Assert.Throws<ArgumentOutOfRangeException>(MaximumName, () => random.NextDouble(bound, bound));
+        Assert.Throws<ArgumentOutOfRangeException>(MaximumName, () => random.NextSingle(bound, bound));
+    }
+
+    [Theory]
+    [ClassData(typeof(NonFiniteBoundCases<float>))]
+    public void NextSingle_NonFiniteBound_ReportsFirstInvalidArgumentWithoutSampling(float invalid)
+    {
+        var random = new Random(Seed);
+
+        AssertInvalidBound(MinimumName, invalid, () => random.NextSingle(invalid, FiniteBound));
+        AssertInvalidBound(MaximumName, invalid, () => random.NextSingle(FiniteBound, invalid));
+        AssertInvalidBound(MinimumName, invalid, () => random.NextSingle(invalid, invalid));
+        AssertInvalidBound(MaximumName, invalid, () => random.NextSingle(invalid));
+
+        Assert.Equal(new Random(Seed).NextDouble(), random.NextDouble());
+    }
+
+    [Theory]
+    [ClassData(typeof(NonFiniteBoundCases<double>))]
+    public void NextDouble_NonFiniteBound_ReportsFirstInvalidArgumentWithoutSampling(double invalid)
+    {
+        var random = new Random(Seed);
+
+        AssertInvalidBound(MinimumName, invalid, () => random.NextDouble(invalid, FiniteBound));
+        AssertInvalidBound(MaximumName, invalid, () => random.NextDouble(FiniteBound, invalid));
+        AssertInvalidBound(MinimumName, invalid, () => random.NextDouble(invalid, invalid));
+        AssertInvalidBound(MaximumName, invalid, () => random.NextDouble(invalid));
+
+        Assert.Equal(new Random(Seed).NextDouble(), random.NextDouble());
     }
 
     [Fact]
-    public void RandomRanges_NaNBound_PropagatesNaNAndConsumesOneSamplePerCall()
+    public void RandomRanges_NullSourceAndNaN_ReportsTheSourceFirst()
     {
-        const float bound = 1f;
-        const float missing = float.NaN;
-        var random = new Random(Seed);
-        var reference = new Random(Seed);
+        Assert.Throws<ArgumentNullException>(
+            SourceName,
+            () => RandomExtensionMethods.NextSingle(null!, MissingBound, MissingBound)
+        );
+        Assert.Throws<ArgumentNullException>(
+            SourceName,
+            () => RandomExtensionMethods.NextDouble(null!, MissingBound, MissingBound)
+        );
+    }
 
-        Assert.True(float.IsNaN(random.NextSingle(bound, missing)));
-        Assert.True(float.IsNaN(random.NextSingle(missing, bound)));
-        Assert.True(float.IsNaN(random.NextSingle(missing, missing)));
-        Assert.True(double.IsNaN(random.NextDouble(bound, missing)));
-        Assert.True(double.IsNaN(random.NextDouble(missing, bound)));
-        Assert.True(double.IsNaN(random.NextDouble(missing, missing)));
+    [Fact]
+    public void StaticRandom_NonFiniteBounds_ReportsTheInvalidArgument()
+    {
+        const float minimum = float.NegativeInfinity;
 
-        const int calls = 6;
-        for (int i = 0; i < calls; ++i) reference.NextDouble();
-        Assert.Equal(reference.NextDouble(), random.NextDouble());
+        AssertInvalidBound(MinimumName, minimum, () => StaticRandom.NextSingle(minimum, FiniteBound));
+        AssertInvalidBound(MinimumName, (double) minimum, () => StaticRandom.NextDouble(minimum, FiniteBound));
+        AssertInvalidBound(MaximumName, MissingBound, () => StaticRandom.NextSingle(MissingBound));
+        AssertInvalidBound(MaximumName, (double) MissingBound, () => StaticRandom.NextDouble(MissingBound));
+    }
+
+    [Fact]
+    public void ThreadSafeRandom_NaNBounds_LeaveTheSequenceUntouched()
+    {
+        var random = new ThreadSafeRandom(Seed);
+
+        AssertInvalidBound(MinimumName, MissingBound, () => random.NextSingle(MissingBound, FiniteBound));
+        AssertInvalidBound(MaximumName, (double) MissingBound, () => random.NextDouble(FiniteBound, MissingBound));
+        Assert.Equal(new ThreadSafeRandom(Seed).NextDouble(), random.NextDouble());
     }
 
     [Fact]
     public void NextDecimal_NullSource_ReportsTheParameterName()
     {
         // Call the extension directly to exercise its runtime null guard.
-        Assert.Throws<ArgumentNullException>("random", () => RandomExtensionMethods.NextDecimal(null!, 0m, 1m));
+        Assert.Throws<ArgumentNullException>(SourceName, () => RandomExtensionMethods.NextDecimal(null!, 0m, 1m));
     }
 
     #region NextSingle Tests
@@ -129,7 +175,7 @@ public sealed class RandomExtensionMethodsTests
         // Act & Assert.
         foreach (var action in actions)
         {
-            Assert.Throws<ArgumentNullException>("random", action);
+            Assert.Throws<ArgumentNullException>(SourceName, action);
         }
     }
 
@@ -178,13 +224,19 @@ public sealed class RandomExtensionMethodsTests
         // Act & Assert.
         foreach (var action in actions)
         {
-            Assert.Throws<ArgumentNullException>("random", action);
+            Assert.Throws<ArgumentNullException>(SourceName, action);
         }
     }
 
     #endregion
 
     #region Helper Methods
+
+    private static void AssertInvalidBound<T>(string name, T expected, Action draw) where T : struct
+    {
+        var error = Assert.Throws<ArgumentOutOfRangeException>(name, draw);
+        Assert.Equal(expected, Assert.IsType<T>(error.ActualValue));
+    }
 
     private static void AssertSample<T>(string scenario, T expected, T actual) where T : struct, IEquatable<T>
     {
