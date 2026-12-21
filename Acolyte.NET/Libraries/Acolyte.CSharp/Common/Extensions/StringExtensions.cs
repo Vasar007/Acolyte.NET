@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text;
 
 namespace Acolyte.Common
 {
@@ -29,26 +28,46 @@ namespace Acolyte.Common
         {
             ArgumentNullException.ThrowIfNull(value);
 
-            var result = new StringBuilder(value.Length);
-            bool pendingSpace = false;
-            foreach (char character in value)
+            ReadOnlySpan<char> text = value.AsSpan().Trim();
+            if (text.IsEmpty)
             {
-                if (char.IsWhiteSpace(character))
-                {
-                    pendingSpace = separateWords && result.Length > 0;
-                    continue;
-                }
-
-                if (pendingSpace)
-                {
-                    result.Append(' ');
-                    pendingSpace = false;
-                }
-
-                result.Append(character);
+                return string.Empty;
             }
 
-            return result.ToString();
+            int start = 0;
+            while (start < text.Length)
+            {
+                char c = text[start];
+                if (char.IsWhiteSpace(c) && (!separateWords || c != ' ' || char.IsWhiteSpace(text[start + 1])))
+                {
+                    break;
+                }
+
+                ++start;
+            }
+
+            if (start == text.Length)
+            {
+                return text.Length == value.Length ? value : text.ToString();
+            }
+
+            const int MaxStackChars = 256;
+            Span<char> buffer = text.Length <= MaxStackChars ? stackalloc char[text.Length] : new char[text.Length];
+            text[..start].CopyTo(buffer);
+            int length = start;
+            foreach (char character in text[start..])
+            {
+                if (!char.IsWhiteSpace(character))
+                {
+                    buffer[length++] = character;
+                }
+                else if (separateWords && buffer[length - 1] != ' ')
+                {
+                    buffer[length++] = ' ';
+                }
+            }
+
+            return buffer[..length].ToString();
         }
 
         /// <summary>
