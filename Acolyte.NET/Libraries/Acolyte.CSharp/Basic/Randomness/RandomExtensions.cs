@@ -17,8 +17,20 @@ namespace Acolyte.Basic.Randomness
         /// Returns a duration from zero up to but excluding <paramref name="maxValue" />.
         /// A zero maximum returns zero.
         /// </summary>
+        /// <param name="random">
+        /// The random number generator.
+        /// </param>
+        /// <param name="maxValue">
+        /// The exclusive maximum bound. It must not be negative.
+        /// </param>
+        /// <returns>
+        /// A duration below the maximum. A zero maximum returns zero.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="random" /> is <see langword="null" />.
+        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// The maximum is negative.
+        /// <paramref name="maxValue" /> is negative.
         /// </exception>
         public static TimeSpan NextTimeSpan(this Random random, TimeSpan maxValue)
         {
@@ -30,8 +42,23 @@ namespace Acolyte.Basic.Randomness
         /// Returns a duration in ticks from <paramref name="minValue" /> (inclusive)
         /// to <paramref name="maxValue" /> (exclusive). Equal bounds return that value.
         /// </summary>
+        /// <param name="random">
+        /// The random number generator.
+        /// </param>
+        /// <param name="minValue">
+        /// The inclusive minimum bound.
+        /// </param>
+        /// <param name="maxValue">
+        /// The exclusive maximum bound. It must not be less than <paramref name="minValue" />.
+        /// </param>
+        /// <returns>
+        /// A duration in the requested range. Equal bounds return their common value.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="random" /> is <see langword="null" />.
+        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// The minimum exceeds the maximum.
+        /// <paramref name="minValue" /> is greater than <paramref name="maxValue" />.
         /// </exception>
         public static TimeSpan NextTimeSpan(this Random random, TimeSpan minValue, TimeSpan maxValue)
         {
@@ -350,6 +377,10 @@ namespace Acolyte.Basic.Randomness
         /// <exception cref="ArgumentOutOfRangeException">
         /// <paramref name="maxValue" /> is less or equal to <see cref="decimal.Zero" /> (0.0M).
         /// </exception>
+        /// <remarks>
+        /// In a narrow interval, decimal rounding can make some values more likely than others.
+        /// The result is always less than <paramref name="maxValue" />.
+        /// </remarks>
         public static decimal NextDecimal(this Random random, decimal maxValue)
         {
             return NextDecimal(random, minValue: decimal.Zero, maxValue);
@@ -373,6 +404,10 @@ namespace Acolyte.Basic.Randomness
         /// <exception cref="ArgumentOutOfRangeException">
         /// <paramref name="maxValue" /> is less or equal to <paramref name="minValue" />.
         /// </exception>
+        /// <remarks>
+        /// In a narrow interval, decimal rounding can make some values more likely than others.
+        /// The result is always less than <paramref name="maxValue" />.
+        /// </remarks>
         public static decimal NextDecimal(this Random random, decimal minValue, decimal maxValue)
         {
             if (maxValue <= minValue)

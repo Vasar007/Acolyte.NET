@@ -30,13 +30,13 @@ in one pass over a nonempty sequence of integers.
 ## Guides
 
 - [Run the console example][example]
-- [Random durations](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Random%20durations.md)
 - [Use C# argument guards][guards]
-- [Data sizes](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Data%20sizes.md)
+- [Random durations][random]
+- [Data sizes][sizes]
+- [White space][white-space]
+- [Parent directory names][parent]
 - [Upgrade to version 3 or 4][upgrade]
-- [White space](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20White%20space.md)
 - [Build and test the source][build]
-- [Parent directory names](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Parent%20directory%20names.md)
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
 
@@ -60,6 +60,10 @@ in one pass over a nonempty sequence of integers.
 [minmax]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.NET/Libraries/Acolyte.CSharp/Linq/MinMax.cs
 [example]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.Examples/README.md
 [guards]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Guards.md
+[random]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Random%20durations.md
+[sizes]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Data%20sizes.md
+[white-space]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20White%20space.md
+[parent]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Parent%20directory%20names.md
 [upgrade]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Upgrading.md
 [build]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Build%20and%20Test.md
 [wiki]: https://github.com/Vasar007/Acolyte.NET/wiki/Performance-Optimization-and-Bug-Hunting

@@ -72,7 +72,19 @@ namespace Acolyte.Basic.Randomness
 
         #region Extended Random Methods
 
-        /// <inheritdoc cref="RandomExtensionMethods.NextTimeSpan(Random, TimeSpan)" />
+        /// <summary>
+        /// Returns a duration from zero up to but excluding <paramref name="maxValue" />.
+        /// A zero maximum returns zero.
+        /// </summary>
+        /// <param name="maxValue">
+        /// The exclusive maximum bound. It must not be negative.
+        /// </param>
+        /// <returns>
+        /// A duration below the maximum. A zero maximum returns zero.
+        /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="maxValue" /> is negative.
+        /// </exception>
         public static TimeSpan NextTimeSpan(TimeSpan maxValue)
         {
             lock (_lock)
@@ -81,7 +93,22 @@ namespace Acolyte.Basic.Randomness
             }
         }
 
-        /// <inheritdoc cref="RandomExtensionMethods.NextTimeSpan(Random, TimeSpan, TimeSpan)" />
+        /// <summary>
+        /// Returns a duration in ticks from <paramref name="minValue" /> (inclusive)
+        /// to <paramref name="maxValue" /> (exclusive). Equal bounds return that value.
+        /// </summary>
+        /// <param name="minValue">
+        /// The inclusive minimum bound.
+        /// </param>
+        /// <param name="maxValue">
+        /// The exclusive maximum bound. It must not be less than <paramref name="minValue" />.
+        /// </param>
+        /// <returns>
+        /// A duration in the requested range. Equal bounds return their common value.
+        /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="minValue" /> is greater than <paramref name="maxValue" />.
+        /// </exception>
         public static TimeSpan NextTimeSpan(TimeSpan minValue, TimeSpan maxValue)
         {
             lock (_lock)
