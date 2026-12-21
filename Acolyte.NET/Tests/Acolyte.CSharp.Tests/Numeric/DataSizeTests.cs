@@ -82,6 +82,13 @@ public sealed class DataSizeTests
     }
 
     [Fact]
+    public void From_JustAboveHalfAByte_DoesNotRoundTwice()
+    {
+        const decimal exbibytes = 1.0000000000000000004336808690m;
+        Assert.Equal(1_152_921_504_606_846_977, DataSize.From(exbibytes, DataSizeUnit.Exbibyte).Bytes);
+    }
+
+    [Fact]
     public void From_Overflow_RejectsBothByteAndDecimalOverflow()
     {
         const decimal limit = long.MaxValue;
