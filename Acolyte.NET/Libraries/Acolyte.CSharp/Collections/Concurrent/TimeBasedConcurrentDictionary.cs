@@ -262,8 +262,8 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
         int concurrencyLevel,
         int capacity)
     {
-        concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
-        capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        concurrencyLevel.ThrowIfLessThan(1);
+        capacity.ThrowIfNegative();
 
         _lifeTime = lifeTime;
         _dictionary = new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity);
@@ -277,7 +277,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
         IEnumerable<KeyValuePair<TKey, TValue>> collection,
         IEqualityComparer<TKey> comparer)
     {
-        concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
+        concurrencyLevel.ThrowIfLessThan(1);
         collection.ThrowIfNull();
         comparer.ThrowIfNull();
 
@@ -293,8 +293,8 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
         int capacity,
         IEqualityComparer<TKey> comparer)
     {
-        concurrencyLevel.ThrowIfValueIsOutOfRange(1, int.MaxValue);
-        capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        concurrencyLevel.ThrowIfLessThan(1);
+        capacity.ThrowIfNegative();
         comparer.ThrowIfNull();
 
         _lifeTime = lifeTime;
@@ -321,7 +321,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
         if (default(TValue) is null)
         {
             bool hasNull = collection is CheckedEntries entries ? entries.HasNull : ContainsNull(copy);
-            ThrowsExtensions.ThrowIfEntryHasNullValue(hasNull, nameof(collection));
+            hasNull.ThrowIfEntryHasNullValue(nameof(collection));
         }
 
         return copy;
@@ -542,7 +542,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     void ICollection<KeyValuePair<TKey, TValue>>.Add(KeyValuePair<TKey, TValue> item)
     {
         CleanupExpiredObjects();
-        ThrowsExtensions.ThrowIfEntryHasNullValue(item.Value is null, nameof(item));
+        (item.Value is null).ThrowIfEntryHasNullValue(nameof(item));
         ((ICollection<KeyValuePair<TKey, TValue>>) _dictionary).Add(item);
     }
 

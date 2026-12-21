@@ -35,9 +35,11 @@ its result.
 The `ThrowIfLessThan` and `ThrowIfLessThanOrEqual` guards require version 4.2 or later.
 Use `value.ThrowIfLessThan(minimum)` to allow the minimum.
 Use `value.ThrowIfLessThanOrEqual(minimum)` to require a larger value.
-Both guards use comparison operators.
-If either operand is NaN, both comparisons return false and the value passes. To reject NaN, call
-`ThrowIfNaN` on each operand first. To reject infinities too, use `ThrowIfNotFinite`.
+Both extensions call the matching .NET guards, which use `IComparable<T>.CompareTo`.
+For floating-point numbers, NaN sorts before every number, including negative infinity.
+Both guards reject NaN against a numeric minimum. If the minimum is NaN, any number passes.
+If both inputs are NaN, only `ThrowIfLessThan` accepts the value.
+To reject NaN in either input, call `ThrowIfNaN` on each one first. To reject infinities too, use `ThrowIfNotFinite`.
 
 For example, `size.ThrowIfLessThan(0m)` accepts a decimal zero with either sign.
 `ThrowIfNegative` checks the sign.

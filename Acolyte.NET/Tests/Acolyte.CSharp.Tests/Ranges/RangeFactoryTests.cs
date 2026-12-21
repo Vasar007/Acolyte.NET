@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Acolyte.Ranges;
 using Xunit;
 
@@ -11,6 +13,26 @@ public sealed class RangeFactoryTests
 
     public RangeFactoryTests()
     {
+    }
+
+    [Fact]
+    public void StartsWith_NegativeCount_ReportsCountWhenEnumerated()
+    {
+        const int start = 1;
+        const int count = -1;
+
+        AssertInvalidCount(RangeFactory.StartsWith(start, count));
+        AssertInvalidCount(RangeFactory.StartsWith((long) start, count));
+        AssertInvalidCount(RangeFactory.StartsWith((float) start, count));
+        AssertInvalidCount(RangeFactory.StartsWith((double) start, count));
+        AssertInvalidCount(RangeFactory.StartsWith((decimal) start, count));
+        Assert.Empty(RangeFactory.StartsWith(start, 0));
+
+        static void AssertInvalidCount<T>(IEnumerable<T> values)
+        {
+            var error = Assert.Throws<ArgumentOutOfRangeException>(nameof(count), () => values.ToArray());
+            Assert.Equal(count, error.ActualValue);
+        }
     }
 
     [Fact]

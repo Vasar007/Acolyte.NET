@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Acolyte.Assertions;
@@ -10,7 +9,7 @@ public static partial class ThrowsExtensions
     /// Rejects a value that compares less than the specified minimum.
     /// </summary>
     /// <typeparam name="T">
-    /// A value type that supports comparison operators.
+    /// A value type that implements <see cref="IComparable{T}" />.
     /// </typeparam>
     /// <param name="value">
     /// The value to validate.
@@ -25,28 +24,19 @@ public static partial class ThrowsExtensions
     /// The original value.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// The <c>&lt;</c> comparison returns true.
+    /// The value compares less than the minimum.
     /// </exception>
     /// <remarks>
-    /// If either operand is NaN, the value passes this guard. To reject NaN, first call
-    /// <see cref="ThrowIfNaN{T}" /> on each operand. To reject infinities too, use
-    /// <see cref="ThrowIfNotFinite{T}" />.
+    /// The .NET guard uses <see cref="IComparable{T}.CompareTo(T)" />.
+    /// For floating-point numbers, NaN sorts before all numbers and compares equal to NaN.
     /// </remarks>
     public static T ThrowIfLessThan<T>(
         this T value,
         T minValue,
         [CallerArgumentExpression(nameof(value))] string? paramName = null)
-        where T : struct, IComparisonOperators<T, T, bool>
+        where T : struct, IComparable<T>
     {
-        if (value < minValue)
-        {
-            throw new ArgumentOutOfRangeException(
-                paramName,
-                value,
-                $"{paramName ?? nameof(value)} ({value}) must be greater than or equal to {nameof(minValue)} ({minValue})."
-            );
-        }
-
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, minValue, paramName);
         return value;
     }
 
@@ -54,7 +44,7 @@ public static partial class ThrowsExtensions
     /// Rejects a value that compares less than or equal to the specified minimum.
     /// </summary>
     /// <typeparam name="T">
-    /// A value type that supports comparison operators.
+    /// A value type that implements <see cref="IComparable{T}" />.
     /// </typeparam>
     /// <param name="value">
     /// The value to validate.
@@ -69,28 +59,19 @@ public static partial class ThrowsExtensions
     /// The original value.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// The <c>&lt;=</c> comparison returns true.
+    /// The value compares less than or equal to the minimum.
     /// </exception>
     /// <remarks>
-    /// If either operand is NaN, the value passes this guard. To reject NaN, first call
-    /// <see cref="ThrowIfNaN{T}" /> on each operand. To reject infinities too, use
-    /// <see cref="ThrowIfNotFinite{T}" />.
+    /// The .NET guard uses <see cref="IComparable{T}.CompareTo(T)" />.
+    /// For floating-point numbers, NaN sorts before all numbers and compares equal to NaN.
     /// </remarks>
     public static T ThrowIfLessThanOrEqual<T>(
         this T value,
         T minValue,
         [CallerArgumentExpression(nameof(value))] string? paramName = null)
-        where T : struct, IComparisonOperators<T, T, bool>
+        where T : struct, IComparable<T>
     {
-        if (value <= minValue)
-        {
-            throw new ArgumentOutOfRangeException(
-                paramName,
-                value,
-                $"{paramName ?? nameof(value)} ({value}) must be greater than {nameof(minValue)} ({minValue})."
-            );
-        }
-
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, minValue, paramName);
         return value;
     }
 }

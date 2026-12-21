@@ -159,7 +159,8 @@ public static class RandomExtensionMethods
     {
         random.ThrowIfNull();
 
-        maxValue.ThrowIfLessThanOrEqual(minValue);
+        // A NaN bound still consumes a sample and propagates through the calculation.
+        if (!float.IsNaN(maxValue)) maxValue.ThrowIfLessThanOrEqual(minValue);
 
         float value = (float) ScaleSample(random.NextDouble(), minValue, maxValue);
         return value >= maxValue ? PreviousSingle(maxValue) : value;
@@ -223,7 +224,8 @@ public static class RandomExtensionMethods
     {
         random.ThrowIfNull();
 
-        maxValue.ThrowIfLessThanOrEqual(minValue);
+        // A NaN bound still consumes a sample and propagates through the calculation.
+        if (!double.IsNaN(maxValue)) maxValue.ThrowIfLessThanOrEqual(minValue);
 
         // Compare the rounded result. An extended x86 intermediate can round up to maxValue.
         double value = (double) ScaleSample(random.NextDouble(), minValue, maxValue);
