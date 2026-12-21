@@ -10,6 +10,15 @@ namespace Acolyte.Common
         /// <summary>
         /// Removes all characters that <see cref="char.IsWhiteSpace(char)" /> recognizes.
         /// </summary>
+        /// <param name="value">
+        /// The text to read.
+        /// </param>
+        /// <returns>
+        /// The text with no white space characters.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="value" /> is <see langword="null" />.
+        /// </exception>
         public static string RemoveWhiteSpace(this string value)
         {
             return NormalizeWhiteSpace(value, separateWords: false);
@@ -19,6 +28,15 @@ namespace Acolyte.Common
         /// Removes leading and trailing white space and replaces each internal run
         /// of <see cref="char.IsWhiteSpace(char)" /> characters with one space.
         /// </summary>
+        /// <param name="value">
+        /// The text to read.
+        /// </param>
+        /// <returns>
+        /// The text with no white space at either end and one space in place of each internal run.
+        /// </returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="value" /> is <see langword="null" />.
+        /// </exception>
         public static string CollapseWhiteSpace(this string value)
         {
             return NormalizeWhiteSpace(value, separateWords: true);

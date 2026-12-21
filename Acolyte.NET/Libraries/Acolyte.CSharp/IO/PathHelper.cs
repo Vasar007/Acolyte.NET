@@ -12,6 +12,16 @@ public static class PathHelper
     /// Returns the parent directory name, or null if the parent is absent or a root.
     /// Ignores trailing separators and treats dot segments as literal names.
     /// </summary>
+    /// <param name="path">
+    /// The path to read.
+    /// </param>
+    /// <returns>
+    /// The name of the parent directory,
+    /// or <see langword="null" /> if the parent is absent or a root.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="path" /> is <see langword="null" />.
+    /// </exception>
     public static string? GetParentDirectoryName(string path)
     {
         ArgumentNullException.ThrowIfNull(path);

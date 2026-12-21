@@ -16,6 +16,12 @@ public readonly record struct DataSize
     /// <summary>
     /// Creates a size from a nonnegative byte count.
     /// </summary>
+    /// <param name="bytes">
+    /// The number of bytes.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="bytes" /> is negative.
+    /// </exception>
     public DataSize(long bytes)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(bytes);
@@ -25,8 +31,18 @@ public readonly record struct DataSize
     /// <summary>
     /// Rounds to the nearest byte. At a midpoint, the even byte count wins.
     /// </summary>
+    /// <param name="value">
+    /// The size in <paramref name="unit" />. It must not be negative.
+    /// </param>
+    /// <param name="unit">
+    /// The unit of <paramref name="value" />.
+    /// </param>
+    /// <returns>
+    /// The size, rounded to a whole number of bytes.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// The value is negative or the unit is unknown.
+    /// <paramref name="value" /> is negative, or <paramref name="unit" /> is not a defined
+    /// <see cref="DataSizeUnit" /> value.
     /// </exception>
     /// <exception cref="OverflowException">
     /// The rounded byte count exceeds <see cref="long.MaxValue" />.
@@ -60,6 +76,15 @@ public readonly record struct DataSize
     /// <summary>
     /// Returns the size in the specified unit with decimal precision.
     /// </summary>
+    /// <param name="unit">
+    /// The unit of the result.
+    /// </param>
+    /// <returns>
+    /// The size in the requested unit.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="unit" /> is not a defined <see cref="DataSizeUnit" /> value.
+    /// </exception>
     public decimal ToUnit(DataSizeUnit unit)
     {
         return (decimal) Bytes / BytesPerUnit(unit);
