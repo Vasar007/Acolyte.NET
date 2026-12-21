@@ -14,6 +14,14 @@ public sealed class DataSizeTests
     }
 
     [Fact]
+    public void From_RoundedNegativeZero_EqualsTheDefaultSize()
+    {
+        decimal zero = decimal.Round(-0.4m);
+        Assert.True(decimal.IsNegative(zero));
+        Assert.Equal(default, DataSize.From(zero, DataSizeUnit.Byte));
+    }
+
+    [Fact]
     public void ToUnit_DecimalAndBinaryBoundaries_HaveDifferentScales()
     {
         var kilo = new DataSize(1000);
