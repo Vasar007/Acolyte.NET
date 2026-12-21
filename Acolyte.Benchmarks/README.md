@@ -14,6 +14,23 @@ The suite samples each C# guard family. It does not time every overload.
 Record the revision, operating system, CPU, SDK and runtime. Run one job at a time. Compare the same inputs and settings across revisions.
 The memory column measures allocations during the operation.
 
+## Random ranges, data sizes, text and paths
+
+Use the same SDK and inputs on both revisions. Copy only `ExistingHelperBenchmarks.cs` into the 4.1.0 benchmark project.
+For a comparison, run the existing calls once on 4.1.0, twice on the candidate and once more on 4.1.0.
+Use one launch for each 4.1.0 run and two launches for the candidate. Give each command its own output directory.
+The example runs the candidate. For the new inputs, run it again with the filter `"*HelperInputBenchmarks*"` and a new directory.
+
+```powershell
+$env:DOTNET_TieredCompilation = '0'
+dotnet run -c Release --project Acolyte.Benchmarks -- --filter "*ExistingHelperBenchmarks*" --launchCount 2 --warmupCount 4 --iterationCount 8 --iterationTime 150 --outliers DontRemove --allStats --exporters JSON --artifacts BenchmarkDotNet.Artifacts/candidate
+```
+
+Each case measures one call on one thread. The random cases include the cost of an uncontended lock where applicable.
+Unchanged methods provide a control for timing variation. The unsigned fallback on 4.1.0 includes a caught overflow exception.
+The fractional size case exercises exact arithmetic at an apparent midpoint. The display case converts bytes to a binary unit.
+Text inputs include clean, mixed and blank strings. Path cases make no file system calls.
+
 ## Resource ownership and concurrency
 
 Run the same cases against each revision. Use a separate output directory for each run.
