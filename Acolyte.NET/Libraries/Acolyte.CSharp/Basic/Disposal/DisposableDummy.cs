@@ -1,15 +1,14 @@
-﻿namespace Acolyte.Basic.Disposal
+﻿namespace Acolyte.Basic.Disposal;
+
+/// <summary>
+/// Tracks disposal without releasing any resources.
+/// </summary>
+public sealed class DisposableDummy : Disposable
 {
     /// <summary>
-    /// Tracks disposal without releasing any resources.
+    /// Creates an instance in the undisposed state.
     /// </summary>
-    public sealed class DisposableDummy : Disposable
+    public DisposableDummy()
     {
-        /// <summary>
-        /// Creates an instance in the undisposed state.
-        /// </summary>
-        public DisposableDummy()
-        {
-        }
     }
 }

@@ -1,33 +1,32 @@
-﻿namespace Acolyte.Tests.Linq
+﻿namespace Acolyte.Tests.Linq;
+
+public sealed class CollapseTests
 {
-    public sealed class CollapseTests
+    public CollapseTests()
     {
-        public CollapseTests()
-        {
-        }
-
-        #region Null Values
-
-        #endregion
-
-        #region Empty Values
-
-        #endregion
-
-        #region Predefined Values
-
-        #endregion
-
-        #region Some Values
-
-        #endregion
-
-        #region Random Values
-
-        #endregion
-
-        #region Extended Logical Coverage
-
-        #endregion
     }
+
+    #region Null Values
+
+    #endregion
+
+    #region Empty Values
+
+    #endregion
+
+    #region Predefined Values
+
+    #endregion
+
+    #region Some Values
+
+    #endregion
+
+    #region Random Values
+
+    #endregion
+
+    #region Extended Logical Coverage
+
+    #endregion
 }

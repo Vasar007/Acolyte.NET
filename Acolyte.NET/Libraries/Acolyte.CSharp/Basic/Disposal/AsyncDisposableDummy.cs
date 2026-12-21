@@ -1,15 +1,14 @@
-﻿namespace Acolyte.Basic.Disposal
+﻿namespace Acolyte.Basic.Disposal;
+
+/// <summary>
+/// Tracks asynchronous disposal without releasing any resources.
+/// </summary>
+public sealed class AsyncDisposableDummy : AsyncDisposable
 {
     /// <summary>
-    /// Tracks asynchronous disposal without releasing any resources.
+    /// Creates an instance in the undisposed state.
     /// </summary>
-    public sealed class AsyncDisposableDummy : AsyncDisposable
+    public AsyncDisposableDummy()
     {
-        /// <summary>
-        /// Creates an instance in the undisposed state.
-        /// </summary>
-        public AsyncDisposableDummy()
-        {
-        }
     }
 }

@@ -1,37 +1,36 @@
 ﻿using System;
 
-namespace Acolyte.Common
+namespace Acolyte.Common;
+
+internal static class Error
 {
-    internal static class Error
+    public static Exception MoreThanOneElement()
     {
-        public static Exception MoreThanOneElement()
-        {
-            return new InvalidOperationException(Strings.MoreThanOneElementErrorMessage);
-        }
+        return new InvalidOperationException(Strings.MoreThanOneElementErrorMessage);
+    }
 
-        public static Exception MoreThanOneMatch()
-        {
-            return new InvalidOperationException(Strings.MoreThanOneMatchErrorMessage);
-        }
+    public static Exception MoreThanOneMatch()
+    {
+        return new InvalidOperationException(Strings.MoreThanOneMatchErrorMessage);
+    }
 
-        public static Exception NoElements()
-        {
-            return new InvalidOperationException(Strings.NoElementsErrorMessage);
-        }
+    public static Exception NoElements()
+    {
+        return new InvalidOperationException(Strings.NoElementsErrorMessage);
+    }
 
-        public static Exception NoMatch()
-        {
-            return new InvalidOperationException(Strings.NoMatchErrorMessage);
-        }
+    public static Exception NoMatch()
+    {
+        return new InvalidOperationException(Strings.NoMatchErrorMessage);
+    }
 
-        public static Exception NotImplemented()
-        {
-            return new NotImplementedException();
-        }
+    public static Exception NotImplemented()
+    {
+        return new NotImplementedException();
+    }
 
-        public static Exception NotSupported()
-        {
-            return new NotSupportedException();
-        }
+    public static Exception NotSupported()
+    {
+        return new NotSupportedException();
     }
 }
