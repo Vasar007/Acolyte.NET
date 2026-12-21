@@ -3,7 +3,7 @@ using System.IO;
 using Acolyte.IO;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.IO;
 
 [MemoryDiagnoser]
 public class ParentNameBenchmarks

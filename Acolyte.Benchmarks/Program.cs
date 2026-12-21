@@ -2,7 +2,8 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using Acolyte.Assertions;
-using Acolyte.Benchmarks;
+using Acolyte.Benchmarks.Assertions;
+using Acolyte.Benchmarks.Helpers;
 using BenchmarkDotNet.Running;
 
 if (args is ["--first", var shape, var method])

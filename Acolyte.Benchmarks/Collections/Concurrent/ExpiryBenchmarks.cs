@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Acolyte.Benchmarks.Helpers;
 using Acolyte.Collections.Concurrent;
-using Acolyte.Common;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Collections.Concurrent;
 
 [MemoryDiagnoser]
 public class ExpiryBenchmarks
@@ -41,9 +41,4 @@ public class ExpiryBenchmarks
         static (_, _, replacement) => replacement,
         _replacement
     );
-
-    public sealed class Entry : IHaveCreationTime
-    {
-        public DateTime CreationTimeUtc => DateTime.UnixEpoch;
-    }
 }

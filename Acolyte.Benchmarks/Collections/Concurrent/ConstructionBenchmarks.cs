@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Acolyte.Benchmarks.Helpers;
 using Acolyte.Collections.Concurrent;
-using Acolyte.Common;
 using BenchmarkDotNet.Attributes;
 
-namespace Acolyte.Benchmarks;
+namespace Acolyte.Benchmarks.Collections.Concurrent;
 
 [MemoryDiagnoser]
 public class ConstructionBenchmarks
@@ -28,9 +28,4 @@ public class ConstructionBenchmarks
 
     [Benchmark]
     public TimeBasedConcurrentDictionary<int, Entry> Construct() => new(TimeSpan.MaxValue, _source);
-
-    public sealed class Entry : IHaveCreationTime
-    {
-        public DateTime CreationTimeUtc => DateTime.UnixEpoch;
-    }
 }
