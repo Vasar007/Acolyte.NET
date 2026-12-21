@@ -385,10 +385,12 @@ namespace Acolyte.Basic.Randomness
             }
 
             decimal sample = random.NextDecimal();
-            // Opposite signs can overflow the width. Same-sign weighted terms can overflow their sum.
-            decimal scaled = minValue < 0 && maxValue > 0
-                ? maxValue * sample + minValue * (1 - sample)
-                : minValue + (maxValue - minValue) * sample;
+            // Preserve seeded results unless the rounded terms can overflow their sum.
+            bool atLimit = (maxValue == decimal.MaxValue && minValue > 0) ||
+                (minValue == decimal.MinValue && maxValue < 0);
+            decimal scaled = atLimit
+                ? minValue + (maxValue - minValue) * sample
+                : maxValue * sample + minValue * (1 - sample);
 
             if (scaled < maxValue)
             {

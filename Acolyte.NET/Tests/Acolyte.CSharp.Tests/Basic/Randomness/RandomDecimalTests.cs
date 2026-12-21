@@ -51,6 +51,13 @@ public sealed class RandomDecimalTests
     }
 
     [Fact]
+    public void NextDecimal_FractionalBounds_PreservesTheSeededResult()
+    {
+        var random = new Random(UpperBoundSeed);
+        Assert.Equal(16.910809231305585519200820734m, random.NextDecimal(10.5m, 20.25m));
+    }
+
+    [Fact]
     public void NextDecimal_UnitRange_PreservesTheSample()
     {
         decimal sample = new Random(UpperBoundSeed).NextDecimal();
