@@ -41,9 +41,6 @@ Both guards reject NaN against a numeric minimum. If the minimum is NaN, any num
 If both inputs are NaN, only `ThrowIfLessThan` accepts the value.
 To reject NaN in either input, call `ThrowIfNaN` on each one first. To reject infinities too, use `ThrowIfNotFinite`.
 
-The floating-point guards use .NET equality to check for NaN and the two infinities.
-For a custom floating-point type, `Equals` must treat all NaN values as equal to `T.NaN`.
-
 For example, `size.ThrowIfLessThan(0m)` accepts a decimal zero with either sign.
 `ThrowIfNegative` checks the sign.
 
