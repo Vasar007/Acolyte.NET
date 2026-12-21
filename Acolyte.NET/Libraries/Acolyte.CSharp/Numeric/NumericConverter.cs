@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Acolyte.Numeric
+﻿namespace Acolyte.Numeric
 {
     /// <summary>
     /// Converts unsigned integers to signed integers with a fallback on overflow.
@@ -25,7 +23,7 @@ namespace Acolyte.Numeric
         /// <returns>The converted integer, or <paramref name="defaultValue"/> on overflow.</returns>
         public static int ConvertToInt32Safe(uint value, int defaultValue)
         {
-            return ConvertInternalSafe(value, x => Convert.ToInt32(x), defaultValue);
+            return value <= int.MaxValue ? (int) value : defaultValue;
         }
 
         /// <summary>
@@ -46,7 +44,7 @@ namespace Acolyte.Numeric
         /// <returns>The converted integer, or <paramref name="defaultValue"/> on overflow.</returns>
         public static int ConvertToInt32Safe(ulong value, int defaultValue)
         {
-            return ConvertInternalSafe(value, x => Convert.ToInt32(x), defaultValue);
+            return value <= int.MaxValue ? (int) value : defaultValue;
         }
 
         /// <summary>
@@ -67,20 +65,7 @@ namespace Acolyte.Numeric
         /// <returns>The converted integer, or <paramref name="defaultValue"/> on overflow.</returns>
         public static long ConvertToInt64Safe(ulong value, long defaultValue)
         {
-            return ConvertInternalSafe(value, x => Convert.ToInt64(x), defaultValue);
-        }
-
-        private static TOut ConvertInternalSafe<TIn, TOut>(TIn value, Func<TIn, TOut> conversion, TOut defaultValue)
-            where TIn : struct
-        {
-            try
-            {
-                return conversion(value);
-            }
-            catch (OverflowException)
-            {
-                return defaultValue;
-            }
+            return value <= long.MaxValue ? (long) value : defaultValue;
         }
     }
 }
