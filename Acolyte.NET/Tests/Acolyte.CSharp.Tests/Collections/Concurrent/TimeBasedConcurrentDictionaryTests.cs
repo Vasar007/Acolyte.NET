@@ -26,6 +26,27 @@ public sealed class TimeBasedConcurrentDictionaryTests
         );
     }
 
+    [Fact]
+    public void Constructor_ChecksConcurrencyBeforeCapacity()
+    {
+        const int concurrencyLevel = 0;
+        const int capacity = -1;
+        const int minimum = 1;
+
+        var first = Assert.Throws<ArgumentOutOfRangeException>(
+            nameof(concurrencyLevel),
+            () => new TimeBasedConcurrentDictionary<int, Entry>(OneTick, concurrencyLevel, capacity)
+        );
+        var second = Assert.Throws<ArgumentOutOfRangeException>(
+            nameof(capacity),
+            () => new TimeBasedConcurrentDictionary<int, Entry>(OneTick, minimum, capacity)
+        );
+
+        Assert.Equal(concurrencyLevel, first.ActualValue);
+        Assert.Equal(capacity, second.ActualValue);
+        Assert.Empty(new TimeBasedConcurrentDictionary<int, Entry>(OneTick, minimum, capacity: 0));
+    }
+
     #region TimeProvider Tests
 
     [Fact]

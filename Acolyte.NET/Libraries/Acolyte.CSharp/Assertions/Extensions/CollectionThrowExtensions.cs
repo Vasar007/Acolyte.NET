@@ -8,7 +8,7 @@ namespace Acolyte.Assertions;
 
 public static partial class ThrowsExtensions
 {
-    internal static void ThrowIfEntryHasNullValue(bool hasNullValue, string paramName)
+    internal static void ThrowIfEntryHasNullValue(this bool hasNullValue, string paramName)
     {
         if (hasNullValue)
         {

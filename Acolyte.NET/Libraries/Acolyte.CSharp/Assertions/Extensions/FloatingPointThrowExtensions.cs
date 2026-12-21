@@ -14,11 +14,7 @@ public static partial class ThrowsExtensions
         [CallerArgumentExpression(nameof(value))] string? paramName = null)
         where T : struct, IFloatingPointIeee754<T>
     {
-        if (T.IsNaN(value))
-        {
-            throw new ArgumentOutOfRangeException(paramName, value, "The value cannot be NaN.");
-        }
-
+        ArgumentOutOfRangeException.ThrowIfEqual(value, T.NaN, paramName);
         return value;
     }
 
@@ -30,11 +26,8 @@ public static partial class ThrowsExtensions
         [CallerArgumentExpression(nameof(value))] string? paramName = null)
         where T : struct, IFloatingPointIeee754<T>
     {
-        if (T.IsInfinity(value))
-        {
-            throw new ArgumentOutOfRangeException(paramName, value, "The value cannot be infinite.");
-        }
-
+        ArgumentOutOfRangeException.ThrowIfEqual(value, T.PositiveInfinity, paramName);
+        ArgumentOutOfRangeException.ThrowIfEqual(value, T.NegativeInfinity, paramName);
         return value;
     }
 
@@ -46,11 +39,6 @@ public static partial class ThrowsExtensions
         [CallerArgumentExpression(nameof(value))] string? paramName = null)
         where T : struct, IFloatingPointIeee754<T>
     {
-        if (!T.IsFinite(value))
-        {
-            throw new ArgumentOutOfRangeException(paramName, value, "The value must be finite.");
-        }
-
-        return value;
+        return value.ThrowIfNaN(paramName).ThrowIfInfinity(paramName);
     }
 }

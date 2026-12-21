@@ -13,10 +13,11 @@ public sealed class ComparisonThrowExtensionsTests
     [Fact]
     public void ThrowIfLessThan_InclusiveMinimum_AcceptsBothSignsOfZero()
     {
-        decimal zero = decimal.Round(-0.4m);
-        Assert.True(decimal.IsNegative(zero));
-        Assert.Equal(zero, zero.ThrowIfLessThan(0m));
-        Assert.Equal(0m, 0m.ThrowIfLessThan(zero));
+        const decimal zero = 0m;
+        decimal negativeZero = decimal.Round(-0.4m);
+
+        Assert.True(decimal.IsNegative(negativeZero.ThrowIfLessThan(zero)));
+        Assert.False(decimal.IsNegative(zero.ThrowIfLessThan(negativeZero)));
     }
 
     [Fact]
@@ -53,14 +54,18 @@ public sealed class ComparisonThrowExtensionsTests
     }
 
     [Fact]
-    public void ComparisonGuards_UnorderedValue_FollowTheOperators()
+    public void ComparisonGuards_NaN_SortsBeforeNumbersAndEqualsItself()
     {
-        const double value = 5d;
-        const double unordered = double.NaN;
-        Assert.True(double.IsNaN(unordered.ThrowIfLessThan(value)));
-        Assert.True(double.IsNaN(unordered.ThrowIfLessThanOrEqual(value)));
-        Assert.Equal(value, value.ThrowIfLessThan(unordered));
-        Assert.Equal(value, value.ThrowIfLessThanOrEqual(unordered));
+        const double number = 5d;
+        const double missing = double.NaN;
+
+        var error = Assert.Throws<ArgumentOutOfRangeException>(nameof(missing), () => missing.ThrowIfLessThan(number));
+        Assert.Equal(missing, error.ActualValue);
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(missing), () => missing.ThrowIfLessThanOrEqual(number));
+        Assert.Equal(number, number.ThrowIfLessThan(missing));
+        Assert.Equal(number, number.ThrowIfLessThanOrEqual(missing));
+        Assert.True(double.IsNaN(missing.ThrowIfLessThan(missing)));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(missing), () => missing.ThrowIfLessThanOrEqual(missing));
     }
 
     [Fact]

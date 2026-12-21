@@ -25,7 +25,7 @@ public sealed class ExplosiveEnumerable<T> : IEnumerable<T?>, IEnumerable
         int explosiveIndex)
     {
         _originalEnumerable = originalEnumerable.ThrowIfNull();
-        ExplosiveIndex = explosiveIndex.ThrowIfValueIsOutOfRange(Constants.NotFoundIndex, int.MaxValue);
+        ExplosiveIndex = explosiveIndex.ThrowIfLessThan(Constants.NotFoundIndex);
 
         _visitedItemsNumber = new CounterInt32();
         _getEnumeratorCounter = new CounterInt32();

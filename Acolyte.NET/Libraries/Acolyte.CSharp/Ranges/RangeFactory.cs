@@ -21,7 +21,7 @@ public static partial class RangeFactory
     /// <exception cref="System.ArgumentOutOfRangeException">The count is negative or the computed final index is outside the numeric range.</exception>
     public static IEnumerable<int> StartsWith(int start, int count)
     {
-        count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        count.ThrowIfNegative();
 
         var castedStart = (long) start;
         long max = castedStart + count - 1;
@@ -58,7 +58,7 @@ public static partial class RangeFactory
     /// <exception cref="System.ArgumentOutOfRangeException">The count is negative or the computed final index is outside the numeric range.</exception>
     public static IEnumerable<long> StartsWith(long start, int count)
     {
-        count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
         BigInteger max = castedStart + count - 1;
@@ -96,7 +96,7 @@ public static partial class RangeFactory
     /// <exception cref="System.OverflowException">The starting value is infinite or NaN.</exception>
     public static IEnumerable<float> StartsWith(float start, int count)
     {
-        count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
         BigInteger max = castedStart + count - 1;
@@ -143,7 +143,7 @@ public static partial class RangeFactory
     /// <exception cref="System.OverflowException">The starting value is infinite or NaN.</exception>
     public static IEnumerable<double> StartsWith(double start, int count)
     {
-        count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
         BigInteger max = castedStart + count - 1;
@@ -188,7 +188,7 @@ public static partial class RangeFactory
     /// <exception cref="System.ArgumentOutOfRangeException">The count is negative or the computed final index is outside the numeric range.</exception>
     public static IEnumerable<decimal> StartsWith(decimal start, int count)
     {
-        count.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
         BigInteger max = castedStart + count - 1;

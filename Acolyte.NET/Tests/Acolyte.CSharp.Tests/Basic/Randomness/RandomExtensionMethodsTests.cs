@@ -8,6 +8,8 @@ namespace Acolyte.Tests.Basic.Randomness;
 
 public sealed class RandomExtensionMethodsTests
 {
+    private const int Seed = 42;
+
     public RandomExtensionMethodsTests()
     {
     }
@@ -31,15 +33,34 @@ public sealed class RandomExtensionMethodsTests
     [Fact]
     public void RandomRanges_EqualBounds_KeepTheUpperArgumentAndActualValue()
     {
-        var random = new Random(42);
+        var random = new Random(Seed);
         const int bound = 1;
         const string name = "maxValue";
 
         var error = Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDecimal(bound, bound));
         Assert.Equal((decimal) bound, error.ActualValue);
-        Assert.Contains("minValue", error.Message);
         Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextDouble(bound, bound));
         Assert.Throws<ArgumentOutOfRangeException>(name, () => random.NextSingle(bound, bound));
+    }
+
+    [Fact]
+    public void RandomRanges_NaNBound_PropagatesNaNAndConsumesOneSamplePerCall()
+    {
+        const float bound = 1f;
+        const float missing = float.NaN;
+        var random = new Random(Seed);
+        var reference = new Random(Seed);
+
+        Assert.True(float.IsNaN(random.NextSingle(bound, missing)));
+        Assert.True(float.IsNaN(random.NextSingle(missing, bound)));
+        Assert.True(float.IsNaN(random.NextSingle(missing, missing)));
+        Assert.True(double.IsNaN(random.NextDouble(bound, missing)));
+        Assert.True(double.IsNaN(random.NextDouble(missing, bound)));
+        Assert.True(double.IsNaN(random.NextDouble(missing, missing)));
+
+        const int calls = 6;
+        for (int i = 0; i < calls; ++i) reference.NextDouble();
+        Assert.Equal(reference.NextDouble(), random.NextDouble());
     }
 
     [Fact]

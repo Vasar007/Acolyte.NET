@@ -129,7 +129,7 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public ConcurrentHashSet(int capacity, IEqualityComparer<T> comparer)
     {
-        capacity.ThrowIfValueIsOutOfRange(0, int.MaxValue);
+        capacity.ThrowIfNegative();
         comparer.ThrowIfNull();
 
         _set = new HashSet<T>(capacity, comparer);
