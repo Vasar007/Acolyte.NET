@@ -397,6 +397,8 @@ public static class RandomExtensionMethods
     /// </remarks>
     public static decimal NextDecimal(this Random random, decimal minValue, decimal maxValue)
     {
+        random.ThrowIfNull();
+
         maxValue.ThrowIfLessThanOrEqual(minValue);
 
         decimal sample = random.NextDecimal();

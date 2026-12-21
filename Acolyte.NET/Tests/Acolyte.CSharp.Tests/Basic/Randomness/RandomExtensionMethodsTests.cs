@@ -116,6 +116,15 @@ public sealed class RandomExtensionMethodsTests
         Assert.Throws<ArgumentNullException>(SourceName, () => RandomExtensionMethods.NextDecimal(null!, 0m, 1m));
     }
 
+    [Fact]
+    public void NextDecimal_NullSourceAndInvalidBounds_ReportsTheSourceFirst()
+    {
+        const decimal bound = 0m;
+
+        Assert.Throws<ArgumentNullException>(SourceName, () => RandomExtensionMethods.NextDecimal(null!, bound));
+        Assert.Throws<ArgumentNullException>(SourceName, () => RandomExtensionMethods.NextDecimal(null!, bound, bound));
+    }
+
     #region NextSingle Tests
 
     [Theory]
