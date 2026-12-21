@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Numerics;
+using System.Text.Json.Serialization;
 using Acolyte.Assertions;
 
 namespace Acolyte.Numeric;
@@ -24,6 +25,7 @@ public readonly record struct DataSize
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="bytes" /> is negative.
     /// </exception>
+    [JsonConstructor]
     public DataSize(long bytes)
     {
         Bytes = bytes.ThrowIfNegative();
