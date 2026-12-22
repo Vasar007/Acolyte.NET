@@ -131,3 +131,30 @@ let ``SeqEx.skipSafe reads the source once for the full result`` () =
     // Assert.
     actual |> should equal [ 3; 4 ]
     CustomAssert.True(source.VerifyOnceEnumerateWholeCollection(items))
+
+[<Fact>]
+let ``SeqEx.skipSafe stops at the end of a short source and releases it`` () =
+    // Arrange.
+    let items = [ 1; 2 ]
+    let source = new OneShotSequence<int>(items)
+
+    // Act.
+    let actual = SeqEx.skipSafe (items.Length + 1) source |> Seq.toList
+
+    // Assert.
+    actual |> should be Empty
+    source.Reads |> should equal (items.Length + 1)
+    source.Disposals |> should equal 1
+
+[<Fact>]
+let ``SeqEx.skipSafe releases the source when the caller stops early`` () =
+    // Arrange.
+    let source = new OneShotSequence<int>([ 1..5 ])
+
+    // Act.
+    let actual = SeqEx.skipSafe 2 source |> Seq.head
+
+    // Assert.
+    actual |> should equal 3
+    source.Reads |> should equal 3
+    source.Disposals |> should equal 1
