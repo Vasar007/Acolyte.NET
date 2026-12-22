@@ -54,15 +54,15 @@ let ``a failed callback task fails the returned task`` operation : Task =
 let ``a token canceled before the work cancels the returned task`` operation : Task =
     task {
         // Arrange.
-        let token = CancellationToken(canceled = true)
+        use source = new CancellationTokenSource()
+        source.Cancel()
+        let token = source.Token
         let mutable calls = 0
-        let mutable started = false
         let work =
             { new ITaskWork with
                 member _.Start result =
                     calls <- calls + 1
                     token.ThrowIfCancellationRequested()
-                    started <- true
                     Task.FromResult result }
 
         // Act.
@@ -71,7 +71,6 @@ let ``a token canceled before the work cancels the returned task`` operation : T
         // Assert.
         do! actual |> shouldBeCanceledWith token
         calls |> should equal 1
-        started |> should be False
     }
 
 [<Theory; ClassData(typeof<TaskOperationCases>)>]

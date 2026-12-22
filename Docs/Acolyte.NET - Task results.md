@@ -14,20 +14,21 @@ let load (client: HttpClient) (token: CancellationToken) (address: string option
     address |> Option.mapTask (fun url -> client.GetStringAsync(url, token))
 ```
 
-Use `mapTask` if the callback returns a plain value.
-Use `bindTask` if the callback itself returns an `Option` or a `Result`.
+The callback always returns a task.
+If that task produces a plain value, use `mapTask`.
+If it produces an `Option` or a `Result`, use `bindTask`.
 `None` and `Error` skip the callback and complete at once.
 For `Async` callbacks, use `mapAsync` and `bindAsync`.
 
 ## Failures and cancellation
 
-If the callback throws or its task fails, the returned task fails with the same exception.
-A failure never becomes `None` or `Error`.
+The returned task rethrows the exception of the callback. A failure never becomes `None` or `Error`.
+An `OperationCanceledException` cancels the returned task and keeps its token. Any other exception fails it.
 
 These functions take no cancellation token. Capture the token in the callback, as in the example.
-For `Some` and `Ok`, the callback runs even if the token is already canceled.
-Pass the token to the work or call `token.ThrowIfCancellationRequested()` first.
-Either way, the returned task becomes canceled with the same token.
+An already canceled token does not stop the callback from running for `Some` and `Ok`.
+Only the callback can react to the token, so pass it to the work.
+A call of `token.ThrowIfCancellationRequested()` at the start detects only an earlier cancellation.
 
 The callback starts on the thread and synchronization context of the caller.
 

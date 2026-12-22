@@ -27,7 +27,7 @@ let public mapAsync fAsync result =
 /// <param name="result">The input to unwrap. For an error, the callback does not run.</param>
 /// <returns>
 /// A task with the result from the callback, or the original error.
-/// An exception from the callback fails the task. Cancellation of the callback cancels it.
+/// An OperationCanceledException from the callback cancels the task. Any other exception fails it.
 /// </returns>
 let public bindTask (fTask: 'T -> Task<Result<'U, 'TError>>) result =
     task {
@@ -45,7 +45,7 @@ let public bindTask (fTask: 'T -> Task<Result<'U, 'TError>>) result =
 /// <param name="result">The input to unwrap. For an error, the callback does not run.</param>
 /// <returns>
 /// A task with the mapped value in Ok, or the original error.
-/// An exception from the callback fails the task. Cancellation of the callback cancels it.
+/// An OperationCanceledException from the callback cancels the task. Any other exception fails it.
 /// </returns>
 let public mapTask (fTask: 'T -> Task<'U>) result =
     task {

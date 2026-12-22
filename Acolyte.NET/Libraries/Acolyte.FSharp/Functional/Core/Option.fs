@@ -27,7 +27,7 @@ let public mapAsync fAsync option =
 /// <param name="option">The input to unwrap. For an empty option, the callback does not run.</param>
 /// <returns>
 /// A task with the option from the callback, or None.
-/// An exception from the callback fails the task. Cancellation of the callback cancels it.
+/// An OperationCanceledException from the callback cancels the task. Any other exception fails it.
 /// </returns>
 let public bindTask (fTask: 'T -> Task<'U option>) option =
     task {
@@ -45,7 +45,7 @@ let public bindTask (fTask: 'T -> Task<'U option>) option =
 /// <param name="option">The input to unwrap. For an empty option, the callback does not run.</param>
 /// <returns>
 /// A task with the mapped value in Some, or None.
-/// An exception from the callback fails the task. Cancellation of the callback cancels it.
+/// An OperationCanceledException from the callback cancels the task. Any other exception fails it.
 /// </returns>
 let public mapTask (fTask: 'T -> Task<'U>) option =
     task {

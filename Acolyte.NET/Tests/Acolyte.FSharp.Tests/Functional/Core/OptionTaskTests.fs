@@ -10,13 +10,17 @@ let ``bindTask passes the value once and returns the callback option`` () : Task
         // Arrange.
         let input = 7
         let calls = ResizeArray<int>()
+        let gate = TaskCompletionSource()
         let bind value = task {
             calls.Add value
+            do! gate.Task
             return Some (string value)
         }
 
         // Act.
-        let! actual = Option.bindTask bind (Some input)
+        let pending = Option.bindTask bind (Some input)
+        gate.SetResult()
+        let! actual = pending
 
         // Assert.
         Assert.Equal(input, Assert.Single calls)
@@ -55,13 +59,17 @@ let ``mapTask passes the value once and wraps the mapped value in Some`` () : Ta
         // Arrange.
         let input = 6
         let calls = ResizeArray<int>()
+        let gate = TaskCompletionSource()
         let map value = task {
             calls.Add value
+            do! gate.Task
             return value * 2
         }
 
         // Act.
-        let! actual = Option.mapTask map (Some input)
+        let pending = Option.mapTask map (Some input)
+        gate.SetResult()
+        let! actual = pending
 
         // Assert.
         Assert.Equal(input, Assert.Single calls)
