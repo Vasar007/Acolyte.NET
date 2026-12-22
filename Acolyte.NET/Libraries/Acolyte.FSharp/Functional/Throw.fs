@@ -3,17 +3,12 @@
 /// </summary>
 module Acolyte.Functional.Throw
 
-let private (|NotNull|_|) value = 
-    if obj.ReferenceEquals(value, null) then None
-    else Some()
-
 let public ifNullValue value (paramName: string) =
     if isNull paramName then
         nullArg (nameof paramName)
 
-    match value with
-        | NotNull -> ()
-        | _       -> nullArg paramName
+    if obj.ReferenceEquals(value, null) then
+        nullArg paramName
 
     value
 
