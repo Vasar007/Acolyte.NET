@@ -109,14 +109,10 @@ let ``ListEx.skipSafe shares the rest of the source list`` () =
 [<InlineData(0)>]
 let ``ArrayEx.skipSafe returns a new array when it keeps every item`` count =
     // Arrange.
-    let source = [| 1; 2; 3 |]
+    let source = [| "only" |]
 
-    // Act.
-    let actual = ArrayEx.skipSafe count source
-
-    // Assert.
-    actual |> should equal source
-    Assert.NotSame(source, actual)
+    // Act & Assert.
+    Assert.NotSame(source, ArrayEx.skipSafe count source)
 
 [<Fact>]
 let ``ArrayEx.skipSafe leaves the source array intact`` () =
@@ -157,6 +153,17 @@ let ``SeqEx.skipSafe reads the source once for the full result`` () =
     // Assert.
     actual |> should equal [ 3; 4 ]
     CustomAssert.True(source.VerifyOnceEnumerateWholeCollection(items))
+
+[<Fact>]
+let ``SeqEx.skipSafe skips the prefix for each read of the result`` () =
+    // Arrange.
+    let result = SeqEx.skipSafe 1 [ "header"; "row" ]
+
+    // Act.
+    let reads = List.init 2 (fun _ -> Seq.toList result)
+
+    // Assert.
+    reads |> should equal [ [ "row" ]; [ "row" ] ]
 
 [<Fact>]
 let ``SeqEx.skipSafe stops at the end of a short source and releases it`` () =

@@ -3,10 +3,30 @@
 Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
+- [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
 - [Resource scopes in 4.1](#resource-scopes-in-41)
 - [Upgrade to version 4](#upgrade-to-version-4)
 - [Upgrade to version 3](#upgrade-to-version-3)
+
+## F# functions in 4.3
+
+`SeqEx` gets functions such as `tryMax` and `tryAverage`. `Option` and `Result` get `mapTask` and `bindTask`.
+If your code opens one of these modules directly, a new function can hide your own function with the same name.
+If you open both modules, the last `open` wins.
+After a rebuild, the call can then select the Acolyte function without a warning.
+Put the module name before such calls.
+
+```fsharp
+open Acolyte.Functional.Collections
+
+// App.tryMax ignores NaN. SeqEx.tryMax follows Seq.max and gives Some nan here.
+let known = App.tryMax [ nan; 3.0 ]
+let raw = SeqEx.tryMax [ nan; 3.0 ]
+```
+
+`SeqEx.skipSafe` now stops as soon as a short source ends. In 4.2 it asked the source for one more item.
+`ListEx.skipSafe` now returns the rest of the same list instead of a copy. The items and their order stay the same.
 
 ## Random bounds in 4.2
 

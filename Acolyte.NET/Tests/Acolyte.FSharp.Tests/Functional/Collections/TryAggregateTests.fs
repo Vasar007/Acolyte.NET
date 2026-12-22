@@ -57,6 +57,7 @@ let ``an aggregate reads a source once and releases it`` kind expected =
     // Assert.
     Assert.Equal<float option>(Some expected, actual)
     source.Reads |> should equal (items.Length + 1)
+    source.Fetches |> should equal items.Length
     source.Disposals |> should equal 1
 
 [<Theory; ClassData(typeof<CallbackAggregateCases>)>]

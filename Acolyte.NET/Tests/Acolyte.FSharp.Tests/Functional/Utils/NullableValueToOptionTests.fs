@@ -14,6 +14,7 @@ open Xunit
 
 let customEquals (expected: Nullable<'T>) (actual: option<'T>) =
     Assert.Equal<'T option>(Option.ofNullable expected, actual)
+    Assert.Equal<Nullable<'T>>(expected, Option.toNullable actual)
 
 /// endregion
 
@@ -94,19 +95,3 @@ let public ``"nullableValueToOption" converts non-null object with random items 
     actualResult |> customEquals expectedResult
 
 /// endregion
-
-/// region: Extended Logical Coverage
-
-[<Theory>]
-[<InlineData(null)>]
-[<InlineData(0)>]
-[<InlineData(42)>]
-let public ``"nullableValueToOption" and "Option.toNullable" give back the original value`` (original: Nullable<int>) =
-    // Act.
-    let restored = original |> Utils.nullableValueToOption |> Option.toNullable
-
-    // Assert.
-    Assert.Equal<Nullable<int>>(original, restored)
-
-/// endregion
-

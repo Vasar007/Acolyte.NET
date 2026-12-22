@@ -24,6 +24,7 @@ For `Async` callbacks, use `mapAsync` and `bindAsync`.
 
 The returned task rethrows the exception of the callback. A failure never becomes `None` or `Error`.
 An `OperationCanceledException` cancels the returned task and keeps its token. Any other exception fails it.
+Like `let!`, the function takes only the first exception from a task of `Task.WhenAll`. If you need all of them, keep that task and read its `Exception`.
 
 These functions take no cancellation token. Capture the token in the callback, as in the example.
 An already canceled token does not stop the callback from running for `Some` and `Ok`.

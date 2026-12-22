@@ -14,6 +14,7 @@ open Xunit
 
 let customEquals (expected: 'T) (actual: option<'T>) =
     Assert.Equal<'T option>(Option.ofObj expected, actual)
+    Assert.Same(expected, Option.toObj actual)
 
 /// endregion
 
@@ -92,20 +93,5 @@ let public ``"nullableReferenceToOption" converts non-null object with random it
 
     // Assert.
     actualResult |> customEquals expectedResult
-
-/// endregion
-
-/// region: Extended Logical Coverage
-
-[<Theory>]
-[<InlineData(null)>]
-[<InlineData("")>]
-[<InlineData("text")>]
-let public ``"nullableReferenceToOption" and "Option.toObj" give back the original text`` (original: string) =
-    // Act.
-    let restored = original |> Utils.nullableReferenceToOption |> Option.toObj
-
-    // Assert.
-    Assert.Same(original, restored)
 
 /// endregion

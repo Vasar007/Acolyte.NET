@@ -10,11 +10,15 @@ type internal OneShotSequence<'T>(items: 'T list) =
     let mutable current = Unchecked.defaultof<'T>
     let mutable enumerators = 0
     let mutable reads = 0
+    let mutable fetches = 0
     let mutable disposals = 0
     let mutable ended = false
 
     /// The number of MoveNext calls, including the one that reports the end.
     member _.Reads = reads
+
+    /// The number of Current calls. A source can compute its item on each call.
+    member _.Fetches = fetches
 
     member _.Disposals = disposals
 
@@ -29,8 +33,11 @@ type internal OneShotSequence<'T>(items: 'T list) =
             (this :> IEnumerable<'T>).GetEnumerator()
 
     interface IEnumerator<'T> with
-        member _.Current : 'T = current
-        member _.Current : obj = box current
+        member _.Current : 'T =
+            fetches <- fetches + 1
+            current
+
+        member this.Current : obj = box (this :> IEnumerator<'T>).Current
 
         member _.MoveNext() =
             if ended || disposals > 0 then
