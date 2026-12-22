@@ -11,18 +11,27 @@ After you update the packages, rebuild all projects that use them.
 
 ## F# functions in 4.3
 
-`SeqEx` gets functions such as `tryMax` and `tryAverage`. `Option` and `Result` get `mapTask` and `bindTask`.
-If your code opens one of these modules directly, a new function can hide your own function with the same name.
-If you open both modules, the last `open` wins.
-After a rebuild, the call can then select the Acolyte function without a warning.
-Put the module name before such calls.
+The library has new functions with these names:
+
+- `SeqEx`: `tryMin`, `tryMax`, `tryMinBy`, `tryMaxBy`, `tryAverage`, `tryAverageBy` and `tryReduce`
+- `Option` and `Result`: `mapTask` and `bindTask`
+
+If your code already has a function with one of these names, look at its calls before you rebuild.
+A call can select the new function without a warning in these cases:
+
+- An F# file opens an Acolyte module directly, such as `Acolyte.Functional.Collections.SeqEx`.
+- An F# file opens an Acolyte namespace, and your own module has the same name, such as `Company.SeqEx`.
+- A C# file imports an Acolyte module with `using static`. The call can also become ambiguous.
+
+In F#, the last `open` wins. To keep your own function, use its full name or an alias for your module.
 
 ```fsharp
+open Company
 open Acolyte.Functional.Collections
 
-// App.tryMax ignores NaN. SeqEx.tryMax follows Seq.max and gives Some nan here.
-let known = App.tryMax [ nan; 3.0 ]
-let raw = SeqEx.tryMax [ nan; 3.0 ]
+// Company.SeqEx.tryMax ignores NaN in this example.
+let known = Company.SeqEx.tryMax [ nan; 3.0 ] // Some 3.0
+let raw = SeqEx.tryMax [ nan; 3.0 ] // Some nan, like Seq.max
 ```
 
 `SeqEx.skipSafe` now stops as soon as a short source ends. In 4.2 it asked the source for one more item.

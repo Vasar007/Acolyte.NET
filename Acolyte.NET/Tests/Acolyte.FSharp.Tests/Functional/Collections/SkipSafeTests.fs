@@ -177,6 +177,7 @@ let ``SeqEx.skipSafe stops at the end of a short source and releases it`` () =
     // Assert.
     actual |> should be Empty
     source.Reads |> should equal (items.Length + 1)
+    source.Fetches |> should equal 0
     source.Disposals |> should equal 1
 
 [<Fact>]
@@ -190,4 +191,5 @@ let ``SeqEx.skipSafe releases the source when the caller stops early`` () =
     // Assert.
     actual |> should equal 3
     source.Reads |> should equal 3
+    source.Fetches |> should equal 1
     source.Disposals |> should equal 1
