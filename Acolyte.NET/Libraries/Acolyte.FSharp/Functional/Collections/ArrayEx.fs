@@ -7,7 +7,7 @@ module Acolyte.Functional.Collections.ArrayEx
 open Acolyte.Functional
 
 /// <summary>
-/// Skips up to the given number of items and returns the rest in a new array.
+/// Skips up to the given number of items and copies the rest.
 /// </summary>
 /// <remarks>
 /// An array with fewer items gives an empty result. Array.skip throws in this case.

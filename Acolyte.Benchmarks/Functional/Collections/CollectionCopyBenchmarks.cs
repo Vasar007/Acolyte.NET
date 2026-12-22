@@ -31,6 +31,7 @@ public class CollectionCopyBenchmarks
         Check(half, ArraySkipHalf());
         Check(_array, ArraySkipNone());
         Check(longer, ArrayAppend());
+        if (ReferenceEquals(_array, ArraySkipNone())) throw new InvalidOperationException("Expected a copy.");
     }
 
     [Benchmark]
