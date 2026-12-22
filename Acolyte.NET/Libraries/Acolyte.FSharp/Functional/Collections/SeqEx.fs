@@ -49,7 +49,7 @@ let public tryReduce (reduction: 'T -> 'T -> 'T) (source: seq<'T>) =
         None
 
 /// <summary>
-/// Finds the min item in one pass. An empty source gives None.
+/// Finds the smallest item in one pass. An empty source gives None.
 /// </summary>
 /// <remarks>
 /// For a source with items, the result matches Seq.min.
@@ -69,7 +69,7 @@ let inline public tryMin (source: seq<'T>) =
         None
 
 /// <summary>
-/// Finds the item with the min key in one pass. An empty source gives None.
+/// Finds the item with the smallest key in one pass. An empty source gives None.
 /// </summary>
 /// <remarks>
 /// For a source with items, the result matches Seq.minBy. The projection runs once per item.
@@ -92,7 +92,7 @@ let inline public tryMinBy ([<InlineIfLambda>] projection: 'T -> 'Key) (source: 
         None
 
 /// <summary>
-/// Finds the max item in one pass. An empty source gives None.
+/// Finds the largest item in one pass. An empty source gives None.
 /// </summary>
 /// <remarks>
 /// For a source with items, the result matches Seq.max.
@@ -112,7 +112,7 @@ let inline public tryMax (source: seq<'T>) =
         None
 
 /// <summary>
-/// Finds the item with the max key in one pass. An empty source gives None.
+/// Finds the item with the largest key in one pass. An empty source gives None.
 /// </summary>
 /// <remarks>
 /// For a source with items, the result matches Seq.maxBy. The projection runs once per item.
@@ -139,6 +139,7 @@ let inline public tryMaxBy ([<InlineIfLambda>] projection: 'T -> 'Key) (source: 
 /// </summary>
 /// <remarks>
 /// For a source with items, the result matches Seq.averageBy.
+/// If the source has more than Int32.MaxValue items, the function throws an OverflowException.
 /// </remarks>
 let inline public tryAverageBy ([<InlineIfLambda>] projection: 'T -> ^U) (source: seq<'T>) =
     Throw.checkIfNull source (nameof source)
@@ -147,8 +148,8 @@ let inline public tryAverageBy ([<InlineIfLambda>] projection: 'T -> ^U) (source
     let mutable sum = LanguagePrimitives.GenericZero< ^U>
     let mutable count = 0
     while enumerator.MoveNext() do
-        sum <- sum + projection enumerator.Current
-        count <- count + 1
+        sum <- Checked.(+) sum (projection enumerator.Current)
+        count <- Checked.(+) count 1
 
     if count = 0 then None
     else Some (LanguagePrimitives.DivideByInt sum count)
@@ -158,6 +159,7 @@ let inline public tryAverageBy ([<InlineIfLambda>] projection: 'T -> ^U) (source
 /// </summary>
 /// <remarks>
 /// For a source with items, the result matches Seq.average.
+/// If the source has more than Int32.MaxValue items, the function throws an OverflowException.
 /// </remarks>
 let inline public tryAverage (source: seq< ^T>) =
     tryAverageBy id source

@@ -74,16 +74,44 @@ let ``an exception from the callback stops the read and releases the source`` ki
     source.Reads |> should equal 2
     source.Disposals |> should equal 1
 
+[<Theory>]
+[<InlineData(Aggregate.Min)>]
+[<InlineData(Aggregate.Max)>]
+let ``a failed comparison stops the read and releases the source`` kind =
+    // Arrange.
+    let find = if kind = Aggregate.Min then SeqEx.tryMin else SeqEx.tryMax
+    let source = new OneShotSequence<IComparable>([ 1; "a"; 3 ])
+
+    // Act & Assert.
+    Assert.Throws<ArgumentException>(fun () -> find source |> ignore) |> ignore
+    source.Reads |> should equal 2
+    source.Disposals |> should equal 1
+
+[<Fact>]
+let ``tryAverage stops at an overflow and releases the source`` () =
+    // Arrange.
+    let source = new OneShotSequence<decimal>([ Decimal.MaxValue; 1m; 2m ])
+
+    // Act & Assert.
+    Assert.Throws<OverflowException>(fun () -> SeqEx.tryAverage source |> ignore) |> ignore
+    source.Reads |> should equal 2
+    source.Disposals |> should equal 1
+
 [<Fact>]
 let ``tryReduce combines the items from first to last`` () =
     // Arrange.
     let source = [ "a"; "b"; "c" ]
+    let calls = ResizeArray<string>()
+    let reduction state item =
+        calls.Add item
+        $"({state}{item})"
 
     // Act.
-    let actual = SeqEx.tryReduce (fun state item -> $"({state}{item})") source
+    let actual = SeqEx.tryReduce reduction source
 
     // Assert.
     Assert.Equal<string option>(Some "((ab)c)", actual)
+    Assert.Equal<string>([ "b"; "c" ], calls)
 
 // The key of the first item repeats, so a later item with the same key must not win.
 [<Fact>]
@@ -96,22 +124,25 @@ let ``tryMinBy and tryMaxBy return the first item with the best key`` () =
     Assert.Equal<string option>(Some "eeee", SeqEx.tryMaxBy String.length source)
 
 [<Fact>]
-let ``tryMinBy and tryMaxBy project each item once`` () =
+let ``a projection sees each item once`` () =
     // Arrange.
-    let items = [ 3; 1; 2 ]
-    let minimum = ResizeArray<int>()
-    let maximum = ResizeArray<int>()
-    let record (calls: ResizeArray<int>) item =
+    let items = [ 3m; 1m; 2m ]
+    let minimum = ResizeArray<decimal>()
+    let maximum = ResizeArray<decimal>()
+    let average = ResizeArray<decimal>()
+    let record (calls: ResizeArray<decimal>) item =
         calls.Add item
         item
 
     // Act.
     SeqEx.tryMinBy (record minimum) items |> ignore
     SeqEx.tryMaxBy (record maximum) items |> ignore
+    SeqEx.tryAverageBy (record average) items |> ignore
 
     // Assert.
-    Assert.Equal<int>(items, minimum)
-    Assert.Equal<int>(items, maximum)
+    Assert.Equal<decimal>(items, minimum)
+    Assert.Equal<decimal>(items, maximum)
+    Assert.Equal<decimal>(items, average)
 
 // Seq.min and Seq.max keep the current item unless a comparison succeeds. NaN never succeeds.
 [<Theory>]

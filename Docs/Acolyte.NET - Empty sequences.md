@@ -1,7 +1,7 @@
 # Read empty and short sequences
 
 `Seq.max` and similar functions throw on an empty sequence.
-A test with `Seq.isEmpty` starts a second enumeration. It can repeat a query or lose the first item of a stream.
+A call of `Seq.isEmpty` before them can read the source twice. It can repeat a query or lose the first item of a stream.
 `SeqEx` gives `None` for an empty source and reads the source once.
 
 The functions in this table require Acolyte.FSharp 4.3 or later.
@@ -23,7 +23,7 @@ let slowest (durations: seq<float>) =
 ```
 
 For a source with items, each function gives the same result as its `Seq` counterpart.
-An exception from the source or from your callback reaches the caller, and the source is still released.
+If a read, a comparison or your callback throws, the functions still release the source.
 
 ## Standard functions
 

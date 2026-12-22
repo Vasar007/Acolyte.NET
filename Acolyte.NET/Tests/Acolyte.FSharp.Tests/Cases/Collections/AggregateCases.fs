@@ -30,7 +30,7 @@ type internal CallbackAggregateCases() =
     override _.GetValues() =
         [ Aggregate.Reduce; Aggregate.MinBy; Aggregate.MaxBy; Aggregate.AverageBy ]
 
-/// Passes each item through the callback of the operation, if it has one.
+/// The callback sees the items if the operation has one. Reduce starts with the second item.
 let internal aggregateWith (visit: float -> float) aggregate (source: seq<float>) =
     match aggregate with
     | Aggregate.Reduce -> SeqEx.tryReduce (fun sum item -> sum + visit item) source
