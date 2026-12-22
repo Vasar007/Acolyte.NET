@@ -104,13 +104,15 @@ let ``ListEx.skipSafe shares the rest of the source list`` () =
     // Assert.
     Assert.Same(rest, actual)
 
-[<Fact>]
-let ``ArrayEx.skipSafe returns a new array when it keeps every item`` () =
+[<Theory>]
+[<InlineData(-1)>]
+[<InlineData(0)>]
+let ``ArrayEx.skipSafe returns a new array when it keeps every item`` count =
     // Arrange.
     let source = [| "only" |]
 
     // Act & Assert.
-    Assert.NotSame(source, ArrayEx.skipSafe 0 source)
+    Assert.NotSame(source, ArrayEx.skipSafe count source)
 
 [<Fact>]
 let ``ArrayEx.skipSafe leaves the source array intact`` () =

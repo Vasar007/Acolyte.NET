@@ -13,13 +13,14 @@ After you update the packages, rebuild all projects that use them.
 
 `SeqEx` gets functions such as `tryMax` and `tryAverage`. `Option` and `Result` get `mapTask` and `bindTask`.
 If your code opens one of these modules directly, a new function can hide your own function with the same name.
+If you open both modules, the last `open` wins.
 After a rebuild, the call can then select the Acolyte function without a warning.
 Put the module name before such calls.
 
 ```fsharp
 open Acolyte.Functional.Collections
 
-// App.tryMax ignores NaN. SeqEx.tryMax follows Seq.max and returns NaN for this list.
+// App.tryMax ignores NaN. SeqEx.tryMax follows Seq.max and gives Some nan here.
 let known = App.tryMax [ nan; 3.0 ]
 let raw = SeqEx.tryMax [ nan; 3.0 ]
 ```
