@@ -93,6 +93,32 @@ let ``skipSafe keeps a null item after the skipped prefix`` collection =
     skipSafe collection 1 source |> should equal [ (null: string) ]
 
 [<Fact>]
+let ``ListEx.skipSafe shares the rest of the source list`` () =
+    // Arrange.
+    let rest = [ 3; 4 ]
+    let source = 1 :: 2 :: rest
+
+    // Act.
+    let actual = ListEx.skipSafe 2 source
+
+    // Assert.
+    Assert.Same(rest, actual)
+
+[<Theory>]
+[<InlineData(-1)>]
+[<InlineData(0)>]
+let ``ArrayEx.skipSafe returns a new array when it keeps every item`` count =
+    // Arrange.
+    let source = [| 1; 2; 3 |]
+
+    // Act.
+    let actual = ArrayEx.skipSafe count source
+
+    // Assert.
+    actual |> should equal source
+    Assert.NotSame(source, actual)
+
+[<Fact>]
 let ``ArrayEx.skipSafe leaves the source array intact`` () =
     // Arrange.
     let source = [| 1; 2; 3; 4 |]
