@@ -24,6 +24,7 @@ let slowest (durations: seq<float>) =
 
 For a source with items, each function gives the same result as its `Seq` counterpart.
 The averages have one limit. If a source has more than `Int32.MaxValue` items, they throw an `OverflowException`.
+In C#, convert integers to `double` or `decimal` with `tryAverageBy`. An average of `int` values compiles there but throws a `NotSupportedException`, like `Seq.average`.
 If a read, a comparison or your callback throws, the functions still release the source.
 
 ## Standard functions
