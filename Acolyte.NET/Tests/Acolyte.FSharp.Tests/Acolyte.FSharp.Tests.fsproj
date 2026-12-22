@@ -27,14 +27,17 @@
   <ItemGroup>
     <Compile Include="Cases\Collections\CollectionCases.fs" />
     <Compile Include="Cases\Core\TaskOperations.fs" />
+    <Compile Include="Cases\Collections\AggregateCases.fs" />
     <Compile Include="Cases\Throw\ThrowModule.fs" />
     <Compile Include="Cases\Utils\CastAs.fs" />
     <Compile Include="Helpers\FsTestHelper.fs" />
     <Compile Include="Helpers\FsTestDataCreator.fs" />
     <Compile Include="Helpers\CountingSynchronizationContext.fs" />
+    <Compile Include="Helpers\OneShotSequence.fs" />
     <Compile Include="Functional\Throw\ThrowModuleTests.fs" />
     <Compile Include="Functional\Collections\AppendSingletonTests.fs" />
     <Compile Include="Functional\Collections\SkipSafeTests.fs" />
+    <Compile Include="Functional\Collections\TryAggregateTests.fs" />
     <Compile Include="Functional\Core\OptionTests.fs" />
     <Compile Include="Functional\Core\ResultTests.fs" />
     <Compile Include="Functional\Core\OptionTaskTests.fs" />
