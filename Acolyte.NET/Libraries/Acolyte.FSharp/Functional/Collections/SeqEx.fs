@@ -138,8 +138,8 @@ let inline public tryMaxBy ([<InlineIfLambda>] projection: 'T -> 'Key) (source: 
 /// Averages the projected values in one pass. An empty source gives None.
 /// </summary>
 /// <remarks>
-/// For a source with items, the result matches Seq.averageBy.
-/// If the source has more than Int32.MaxValue items, the function throws an OverflowException.
+/// For a source with 1 to Int32.MaxValue items, the result matches Seq.averageBy.
+/// A longer source throws an OverflowException.
 /// </remarks>
 let inline public tryAverageBy ([<InlineIfLambda>] projection: 'T -> ^U) (source: seq<'T>) =
     Throw.checkIfNull source (nameof source)
@@ -158,8 +158,8 @@ let inline public tryAverageBy ([<InlineIfLambda>] projection: 'T -> ^U) (source
 /// Averages the items in one pass. An empty source gives None.
 /// </summary>
 /// <remarks>
-/// For a source with items, the result matches Seq.average.
-/// If the source has more than Int32.MaxValue items, the function throws an OverflowException.
+/// For a source with 1 to Int32.MaxValue items, the result matches Seq.average.
+/// A longer source throws an OverflowException.
 /// </remarks>
 let inline public tryAverage (source: seq< ^T>) =
     tryAverageBy id source
