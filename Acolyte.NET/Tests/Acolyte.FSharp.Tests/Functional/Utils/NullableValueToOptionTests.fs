@@ -97,7 +97,16 @@ let public ``"nullableValueToOption" converts non-null object with random items 
 
 /// region: Extended Logical Coverage
 
-// No extended logical coverage for "nullableValueToOption" function.
+[<Theory>]
+[<InlineData(null)>]
+[<InlineData(0)>]
+[<InlineData(42)>]
+let public ``"nullableValueToOption" and "Option.toNullable" give back the original value`` (original: Nullable<int>) =
+    // Act.
+    let restored = original |> Utils.nullableValueToOption |> Option.toNullable
+
+    // Assert.
+    Assert.Equal<Nullable<int>>(original, restored)
 
 /// endregion
 

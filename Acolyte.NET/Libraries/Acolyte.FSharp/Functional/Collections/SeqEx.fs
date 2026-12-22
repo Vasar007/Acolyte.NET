@@ -3,23 +3,28 @@
 /// </summary>
 module Acolyte.Functional.Collections.SeqEx
 
+open System.Collections.Generic
 open Acolyte.Functional
 
 
+// Reads at most count items. After the source ends, asks it for nothing more.
+let rec private tryAdvance count (enumerator: IEnumerator<'T>) =
+    count <= 0 || (enumerator.MoveNext() && tryAdvance (count - 1) enumerator)
+
+/// <summary>
+/// Skips up to the given number of items and yields the rest on demand.
+/// </summary>
+/// <remarks>
+/// A source with fewer items gives an empty result. Seq.skip throws in this case.
+/// </remarks>
 let public skipSafe count (source: seq<'T>) =
     Throw.checkIfNull source (nameof source)
 
     seq {
         use enumerator = source.GetEnumerator()
-        let index = ref 0
-        let loop = ref true
-        while !index < count && !loop do
-            if not (enumerator.MoveNext()) then
-                loop := false
-            index := !index + 1
-
-        while enumerator.MoveNext() do
-            yield enumerator.Current
+        if tryAdvance count enumerator then
+            while enumerator.MoveNext() do
+                yield enumerator.Current
     }
 
 /// <summary>
