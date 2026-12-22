@@ -1,0 +1,95 @@
+﻿module Acolyte.Functional.Tests.Core.OptionTaskTests
+
+open System.Threading.Tasks
+open Acolyte.Functional.Core
+open Xunit
+
+[<Fact>]
+let ``bindTask passes the value once and returns the callback option`` () : Task =
+    task {
+        // Arrange.
+        let input = 7
+        let calls = ResizeArray<int>()
+        let bind value = task {
+            calls.Add value
+            return Some (string value)
+        }
+
+        // Act.
+        let! actual = Option.bindTask bind (Some input)
+
+        // Assert.
+        Assert.Equal(input, Assert.Single calls)
+        Assert.Equal<string option>(Some "7", actual)
+    }
+
+[<Fact>]
+let ``bindTask returns None when the callback rejects the value`` () : Task =
+    task {
+        // Arrange.
+        let rejectNegative value = Task.FromResult(if value < 0 then None else Some value)
+
+        // Act.
+        let! actual = Option.bindTask rejectNegative (Some -1)
+
+        // Assert.
+        Assert.Equal<int option>(None, actual)
+    }
+
+[<Fact>]
+let ``bindTask skips the callback for None`` () : Task =
+    task {
+        // Arrange.
+        let unexpected (_: int) : Task<int option> = failwith "bindTask called the callback for None."
+
+        // Act.
+        let! actual = Option.bindTask unexpected None
+
+        // Assert.
+        Assert.Equal<int option>(None, actual)
+    }
+
+[<Fact>]
+let ``mapTask passes the value once and wraps the mapped value in Some`` () : Task =
+    task {
+        // Arrange.
+        let input = 6
+        let calls = ResizeArray<int>()
+        let map value = task {
+            calls.Add value
+            return value * 2
+        }
+
+        // Act.
+        let! actual = Option.mapTask map (Some input)
+
+        // Assert.
+        Assert.Equal(input, Assert.Single calls)
+        Assert.Equal<int option>(Some 12, actual)
+    }
+
+[<Fact>]
+let ``mapTask keeps a null result in Some`` () : Task =
+    task {
+        // Arrange.
+        let missing (_: int) = Task.FromResult<string> null
+
+        // Act.
+        let! actual = Option.mapTask missing (Some 1)
+
+        // Assert.
+        Assert.Equal<string option>(Some null, actual)
+    }
+
+[<Fact>]
+let ``mapTask skips the callback for None`` () : Task =
+    task {
+        // Arrange.
+        let unexpected (_: int) : Task<int> = failwith "mapTask called the callback for None."
+
+        // Act.
+        let! actual = Option.mapTask unexpected None
+
+        // Assert.
+        Assert.Equal<int option>(None, actual)
+    }
