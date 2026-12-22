@@ -10,12 +10,6 @@ open Xunit
 
 // Cannot combine this tests with "nullableValueToOption" because input arguments are too different.
 
-type Person = { Name: string }
-
-type Contact =
-    | Phone of string
-    | Email of string
-
 /// region: Private Methods
 
 let customEquals (expected: 'T) (actual: option<'T>) =
@@ -103,37 +97,15 @@ let public ``"nullableReferenceToOption" converts non-null object with random it
 
 /// region: Extended Logical Coverage
 
-[<Fact>]
-let public ``"nullableReferenceToOption" converts a null F# record to None`` () =
-    // Arrange.
-    let missing = Unchecked.defaultof<Person>
-
+[<Theory>]
+[<InlineData(null)>]
+[<InlineData("")>]
+[<InlineData("text")>]
+let public ``"nullableReferenceToOption" and "Option.toObj" give back the original text`` (original: string) =
     // Act.
-    let actualResult = Utils.nullableReferenceToOption missing
+    let restored = original |> Utils.nullableReferenceToOption |> Option.toObj
 
     // Assert.
-    Assert.Equal<Person option>(None, actualResult)
-
-[<Fact>]
-let public ``"nullableReferenceToOption" keeps the same F# record in Some`` () =
-    // Arrange.
-    let person = { Name = "Ada" }
-
-    // Act.
-    let actualResult = Utils.nullableReferenceToOption person
-
-    // Assert.
-    Assert.Same(person, Option.get actualResult)
-
-[<Fact>]
-let public ``"nullableReferenceToOption" converts a null F# union to None`` () =
-    // Arrange.
-    let missing = Unchecked.defaultof<Contact>
-
-    // Act.
-    let actualResult = Utils.nullableReferenceToOption missing
-
-    // Assert.
-    Assert.Equal<Contact option>(None, actualResult)
+    Assert.Same(original, restored)
 
 /// endregion

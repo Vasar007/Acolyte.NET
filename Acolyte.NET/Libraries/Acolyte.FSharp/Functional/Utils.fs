@@ -29,11 +29,11 @@ let public nullableValueToOption (nullable: Nullable<_>) =
 /// Converts null to None and wraps any other reference in Some.
 /// </summary>
 /// <remarks>
-/// The input can be an F# record or union because C# code can return null for these types.
-/// F# stores None and the unit value as null, so both of them give None too.
+/// F# records and unions have no null literal, so the compiler rejects them here.
+/// For these types, use Option.ofObj from FSharp.Core 9 or later.
 /// </remarks>
-let public nullableReferenceToOption (nullable: 'a when 'a : not struct) =
-    if obj.ReferenceEquals(nullable, null) then
+let public nullableReferenceToOption nullable =
+    if isNull nullable then
         None
     else
         Some nullable

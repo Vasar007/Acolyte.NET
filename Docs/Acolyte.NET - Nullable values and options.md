@@ -15,6 +15,16 @@ FSharp.Core already converts between them, so use its functions first.
 
 In C#, import `Microsoft.FSharp.Core` to use `OptionModule`.
 
+With nullable analysis, C# infers `FSharpOption<string?>` from a `string?` argument.
+An assignment to `FSharpOption<string>` then gives warning CS8619. Use `var`, or test for `null` first.
+
+```csharp
+using Microsoft.FSharp.Core;
+
+static FSharpOption<string>? ToOption(string? text) =>
+    text is null ? null : OptionModule.OfObj(text);
+```
+
 ## Round trips
 
 A populated value keeps its content in both directions, including `0` and an empty string.
@@ -24,21 +34,26 @@ A populated value keeps its content in both directions, including `0` and an emp
 ## F# records and unions
 
 C# code can return `null` for an F# record or union, even though F# has no `null` literal for these types.
-From FSharp.Core 9, `Option.ofObj` and `Option.toObj` accept them.
+In F# code, `Option.ofObj` and `Option.toObj` accept them from FSharp.Core 9.
 
-FSharp.Core 8 rejects them at compile time. With Acolyte.FSharp 4.3 or later,
-use `Utils.nullableReferenceToOption` for the input.
+If you must stay on FSharp.Core 8, box the input to test it.
 
 ```fsharp
-open Acolyte.Functional
-
 type Person = { Name: string }
 
-let greet (person: Person) =
-    match Utils.nullableReferenceToOption person with
-    | Some known -> $"Hello, {known.Name}"
-    | None -> "Hello"
+let ofClient (person: Person) =
+    match box person with
+    | null -> None
+    | _ -> Some person
+
+let toClient (person: Person option) =
+    Option.defaultValue Unchecked.defaultof<Person> person
 ```
 
-To return a record to C# with FSharp.Core 8, use `Option.defaultValue Unchecked.defaultof<Person>`.
-Keep this call at the boundary because the F# compiler does not track the resulting `null`.
+Keep these calls at the boundary because the F# compiler does not track a `null` record.
+C# can call `OptionModule.OfObj` and `OptionModule.ToObj` for these types with each supported version.
+
+## Acolyte helpers
+
+`Utils.nullableValueToOption` equals `Option.ofNullable`.
+`Utils.nullableReferenceToOption` converts each type that has a `null` literal, such as `string`.
