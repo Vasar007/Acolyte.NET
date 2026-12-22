@@ -19,6 +19,7 @@ With nullable analysis, C# infers `FSharpOption<string?>` from a `string?` argum
 An assignment to `FSharpOption<string>` then gives warning CS8619. Use `var`, or test for `null` first.
 
 ```csharp
+#nullable enable
 using Microsoft.FSharp.Core;
 
 static FSharpOption<string>? ToOption(string? text) =>
@@ -50,7 +51,16 @@ let toClient (person: Person option) =
     Option.defaultValue Unchecked.defaultof<Person> person
 ```
 
-Keep these calls at the boundary because the F# compiler does not track a `null` record.
+Keep these calls at the boundary because F# 8 does not track a `null` record.
+With null checking in F# 9 or later, declare the parameter and match it without `box`.
+
+```fsharp
+let ofNullableClient (person: Person | null) =
+    match person with
+    | null -> None
+    | known -> Some known
+```
+
 C# can call `OptionModule.OfObj` and `OptionModule.ToObj` for these types with each supported version.
 
 ## Acolyte helpers
