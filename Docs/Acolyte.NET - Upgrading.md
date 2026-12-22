@@ -3,9 +3,30 @@
 Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
+- [Random bounds in 4.2](#random-bounds-in-42)
 - [Resource scopes in 4.1](#resource-scopes-in-41)
 - [Upgrade to version 4](#upgrade-to-version-4)
 - [Upgrade to version 3](#upgrade-to-version-3)
+
+## Random bounds in 4.2
+
+Pass finite bounds to the Acolyte overloads of `NextSingle` and `NextDouble`.
+The maximum must exceed the minimum. With one bound, the minimum is zero.
+The same rules apply to `StaticRandom` and `ThreadSafeRandom`.
+
+In 4.1, a NaN bound consumed a sample and returned NaN. A range from negative to positive infinity also returned NaN.
+With one infinite bound, the result depended on the interval.
+For example, `NextDouble(0, double.PositiveInfinity)` returned either NaN or `double.MaxValue`.
+The call `NextDouble(double.NegativeInfinity, 1)` returned negative infinity.
+
+In 4.2, any NaN or infinite bound throws `ArgumentOutOfRangeException` before the generator draws a sample.
+The exception names the first invalid bound, starting with `minValue`.
+If your code uses NaN to mark a missing bound, handle it before the call.
+For the full finite range, use `double.MinValue` and `double.MaxValue` or their `float` equivalents.
+The upper bound stays exclusive.
+
+The bounded `NextDecimal` overloads now check the generator first, like `NextSingle` and `NextDouble`.
+If the generator is null and the bounds are invalid, the call throws `ArgumentNullException` for `random`.
 
 ## Resource scopes in 4.1
 
