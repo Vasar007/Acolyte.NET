@@ -14,9 +14,9 @@ let load (client: HttpClient) (token: CancellationToken) (address: string option
     address |> Option.mapTask (fun url -> client.GetStringAsync(url, token))
 ```
 
-The callback always returns a task.
-If that task produces a plain value, use `mapTask`.
-If it produces an `Option` or a `Result`, use `bindTask`.
+The callback must return a task. To wrap the value of that task, use `mapTask`.
+If the task already produces another option, use `Option.bindTask`.
+If it produces another result with the same error type, use `Result.bindTask`.
 `None` and `Error` skip the callback and complete at once.
 For `Async` callbacks, use `mapAsync` and `bindAsync`.
 

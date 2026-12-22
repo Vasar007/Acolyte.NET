@@ -4,13 +4,16 @@ open System.Threading.Tasks
 open Acolyte.Functional.Core
 open Xunit
 
-[<Fact>]
-let ``bindTask passes the value once and returns the callback result`` () : Task =
+[<Theory>]
+[<InlineData(true)>]
+[<InlineData(false)>]
+let ``bindTask passes the value once and returns the callback result`` completed : Task =
     task {
         // Arrange.
         let input = 7
         let calls = ResizeArray<int>()
         let gate = TaskCompletionSource()
+        if completed then gate.SetResult()
         let bind value = task {
             calls.Add value
             do! gate.Task
@@ -19,7 +22,7 @@ let ``bindTask passes the value once and returns the callback result`` () : Task
 
         // Act.
         let pending = Result.bindTask bind (Ok input)
-        gate.SetResult()
+        gate.TrySetResult() |> ignore
         let! actual = pending
 
         // Assert.
@@ -55,13 +58,16 @@ let ``bindTask skips the callback and preserves the input error`` () : Task =
         Assert.Equal<Result<int, obj>>(Error error, actual)
     }
 
-[<Fact>]
-let ``mapTask passes the value once and wraps the mapped value in Ok`` () : Task =
+[<Theory>]
+[<InlineData(true)>]
+[<InlineData(false)>]
+let ``mapTask passes the value once and wraps the mapped value in Ok`` completed : Task =
     task {
         // Arrange.
         let input = 6
         let calls = ResizeArray<int>()
         let gate = TaskCompletionSource()
+        if completed then gate.SetResult()
         let map value = task {
             calls.Add value
             do! gate.Task
@@ -70,7 +76,7 @@ let ``mapTask passes the value once and wraps the mapped value in Ok`` () : Task
 
         // Act.
         let pending = Result.mapTask map (Ok input)
-        gate.SetResult()
+        gate.TrySetResult() |> ignore
         let! actual = pending
 
         // Assert.
