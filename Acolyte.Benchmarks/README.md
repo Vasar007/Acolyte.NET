@@ -1,7 +1,7 @@
 # Acolyte.NET benchmarks
 
 Run from the repository root with the .NET 10 SDK. This project has no package output.
-Folders and namespaces follow the C# test areas. The `Helpers` folder holds shared inputs.
+Folders and namespaces follow the test areas. The `Helpers` folder holds shared inputs.
 Use a filter such as `"*Benchmarks.Basic.Randomness.*"` for one area.
 
 ```shell
@@ -57,6 +57,15 @@ dotnet run -c Release --project Acolyte.Benchmarks -- --filter "*ScopeBenchmarks
 - Use `"*ConstructionBenchmarks*"` to measure a copy from a dictionary of known size. Setup creates the source.
 - Transition cases measure a pair of flag changes on one thread. The tests cover contention.
 - Lazy cases measure a cached read or a reset followed by a read.
+
+## F# lists and arrays
+
+Use `"*CollectionCopyBenchmarks*"` for the F# functions that skip or append items.
+Each case makes one call on 16 or 1,024 integers. Setup checks the results before the timer starts.
+
+- `ListSkipHalf` and `ArraySkipHalf` skip the first half. `ListSkipPastEnd` asks for one item more than the list has.
+- `ArraySkipNone` copies the whole array.
+- `ListAppend` and `ArrayAppend` add one item at the end.
 
 ## Enum checks
 
