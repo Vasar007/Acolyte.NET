@@ -16,12 +16,22 @@ let public castAsOption<'T> (obj: obj) =
         | :? 'T as res -> Some(res)
         | _            -> None
 
+/// <summary>
+/// Converts an empty nullable value to None and wraps any other value in Some.
+/// </summary>
 let public nullableValueToOption (nullable: Nullable<_>) =
     if nullable.HasValue then
         Some nullable.Value
     else
         None
 
+/// <summary>
+/// Converts null to None and wraps any other reference in Some.
+/// </summary>
+/// <remarks>
+/// The type of the input must allow null.
+/// For an F# record or union, use Option.ofObj from FSharp.Core 9 or later.
+/// </remarks>
 let public nullableReferenceToOption nullable =
     if isNull nullable then
         None

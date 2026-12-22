@@ -97,6 +97,15 @@ let public ``"nullableReferenceToOption" converts non-null object with random it
 
 /// region: Extended Logical Coverage
 
-// No extended logical coverage for "nullableReferenceToOption" function.
+[<Theory>]
+[<InlineData(null)>]
+[<InlineData("")>]
+[<InlineData("text")>]
+let public ``"nullableReferenceToOption" and "Option.toObj" give back the original text`` (original: string) =
+    // Act.
+    let restored = original |> Utils.nullableReferenceToOption |> Option.toObj
+
+    // Assert.
+    Assert.Same(original, restored)
 
 /// endregion

@@ -37,6 +37,7 @@ in one pass over a nonempty sequence of integers.
 - [Parent directory names][parent]
 - [Map and bind F# tasks][tasks]
 - [Empty F# sequences][empty]
+- [Nullable values and F# options][options]
 - [Upgrade to version 3 or 4][upgrade]
 - [Build and test the source][build]
 - [Explore the performance studies on the wiki][wiki]
@@ -68,6 +69,7 @@ in one pass over a nonempty sequence of integers.
 [parent]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Parent%20directory%20names.md
 [tasks]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Task%20results.md
 [empty]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Empty%20sequences.md
+[options]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Nullable%20values%20and%20options.md
 [upgrade]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Upgrading.md
 [build]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Build%20and%20Test.md
 [wiki]: https://github.com/Vasar007/Acolyte.NET/wiki/Performance-Optimization-and-Bug-Hunting
