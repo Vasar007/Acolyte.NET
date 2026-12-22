@@ -20,10 +20,12 @@ If your code already has a function with one of these names, look at its calls b
 A call can select the new function without a warning in these cases:
 
 - An F# file opens an Acolyte module directly, such as `Acolyte.Functional.Collections.SeqEx`.
-- An F# file opens an Acolyte namespace, and your own module has the same name, such as `Company.SeqEx`.
+- An F# file opens an Acolyte namespace, and your own module or its alias has the same name as an Acolyte module.
+  An example is `Company.SeqEx`.
 - A C# file imports an Acolyte module with `using static`. The call can also become ambiguous.
 
-In F#, the last `open` wins. To keep your own function, use its full name or an alias for your module.
+In F#, the last `open` wins. To keep your own function, use its full name.
+You can also give your module a unique alias, such as `module CompanySeq = Company.SeqEx`.
 
 ```fsharp
 open Company
