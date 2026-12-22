@@ -6,12 +6,16 @@ module Acolyte.Functional.Collections.ArrayEx
 
 open Acolyte.Functional
 
+/// <summary>
+/// Skips up to the given number of items and copies the rest.
+/// </summary>
+/// <remarks>
+/// An array with fewer items gives an empty result. Array.skip throws in this case.
+/// </remarks>
 let public skipSafe count (source: array<'T>) =
     Throw.checkIfNull source (nameof source)
 
-    source
-        |> SeqEx.skipSafe count
-        |> Seq.toArray
+    Array.skip (min count source.Length) source
 
 /// <summary>
 /// Returns a new array with the item after the last source element.
@@ -19,6 +23,4 @@ let public skipSafe count (source: array<'T>) =
 let public appendSingleton item (source: array<'T>) =
     Throw.checkIfNull source (nameof source)
 
-    source
-        |> SeqEx.appendSingleton item
-        |> Seq.toArray
+    Array.append source [| item |]

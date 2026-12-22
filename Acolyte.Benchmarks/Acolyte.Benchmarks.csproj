@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Acolyte.NET/Libraries/Acolyte.CSharp/Acolyte.CSharp.csproj" />
+    <ProjectReference Include="../Acolyte.NET/Libraries/Acolyte.FSharp/Acolyte.FSharp.fsproj" />
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
   </ItemGroup>
 </Project>
