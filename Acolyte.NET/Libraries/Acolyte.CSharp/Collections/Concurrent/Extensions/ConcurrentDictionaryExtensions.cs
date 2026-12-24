@@ -79,11 +79,11 @@ public static class ConcurrentDictionaryExtensions
     }
 
     /// <summary>
-    /// Attempts to remove each key and dispose the value seen during enumeration.
+    /// Removes each key seen during enumeration and disposes the removed value.
     /// </summary>
     /// <remarks>
-    /// Stop concurrent writes first. A replacement can be removed while the method disposes the earlier value.
-    /// A disposal failure does not interrupt the loop.
+    /// Stop concurrent writes first. A key that another thread adds during the call can stay in the dictionary.
+    /// The method disposes only the values that it removed. A disposal failure does not interrupt the loop.
     /// </remarks>
     /// <typeparam name="TKey">The type of the keys.</typeparam>
     /// <typeparam name="TValue">The type of the values.</typeparam>
@@ -97,8 +97,11 @@ public static class ConcurrentDictionaryExtensions
 
         foreach (KeyValuePair<TKey, TValue> pair in dictionary)
         {
-            dictionary.TryRemove(pair, out _);
-            pair.Value.DisposeSafe();
+            // Another thread can replace or remove the value after the enumeration returned it.
+            if (dictionary.TryRemove(pair, out TValue? removedValue))
+            {
+                removedValue.DisposeSafe();
+            }
         }
     }
 
