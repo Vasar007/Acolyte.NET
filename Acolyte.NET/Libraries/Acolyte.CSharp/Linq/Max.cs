@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Collections.Comparers;
+using System.Linq;
 
 namespace Acolyte.Linq;
 
@@ -38,7 +38,7 @@ public static partial class EnumerableExtensions
     public static TSource? Max<TSource>(this IEnumerable<TSource> source,
         IComparer<TSource>? comparer)
     {
-        return source.Min(new InverseComparer<TSource>(comparer));
+        return Enumerable.Max(source, comparer);
     }
 
     #endregion
@@ -78,7 +78,7 @@ public static partial class EnumerableExtensions
     public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
     {
-        return source.MinBy(keySelector, new InverseComparer<TKey>(comparer));
+        return FindExtremeBy(source, keySelector, comparer, findMaximum: true);
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public static partial class EnumerableExtensions
     public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector)
     {
-        return source.MinBy(keySelector, new InverseComparer<TKey>(Comparer<TKey>.Default));
+        return source.MaxBy(keySelector, Comparer<TKey>.Default);
     }
 
     #endregion
