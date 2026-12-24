@@ -38,10 +38,11 @@ The public API keeps all its members. These calls give another result, because t
 | Flag helpers for a small signed enum with the sign bit | The sign bit was no flag | The sign bit is a flag |
 | `TrimMilliseconds`, `GetDateTimeWithoutMilliseconds`, `RoundUp` and `RoundDown` in the hour that occurs twice in autumn | One hour too late in UTC | The same pass of the hour |
 | `InverseComparer` for a comparer that returns `int.MinValue`, and `Max` or `MaxBy` with such a comparer | Not reversed, so the smallest item | Reversed, so the largest item |
-| `GetDescription` for an enum member with the name `Equals` | The name | The description |
+| `GetDescription` and `GetEnumValueAttributes` for an enum member with the name of an inherited method, such as `Equals` or `CompareTo` | The name and no attributes | The description and the attributes |
 | `EnumeratePublicInstanceProperties` for a type with an indexer, such as `List<T>` | `TargetParameterCountException` | The values of the other properties |
 | `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
 | A removal from a two-way dictionary with a failing comparer | One half of the pair stayed | Both halves stay |
+| `TwoWayDictionary.Add` with a failing value comparer | The key stayed without its value | The key is gone too |
 | `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
 
 If you add one to `NumberOfDigits`, remove the correction.
