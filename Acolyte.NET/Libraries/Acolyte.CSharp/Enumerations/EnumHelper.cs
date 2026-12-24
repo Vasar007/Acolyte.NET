@@ -81,7 +81,7 @@ public static class EnumHelper
         where TEnum : struct, Enum
     {
         if (GetUniqueFlagValues<TEnum>().Count == 0)
-            throw new InvalidOperationException($"Failed to process enum of type [{typeof(TEnum).Name}]: it is enum type without {nameof(FlagsAttribute)}.");
+            throw new InvalidOperationException($"Failed to process enum of type [{typeof(TEnum).Name}]: it declares no single-bit flags.");
 
         return ToObject<TEnum>(EnumMembers<TEnum>.Flags.Bits);
     }
