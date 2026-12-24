@@ -49,8 +49,10 @@ public sealed class CollectionShapeTests
         var source = new ReversedList { 1, 2, 3 };
         IEnumerable<int> items = source;
 
-        Assert.Equal([3, 2, 1], await items.ParallelForEachAwaitAsync(item => Task.FromResult(item)));
+        int[] results = await items.ParallelForEachAwaitAsync(item => Task.FromResult(item));
         var outcomes = await items.SafeParallelForEachAwaitAsync(item => Task.FromResult(item));
+
+        Assert.Equal([3, 2, 1], results);
         Assert.Equal([3, 2, 1], outcomes.Select(outcome => outcome.Ok));
         Assert.Equal("'3', '2', '1'", items.ToSingleString());
     }
