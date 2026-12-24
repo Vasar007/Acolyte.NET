@@ -1,0 +1,185 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Acolyte.Collections.Concurrent;
+using Acolyte.Tests.Threading;
+using Xunit;
+
+namespace Acolyte.Tests.Collections.Concurrent;
+
+public sealed class ConcurrentHashSetTests
+{
+    private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(2);
+
+    private static readonly Dictionary<string, Action<ISet<int>, IEnumerable<int>>> Changes = new()
+    {
+        [nameof(ISet<int>.ExceptWith)] = (set, other) => set.ExceptWith(other),
+        [nameof(ISet<int>.IntersectWith)] = (set, other) => set.IntersectWith(other),
+        [nameof(ISet<int>.SymmetricExceptWith)] = (set, other) => set.SymmetricExceptWith(other),
+        [nameof(ISet<int>.UnionWith)] = (set, other) => set.UnionWith(other),
+    };
+
+    private static readonly Dictionary<string, Func<ISet<int>, IEnumerable<int>, bool>> Comparisons = new()
+    {
+        [nameof(ISet<int>.IsProperSubsetOf)] = (set, other) => set.IsProperSubsetOf(other),
+        [nameof(ISet<int>.IsProperSupersetOf)] = (set, other) => set.IsProperSupersetOf(other),
+        [nameof(ISet<int>.IsSubsetOf)] = (set, other) => set.IsSubsetOf(other),
+        [nameof(ISet<int>.IsSupersetOf)] = (set, other) => set.IsSupersetOf(other),
+        [nameof(ISet<int>.Overlaps)] = (set, other) => set.Overlaps(other),
+        [nameof(ISet<int>.SetEquals)] = (set, other) => set.SetEquals(other),
+    };
+
+    private static readonly int[][] Operands =
+    [
+        [], [1], [2], [1, 2], [2, 3], [1, 2, 3], [4, 5],
+    ];
+
+    public static TheoryData<string> ChangeNames => new(Changes.Keys);
+
+    public static TheoryData<string> ComparisonNames => new(Comparisons.Keys);
+
+    public ConcurrentHashSetTests()
+    {
+    }
+
+    [Theory]
+    [MemberData(nameof(ChangeNames))]
+    public void Change_WhileTheOtherSetIsLocked_LeavesThisSetAvailable(string name)
+    {
+        AssertAvailableDuring((set, other) => Changes[name](set, other));
+    }
+
+    [Theory]
+    [MemberData(nameof(ComparisonNames))]
+    public void Comparison_WhileTheOtherSetIsLocked_LeavesThisSetAvailable(string name)
+    {
+        AssertAvailableDuring((set, other) => Comparisons[name](set, other));
+    }
+
+    [Fact]
+    public void AddRange_WhileTheOtherSetIsLocked_LeavesThisSetAvailable()
+    {
+        AssertAvailableDuring((set, other) => set.AddRange(other));
+    }
+
+    [Theory]
+    [MemberData(nameof(ChangeNames))]
+    public void Change_ForTwoSets_GivesTheResultOfHashSet(string name)
+    {
+        foreach (int[] first in Operands)
+        {
+            foreach (int[] second in Operands)
+            {
+                var expected = new HashSet<int>(first);
+                var actual = new ConcurrentHashSet<int>(first);
+
+                Changes[name](expected, second);
+                Changes[name](actual, new ConcurrentHashSet<int>(second));
+
+                Assert.Equal(expected.Order(), actual.Order());
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ComparisonNames))]
+    public void Comparison_ForTwoSets_GivesTheResultOfHashSet(string name)
+    {
+        foreach (int[] first in Operands)
+        {
+            foreach (int[] second in Operands)
+            {
+                bool expected = Comparisons[name](new HashSet<int>(first), second);
+
+                bool actual = Comparisons[name](
+                    new ConcurrentHashSet<int>(first), new ConcurrentHashSet<int>(second)
+                );
+
+                Assert.Equal(expected, actual);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task SetEquals_TheSetItselfDuringWrites_IsAlwaysTrue()
+    {
+        // Arrange.
+        const int item = 1;
+        var set = new ConcurrentHashSet<int>();
+        int differences = 0;
+
+        // Act. An unlocked copy of the operand could miss a write.
+        await ConcurrentCalls.RunAsync(
+            ConcurrentCalls.CallCount,
+            index =>
+            {
+                if (index % 2 == 0)
+                {
+                    set.Add(item);
+                    set.Remove(item);
+                }
+                else if (!set.SetEquals(set))
+                {
+                    Interlocked.Increment(ref differences);
+                }
+            }
+        );
+
+        // Assert.
+        Assert.Equal(0, differences);
+    }
+
+    [Fact]
+    public void Change_WithTheSetItself_GivesTheResultOfHashSet()
+    {
+        foreach (string name in Changes.Keys)
+        {
+            var expected = new HashSet<int>(new[] { 1, 2 });
+            var actual = new ConcurrentHashSet<int>(new[] { 1, 2 });
+
+            Changes[name](expected, expected);
+            Changes[name](actual, actual);
+
+            Assert.Equal(expected.Order(), actual.Order());
+        }
+    }
+
+    [Fact]
+    public void SetOperations_NullOperand_ReportTheParameter()
+    {
+        var set = new ConcurrentHashSet<int>();
+
+        Assert.All(Changes.Values, change => Assert.Throws<ArgumentNullException>("other", () => change(set, null!)));
+        Assert.All(
+            Comparisons.Values, compare => Assert.Throws<ArgumentNullException>("other", () => compare(set, null!))
+        );
+    }
+
+    private static void AssertAvailableDuring(Action<ConcurrentHashSet<int>, ConcurrentHashSet<int>> operation)
+    {
+        // Arrange.
+        var set = new ConcurrentHashSet<int>(new[] { 1 });
+        var other = new ConcurrentHashSet<int>(new[] { 1 });
+        bool isAvailable = false;
+
+        // Act. The predicate runs under the lock of the other set.
+        ConcurrentWrite.Run(
+            start => other.RemoveWhere(
+                _ =>
+                {
+                    start();
+                    var reader = new Thread(() => set.Contains(1)) { IsBackground = true };
+                    reader.Start();
+                    isAvailable = reader.Join(ReadLimit);
+                    return false;
+                }
+            ),
+            () => operation(set, other)
+        );
+
+        // Assert.
+        Assert.True(isAvailable, "The operation held the lock of its set while it waited for the other set.");
+    }
+}

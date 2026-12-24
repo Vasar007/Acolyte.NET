@@ -9,6 +9,11 @@ namespace Acolyte.Collections.Concurrent;
 /// <summary>
 /// Represents a thread-safe set of values.
 /// </summary>
+/// <remarks>
+/// If the other operand of an operation is another <see cref="ConcurrentHashSet{T}" />, the operation copies it before
+/// it takes the lock of this set. The operation enumerates any other sequence under the lock. Such a sequence must not
+/// wait for a thread that uses this set.
+/// </remarks>
 /// <typeparam name="T">The type of elements in the set.</typeparam>
 public sealed class ConcurrentHashSet<T> :
     ICollection<T>,
@@ -171,7 +176,6 @@ public sealed class ConcurrentHashSet<T> :
     {
         lock (_lock)
         {
-            // TODO: simplify before 3.0 release.
             return Linq.EnumerableExtensions.ToReadOnlyList(_set);
         }
     }
@@ -184,7 +188,6 @@ public sealed class ConcurrentHashSet<T> :
     {
         lock (_lock)
         {
-            // TODO: simplify before 3.0 release.
             return Linq.EnumerableExtensions.ToReadOnlyCollection(_set);
         }
     }
@@ -216,9 +219,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void ExceptWith(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            _set.ExceptWith(other);
+            _set.ExceptWith(source);
         }
     }
 
@@ -231,9 +235,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void IntersectWith(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            _set.IntersectWith(other);
+            _set.IntersectWith(source);
         }
     }
 
@@ -247,9 +252,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSubsetOf(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            return _set.IsProperSubsetOf(other);
+            return _set.IsProperSubsetOf(source);
         }
     }
 
@@ -263,9 +269,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSupersetOf(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            return _set.IsProperSupersetOf(other);
+            return _set.IsProperSupersetOf(source);
         }
     }
 
@@ -279,9 +286,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsSubsetOf(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            return _set.IsSubsetOf(other);
+            return _set.IsSubsetOf(source);
         }
     }
 
@@ -295,9 +303,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsSupersetOf(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            return _set.IsSupersetOf(other);
+            return _set.IsSupersetOf(source);
         }
     }
 
@@ -311,9 +320,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool Overlaps(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            return _set.Overlaps(other);
+            return _set.Overlaps(source);
         }
     }
 
@@ -327,9 +337,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool SetEquals(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            return _set.SetEquals(other);
+            return _set.SetEquals(source);
         }
     }
 
@@ -342,9 +353,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void SymmetricExceptWith(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            _set.SymmetricExceptWith(other);
+            _set.SymmetricExceptWith(source);
         }
     }
 
@@ -357,9 +369,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void UnionWith(IEnumerable<T> other)
     {
+        IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
-            _set.UnionWith(other);
+            _set.UnionWith(source);
         }
     }
 
@@ -375,9 +388,10 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void AddRange(IEnumerable<T> values)
     {
+        IEnumerable<T> source = CopyOtherSet(values);
         lock (_lock)
         {
-            foreach (T value in values)
+            foreach (T value in source)
             {
                 _set.Add(value);
             }
@@ -426,6 +440,15 @@ public sealed class ConcurrentHashSet<T> :
             // HashSet allows to pass null values.
             return _set.Contains(item!);
         }
+    }
+
+    // Two sets that read each other must not hold both locks at the same time.
+    // The lock is reentrant, so an operation on the set itself needs no copy.
+    private IEnumerable<T> CopyOtherSet(IEnumerable<T> other)
+    {
+        return other is ConcurrentHashSet<T> set && !ReferenceEquals(set, this)
+            ? set.ToArray()
+            : other;
     }
 
     #endregion

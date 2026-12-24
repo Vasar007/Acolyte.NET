@@ -21,7 +21,7 @@ public static class AsyncDisposableExtensions
         {
             if (self is null) return;
 
-            await self.DisposeAsync();
+            await self.DisposeAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -41,7 +41,7 @@ public static class AsyncDisposableExtensions
         if (self is null) return;
         if (!self.IsValueCreated) return;
 
-        await self.Value.DisposeSafe();
+        await self.Value.DisposeSafe().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -57,7 +57,7 @@ public static class AsyncDisposableExtensions
         if (self is null) return;
         if (!self.IsValueCreated) return;
 
-        await self.Value.DisposeSafe();
+        await self.Value.DisposeSafe().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -71,7 +71,8 @@ public static class AsyncDisposableExtensions
 
         foreach (var obj in self)
         {
-            await obj.DisposeSafe();
+            // Keep the context, because the next resource can belong to its thread.
+            await obj.DisposeSafe().ConfigureAwait(true);
         }
     }
 }

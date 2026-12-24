@@ -88,11 +88,16 @@ public static class ValueTaskExtensions
     {
         cancellationTokenSource.ThrowIfNull();
 
+        if (task.IsCompletedSuccessfully) return task.Result;
+
+        // A value task that is not backed by a task can lose its state after the await.
+        Task<TResult> observedTask = task.AsTask();
+
         try
         {
-            return await task.ConfigureAwait(false);
+            return await observedTask.ConfigureAwait(false);
         }
-        catch (Exception ex) when (task.IsFaulted)
+        catch (Exception ex) when (observedTask.IsFaulted)
         {
             cancellationTokenSource.Cancel();
 
