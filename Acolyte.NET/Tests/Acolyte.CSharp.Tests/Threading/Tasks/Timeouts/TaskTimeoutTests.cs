@@ -348,8 +348,9 @@ public sealed class TaskTimeoutTests
         const int fallback = -1;
 
         // Act.
-        Task wait = CompleteOnResume(
-            source, () => StartWait(source.Task, overload, TimeSpan.FromMilliseconds(20), () => fallback)
+        Task wait = RunOnResume(
+            () => source.SetResult(Result),
+            () => StartWait(source.Task, overload, TimeSpan.FromMilliseconds(20), () => fallback)
         );
 
         // Assert.
@@ -375,14 +376,114 @@ public sealed class TaskTimeoutTests
         using var cancellation = new CancellationTokenSource();
 
         // Act.
-        Task wait = CompleteOnResume(
-            source, () => StartWait(source.Task, overload, Timeout.InfiniteTimeSpan, () => 0, cancellation.Token)
+        Task wait = RunOnResume(
+            () => source.SetResult(Result),
+            () => StartWait(source.Task, overload, Timeout.InfiniteTimeSpan, () => 0, cancellation.Token)
         );
         cancellation.Cancel();
 
         // Assert.
         await AssertCanceledAsync(wait, cancellation.Token, overload.ToString());
         Assert.True(source.Task.IsCompletedSuccessfully);
+    }
+
+    [Theory]
+    [ClassData(typeof(TimeoutOverloadCases))]
+    public async Task AwaitWithTimeout_TaskIsCanceledRightAfterTheCaller_KeepsTheTokenOfTheCaller(
+        TimeoutOverload overload)
+    {
+        // Arrange.
+        var source = new TaskCompletionSource<int>();
+        using var caller = new CancellationTokenSource();
+        var other = new CancellationToken(canceled: true);
+
+        // Act.
+        Task wait = RunOnResume(
+            () => source.SetCanceled(other),
+            () => StartWait(source.Task, overload, Timeout.InfiniteTimeSpan, () => 0, caller.Token)
+        );
+        caller.Cancel();
+
+        // Assert.
+        await AssertCanceledAsync(wait, caller.Token, overload.ToString());
+        Assert.True(source.Task.IsCanceled);
+    }
+
+    [Theory]
+    [ClassData(typeof(TimeoutOverloadCases))]
+    public async Task AwaitWithTimeout_CallerCancelsRightAfterTheTask_KeepsTheTokenOfTheTask(
+        TimeoutOverload overload)
+    {
+        // Arrange.
+        var source = new TaskCompletionSource<int>();
+        using var caller = new CancellationTokenSource();
+        var other = new CancellationToken(canceled: true);
+
+        // Act.
+        Task wait = RunOnResume(
+            caller.Cancel,
+            () => StartWait(source.Task, overload, Timeout.InfiniteTimeSpan, () => 0, caller.Token)
+        );
+        source.SetCanceled(other);
+
+        // Assert.
+        await AssertCanceledAsync(wait, other, overload.ToString());
+        Assert.True(caller.IsCancellationRequested);
+    }
+
+    [Theory]
+    [ClassData(typeof(TimeoutOverloadCases))]
+    public async Task AwaitWithTimeout_TaskObservesTheSameTokenFirst_PropagatesTheExceptionOfTheTask(
+        TimeoutOverload overload)
+    {
+        // Arrange.
+        using var caller = new CancellationTokenSource();
+        var step = new TaskCompletionSource();
+        var error = new OperationCanceledException(caller.Token);
+
+        // Act.
+        Task wait = StartWait(FailAfterStepAsync(), overload, Timeout.InfiniteTimeSpan, () => 0, caller.Token);
+        // A token calls its newest callback first, so the task ends before the wait.
+        using var registration = caller.Token.Register(step.SetResult);
+        await RunOnWorkerAsync(caller.Cancel);
+
+        // Assert.
+        await AssertCompletesAsync(wait, overload.ToString());
+        Assert.Same(error, await Assert.ThrowsAsync<OperationCanceledException>(() => wait));
+        Assert.True(wait.IsCanceled);
+
+        async Task<int> FailAfterStepAsync()
+        {
+            await step.Task.ConfigureAwait(false);
+            throw error;
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(TimeoutOverloadCases))]
+    public async Task AwaitWithTimeout_TaskEndsInAnOlderCallbackOfTheToken_CanPropagateItsOutcome(
+        TimeoutOverload overload)
+    {
+        // The wait observes the token on another thread, so the task almost always ends first.
+        const int attempts = 100;
+
+        for (int attempt = 0; attempt < attempts; attempt++)
+        {
+            // Arrange.
+            using var caller = new CancellationTokenSource();
+            var source = new TaskCompletionSource<int>();
+            using var registration = caller.Token.Register(() => source.SetResult(Result));
+
+            // Act.
+            Task wait = StartWait(source.Task, overload, Timeout.InfiniteTimeSpan, () => 0, caller.Token);
+            await RunOnWorkerAsync(caller.Cancel);
+            await AssertCompletesAsync(wait, overload.ToString());
+
+            // Assert.
+            if (wait.IsCompletedSuccessfully) return;
+        }
+
+        Assert.Fail($"The cancellation replaced the result of the task in {attempts} attempts.");
     }
 
     [Fact]
@@ -589,13 +690,18 @@ public sealed class TaskTimeoutTests
         };
     }
 
-    private static Task CompleteOnResume(TaskCompletionSource<int> source, Func<Task> start)
+    private static Task RunOnResume(Action change, Func<Task> start)
     {
         // The change arrives when the continuation of the wait restores its execution context.
         // At that moment the wait is over, but its code did not run yet.
-        var marker = new AsyncLocal<bool>(change =>
+        int calls = 0;
+        var marker = new AsyncLocal<bool>(context =>
         {
-            if (change is { ThreadContextChanged: true, CurrentValue: true }) source.TrySetResult(Result);
+            if (context is { ThreadContextChanged: true, CurrentValue: true }
+                && Interlocked.Increment(ref calls) == 1)
+            {
+                change();
+            }
         })
         {
             Value = true
