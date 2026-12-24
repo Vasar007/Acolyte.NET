@@ -4,6 +4,7 @@ Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
 - [C# results in 4.3](#c-results-in-43)
+- [C# names in 4.3](#c-names-in-43)
 - [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
 - [Resource scopes in 4.1](#resource-scopes-in-41)
@@ -31,12 +32,17 @@ The public API keeps all its members. These calls give another result, because t
 | `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
 | Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
 | `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |
-| `PositiveReverse` | The highest byte of some numbers was missing | All bytes |
+| `PositiveReverse` | The highest byte of some numbers was missing | All bytes. A width that is too small throws `ArgumentException` |
 | `RangeFactory.StartsWith` with a zero count at the smallest value | `ArgumentOutOfRangeException` | An empty range |
 | `ToSingleString` for items with empty text | The text for an empty collection | The empty text |
 | Flag helpers for a small signed enum with the sign bit | The sign bit was no flag | The sign bit is a flag |
-| `TrimMilliseconds`, `RoundUp` and `RoundDown` in the hour that occurs twice in autumn | One hour too late in UTC | The same pass of the hour |
-| `EnumHelper.GetValues` | A new list for each call | One shared list that you cannot change |
+| `TrimMilliseconds`, `GetDateTimeWithoutMilliseconds`, `RoundUp` and `RoundDown` in the hour that occurs twice in autumn | One hour too late in UTC | The same pass of the hour |
+| `InverseComparer` for a comparer that returns `int.MinValue`, and `Max` or `MaxBy` with such a comparer | Not reversed, so the smallest item | Reversed, so the largest item |
+| `GetDescription` for an enum member with the name `Equals` | The name | The description |
+| `EnumeratePublicInstanceProperties` for a type with an indexer, such as `List<T>` | `TargetParameterCountException` | The values of the other properties |
+| `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
+| A removal from a two-way dictionary with a failing comparer | One half of the pair stayed | Both halves stay |
+| `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
 
 If you add one to `NumberOfDigits`, remove the correction.
 For a localized XML value, read the text and parse it: `double.Parse(XDocumentParser.GetElementValue(element), culture)`.
@@ -48,10 +54,25 @@ The parallel loops now wait for the callbacks that already run.
   The `Safe` loops still read the source, because they return one result for each item.
 - For an asynchronous source, a null argument now throws from the call and not from the returned task.
 
-Two threads can now join two `ConcurrentHashSet` objects in both directions without a deadlock.
-The cleanup helpers release each resource once and leave values of other owners alone.
+These fixes need no change of your code:
+
+- Two threads can join two `ConcurrentHashSet` objects in both directions without a deadlock.
+- An abandoned object of a class derived from `FinalizingAsyncDisposable` releases its unmanaged resources once.
+- `DisposeAndClearSafe` disposes the value of each entry that it removed. It leaves a value alone if another thread took it.
+- `UnregisterHandler` also removes a registered handler that is only equal to the argument.
+- Asynchronous disposal of one resource no longer returns to the thread of the caller.
+
+If nobody threw the exception of a failed task, the result of `WrapResultOrExceptionAsync` holds it without a stack trace.
+
+## C# names in 4.3
 
 For a type with both disposal interfaces, use the new [`DisposeSafeAsync`][disposal].
+`DataSize` gets comparison operators and implements `IComparable<DataSize>`. New members can stop a build in two cases:
+
+- Your own extension method `DisposeSafeAsync` for `IAsyncDisposable` conflicts with the new one (CS0121). Call yours by its class name.
+- In a `switch`, a branch for `IComparable<DataSize>` now covers a later branch for `DataSize` (CS8510). Move the branch for `DataSize` up.
+
+Compiled programs keep their behavior in both cases.
 
 ## F# functions in 4.3
 
