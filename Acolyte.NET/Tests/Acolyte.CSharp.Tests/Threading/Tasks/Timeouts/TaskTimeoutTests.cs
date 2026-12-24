@@ -286,6 +286,25 @@ public sealed class TaskTimeoutTests
         Assert.False(source.Task.IsCompleted);
     }
 
+    [Theory]
+    [ClassData(typeof(TimeoutOverloadCases))]
+    public async Task AwaitWithTimeout_CanceledTokenAtZero_CancelsTheWait(TimeoutOverload overload)
+    {
+        // Arrange.
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var source = new TaskCompletionSource<int>();
+        int calls = 0;
+
+        // Act.
+        Task wait = StartWait(source.Task, overload, TimeSpan.Zero, () => ++calls, cancellation.Token);
+
+        // Assert.
+        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
+        Assert.Equal(cancellation.Token, error.CancellationToken);
+        Assert.Equal(0, calls);
+    }
+
     [Fact]
     public async Task AwaitWithTimeout_CompletedTaskWinsAtZero_SkipsFallback()
     {

@@ -17,4 +17,22 @@ public sealed class MathHelperTests
 
         Assert.Contains($"'{-5}'", error.Message);
     }
+
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("0123456789", true)]
+    [InlineData("\u0663\u00BD\u2167", true)]
+    [InlineData("-1", false)]
+    [InlineData("1.5", false)]
+    [InlineData("12a", false)]
+    public void IsNumeric_Text_AcceptsOnlyUnicodeNumbers(string text, bool expected)
+    {
+        Assert.Equal(expected, MathHelper.IsNumeric(text));
+    }
+
+    [Fact]
+    public void IsNumeric_Null_IsRejected()
+    {
+        Assert.Throws<ArgumentNullException>(() => MathHelper.IsNumeric(null!));
+    }
 }

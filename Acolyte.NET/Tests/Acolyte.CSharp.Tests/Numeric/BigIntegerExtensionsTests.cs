@@ -48,4 +48,21 @@ public sealed class BigIntegerExtensionsTests
     {
         Assert.Throws<ArgumentException>(() => new BigInteger(value).PositiveReverse(1));
     }
+
+    [Theory]
+    [InlineData(0L, "0")]
+    [InlineData(1L, "01")]
+    [InlineData(5L, "0101")]
+    [InlineData(127L, "01111111")]
+    [InlineData(128L, "010000000")]
+    [InlineData(256L, "0100000000")]
+    [InlineData(-1L, "11111111")]
+    [InlineData(-128L, "10000000")]
+    [InlineData(-129L, "1111111101111111")]
+    [InlineData(-256L, "1111111100000000")]
+    public void ToBinaryString_SignedValue_StartsWithTheSign(long value, string expected)
+    {
+        // A negative value has whole bytes, so that its text keeps the length of earlier versions.
+        Assert.Equal(expected, new BigInteger(value).ToBinaryString());
+    }
 }
