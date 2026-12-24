@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -157,8 +156,9 @@ internal static class ParallelLoopOperator
 
     private static async Task<T> FailAsync<T>(IEnumerable<Task> tasks, Exception failure)
     {
-        await Task.WhenAll(tasks.Prepend(ToTask<T>(failure))).ConfigureAwait(false);
-        throw new UnreachableException();
+        // A safe loop never throws the failure of a callback, also if the source ends with a cancellation.
+        await Task.WhenAll(tasks).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        return await ToTask<T>(failure).ConfigureAwait(false);
     }
 
     private static Task<T> ToTask<T>(Exception failure)
