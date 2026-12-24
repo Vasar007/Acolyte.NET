@@ -83,7 +83,7 @@ public static class EnumHelper
         if (GetUniqueFlagValues<TEnum>().Count == 0)
             throw new InvalidOperationException($"Failed to process enum of type [{typeof(TEnum).Name}]: it is enum type without {nameof(FlagsAttribute)}.");
 
-        return ToObject<TEnum>(EnumMembers<TEnum>.SingleBits);
+        return ToObject<TEnum>(EnumMembers<TEnum>.Flags.Bits);
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public static class EnumHelper
         TypeCode typeCode = Type.GetTypeCode(typeof(TEnum));
 
         return typeCode is >= TypeCode.SByte and <= TypeCode.UInt64
-            ? EnumMembers<TEnum>.SingleBitValues
+            ? EnumMembers<TEnum>.Flags.Values
             : throw new NotSupportedException($"Failed to process enum of type [{typeof(TEnum).Name}]. Backing type [{typeCode.ToString()}] is not supported.");
     }
 

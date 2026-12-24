@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -55,7 +54,7 @@ public static class EnumExtensions
         if (EnumHelper.GetUniqueFlagValues<TEnum>().Count == 0) return false;
 
         ulong bits = EnumMembers<TEnum>.GetBits(value);
-        return MathHelper.IsPowerOf2(bits) && (bits & EnumMembers<TEnum>.SingleBits) != 0;
+        return MathHelper.IsPowerOf2(bits) && (bits & EnumMembers<TEnum>.Flags.Bits) != 0;
     }
 
     /// <summary>
@@ -93,7 +92,7 @@ public static class EnumExtensions
       where TEnum : struct, Enum
     {
         IReadOnlyList<TEnum> flagValues = EnumHelper.GetUniqueFlagValues<TEnum>();
-        ulong bits = EnumMembers<TEnum>.GetBits(value) & EnumMembers<TEnum>.SingleBits;
+        ulong bits = EnumMembers<TEnum>.GetBits(value) & EnumMembers<TEnum>.Flags.Bits;
 
         var result = new List<TEnum>(BitOperations.PopCount(bits));
         foreach (TEnum flagValue in flagValues)
@@ -141,36 +140,40 @@ public static class EnumExtensions
     public static string GetDescription<TEnum>(this TEnum enumValue)
         where TEnum : struct, Enum
     {
-        return DescriptionCache<TEnum>.Values.TryGetValue(enumValue, out string? description)
-            ? description
-            : ReadDescription(enumValue);
+        int index = Array.IndexOf(DescriptionCache<TEnum>.Values, enumValue);
+
+        // Combinations of flags have no names, so only declared values can stay in the cache.
+        if (index < 0) return ReadDescription(enumValue, out _);
+
+        string?[] descriptions = DescriptionCache<TEnum>.Descriptions;
+        if (descriptions[index] is string knownDescription) return knownDescription;
+
+        string description = ReadDescription(enumValue, out bool isFixed);
+        if (isFixed) descriptions[index] = description;
+
+        return description;
     }
 
-    private static string ReadDescription<TEnum>(TEnum enumValue)
-        where TEnum : struct, Enum
+    private static string ReadDescription(Enum enumValue, out bool isFixed)
     {
         IReadOnlyList<DescriptionAttribute> attributes =
             enumValue.GetEnumValueAttributes<DescriptionAttribute>();
 
-        string description = attributes.Count > 0
+        // A derived attribute can translate its text, so the next call must read it again.
+        isFixed = attributes.Count == 0 || attributes[0].GetType() == typeof(DescriptionAttribute);
+
+        return attributes.Count > 0
             ? attributes[0].Description
             : enumValue.ToString();
-
-        // A derived attribute can translate its text, so the next call must read it again.
-        // Combinations of flags have no names, so only declared values can stay in the cache.
-        bool isFixed = attributes.Count == 0 || attributes[0].GetType() == typeof(DescriptionAttribute);
-        if (isFixed && enumValue.IsDefined())
-        {
-            DescriptionCache<TEnum>.Values.TryAdd(enumValue, description);
-        }
-
-        return description;
     }
 
     private static class DescriptionCache<TEnum>
         where TEnum : struct, Enum
     {
-        public static ConcurrentDictionary<TEnum, string> Values { get; } = new();
+        public static TEnum[] Values { get; } = Enum.GetValues<TEnum>();
+
+        // A value and its description have the same index.
+        public static string?[] Descriptions { get; } = new string?[Values.Length];
     }
 
     #endregion

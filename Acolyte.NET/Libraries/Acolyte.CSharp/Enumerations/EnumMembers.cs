@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using Acolyte.Numeric;
 
@@ -15,15 +14,6 @@ internal static class EnumMembers<TEnum>
 {
     public static IReadOnlyList<TEnum> Values { get; } = Array.AsReadOnly(Enum.GetValues<TEnum>());
 
-    public static IReadOnlyList<TEnum> SingleBitValues { get; } =
-        Array.AsReadOnly(Values.Where(value => MathHelper.IsPowerOf2(GetBits(value))).ToArray());
-
-    /// <summary>
-    /// Gets the combination of all values that have one bit.
-    /// </summary>
-    public static ulong SingleBits { get; } =
-        SingleBitValues.Aggregate(0UL, (bits, value) => bits | GetBits(value));
-
     /// <summary>
     /// Gets the bits of the value without an extension of the sign.
     /// </summary>
@@ -35,4 +25,33 @@ internal static class EnumMembers<TEnum>
         8 => Unsafe.BitCast<TEnum, ulong>(value),
         _ => throw new NotSupportedException($"Unsupported enum size for {typeof(TEnum).Name}."),
     };
+
+    /// <summary>
+    /// Keeps the declared values that have one bit.
+    /// </summary>
+    public static class Flags
+    {
+        // The runtime compiles this code again for each enumeration type, so it does not use LINQ.
+        private static readonly TEnum[] _values = Array.FindAll(
+            Enum.GetValues<TEnum>(), static value => MathHelper.IsPowerOf2(GetBits(value))
+        );
+
+        public static IReadOnlyList<TEnum> Values { get; } = Array.AsReadOnly(_values);
+
+        /// <summary>
+        /// Gets the combination of all values.
+        /// </summary>
+        public static ulong Bits { get; } = Combine(_values);
+
+        private static ulong Combine(TEnum[] values)
+        {
+            ulong bits = 0;
+            foreach (TEnum value in values)
+            {
+                bits |= GetBits(value);
+            }
+
+            return bits;
+        }
+    }
 }
