@@ -112,8 +112,8 @@ public static class TypeExtensions
     }
 
     /// <summary>
-    /// Checks if the provided <paramref name="type"/> is <see cref="Tuple" /> (with any number
-    /// of generic arguments).
+    /// Checks if the provided <paramref name="type"/> is <see cref="Tuple" /> (with one
+    /// or more generic arguments).
     /// </summary>
     /// <param name="type">Type value to check.</param>
     /// <returns>
@@ -133,8 +133,8 @@ public static class TypeExtensions
     }
 
     /// <summary>
-    /// Checks if the provided <paramref name="type"/> is <see cref="ValueTuple" /> (with any
-    /// number of generic arguments).
+    /// Checks if the provided <paramref name="type"/> is <see cref="ValueTuple" /> (with one
+    /// or more generic arguments).
     /// </summary>
     /// <param name="type">Type value to check.</param>
     /// <returns>
