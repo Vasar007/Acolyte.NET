@@ -52,7 +52,7 @@ public static class ObjectCaster
     private static Func<object, object> CreateConverter((Type From, Type To, bool IsChecked) key)
     {
         Func<Expression, Type, UnaryExpression> convert = key.IsChecked
-            ? Expression.ConvertChecked
+            ? CheckedConversion.Create
             : Expression.Convert;
         var parameter = Expression.Parameter(TypesForReflection.Object);
         var expression = convert(parameter, key.From);

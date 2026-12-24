@@ -19,7 +19,7 @@ public static class CastTo<TTarget>
 
     private static class CheckedCache<TSource>
     {
-        public static readonly Func<TSource, TTarget>? Caster = CompileOrNull<TSource>(Expression.ConvertChecked);
+        public static readonly Func<TSource, TTarget>? Caster = CompileOrNull<TSource>(CheckedConversion.Create);
     }
 
     private static Func<TSource, TTarget>? CompileOrNull<TSource>(
@@ -95,7 +95,7 @@ public static class CastTo<TTarget>
     {
         source.ThrowIfNullValue(assertOnPureValueTypes: false);
 
-        var caster = CheckedCache<TSource>.Caster ?? Compile<TSource>(Expression.ConvertChecked);
+        var caster = CheckedCache<TSource>.Caster ?? Compile<TSource>(CheckedConversion.Create);
 
         return caster(source);
     }

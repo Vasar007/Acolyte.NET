@@ -20,6 +20,20 @@ public sealed class CastToTests
     }
 
     [Fact]
+    public void FromChecked_TypeWithCheckedOperator_ThrowsOnOverflow()
+    {
+        Int128 large = (Int128) int.MaxValue + 1;
+
+        Assert.Equal(int.MinValue, CastTo<int>.From(large));
+        Assert.Equal(int.MaxValue, CastTo<int>.FromChecked(large - 1));
+        Assert.Throws<OverflowException>(() => CastTo<int>.FromChecked(large));
+        Assert.Throws<OverflowException>(() => CastTo<int?>.FromChecked<Int128?>(large));
+        Assert.Throws<OverflowException>(() => CastTo<byte>.FromChecked((Half) 300));
+        Assert.Throws<OverflowException>(() => CastTo<Int128>.FromChecked(1e40));
+        Assert.Throws<OverflowException>(() => CastTo<int>.FromChecked(decimal.MaxValue));
+    }
+
+    [Fact]
     public void From_NoConversion_ThrowsTheSameExceptionOnEachCall()
     {
         for (int i = 0; i < 2; ++i)
