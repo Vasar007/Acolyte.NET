@@ -22,6 +22,18 @@ public sealed class ObjectCasterTests
     }
 
     [Fact]
+    public void CastChecked_TypeWithCheckedOperator_ThrowsOnOverflow()
+    {
+        // Arrange.
+        Int128 large = (Int128) int.MaxValue + 1;
+
+        // Act & Assert.
+        Assert.Equal(int.MinValue, ObjectCaster.Cast(typeof(int), large));
+        Assert.Equal(int.MaxValue, ObjectCaster.CastChecked(typeof(int), large - 1));
+        Assert.Throws<OverflowException>(() => ObjectCaster.CastChecked(typeof(int), large));
+    }
+
+    [Fact]
     public void Cast_AfterCheckedCast_ShouldStillWrap()
     {
         // Arrange.

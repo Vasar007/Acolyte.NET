@@ -42,9 +42,12 @@ public static class MathHelper
     /// <returns>The percentage, or zero unless the total is positive.</returns>
     public static float Percent(float current, float total)
     {
-        return total > 0
-            ? (current * 100.0f / total)
-            : 0;
+        if (!(total > 0)) return 0;
+
+        float scaled = current * 100.0f;
+        return float.IsInfinity(scaled)
+            ? (float) (current * 100.0 / total)
+            : scaled / total;
     }
 
     /// <summary>
@@ -55,9 +58,12 @@ public static class MathHelper
     /// <returns>The percentage, or zero unless the total is positive.</returns>
     public static double Percent(double current, double total)
     {
-        return total > 0
-            ? (current * 100.0 / total)
-            : 0;
+        if (!(total > 0)) return 0;
+
+        double scaled = current * 100.0;
+        return double.IsInfinity(scaled)
+            ? current / total * 100.0
+            : scaled / total;
     }
 
     /// <summary>
