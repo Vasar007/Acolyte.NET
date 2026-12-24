@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -31,15 +32,12 @@ public static class TaskExtensions
     {
         task.ThrowIfNullDiscard();
 
-        try
-        {
-            TResult taskResult = await task.ConfigureAwait(false);
-            return Result.Ok(taskResult);
-        }
-        catch (Exception ex)
-        {
-            return Result.Error(ex);
-        }
+        // A failed task keeps its exception. To throw and catch it again costs most of the time here.
+        await ((Task) task).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+        return task.IsCompletedSuccessfully
+            ? Result.Ok(task.Result)
+            : Result.Error(GetException(task));
     }
 
     /// <summary>
@@ -55,15 +53,29 @@ public static class TaskExtensions
     {
         task.ThrowIfNullDiscard();
 
+        await task.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+        return task.IsCompletedSuccessfully
+            ? Result.Ok(new NoneResult())
+            : Result.Error(GetException(task));
+    }
+
+    private static Exception GetException(Task task)
+    {
+        // The await operator also throws only the first exception.
+        if (task.Exception is { InnerException: { } exception }) return exception;
+
         try
         {
-            await task.ConfigureAwait(false);
-            return Result.Ok(new NoneResult());
+            // Only the awaiter gives the original exception of a canceled task.
+            task.GetAwaiter().GetResult();
         }
-        catch (Exception ex)
+        catch (OperationCanceledException ex)
         {
-            return Result.Error(ex);
+            return ex;
         }
+
+        throw new UnreachableException();
     }
 
     /// <summary>
@@ -827,23 +839,25 @@ public static class TaskExtensions
     private static async Task<bool> CompletedBeforeTimeoutAsync(Task task, TimeSpan timeout,
         CancellationToken cancellationToken)
     {
-        using var timer = cancellationToken.CanBeCanceled
-            ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
-            : new CancellationTokenSource();
-        var delay = Task.Delay(timeout, timer.Token);
-        Task winner = await Task.WhenAny(task, delay).ConfigureAwait(false);
-        if (winner == task)
+        if (timeout == TimeSpan.Zero)
         {
-            timer.Cancel();
-            return true;
+            // A wait without time needs no exception from WaitAsync.
+            cancellationToken.ThrowIfCancellationRequested();
+            return task.IsCompleted;
         }
 
-        if (delay.IsCanceled)
+        Task wait = task.WaitAsync(timeout, cancellationToken);
+        await wait.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+        // The original task can finish after the end of the wait. Only the wait knows what came first.
+        if (wait.IsCanceled)
         {
             cancellationToken.ThrowIfCancellationRequested();
         }
 
-        return false;
+        bool isTimeout = wait.Exception?.InnerException is TimeoutException timeoutException
+            && !ReferenceEquals(timeoutException, task.Exception?.InnerException);
+        return !isTimeout;
     }
 
     #endregion
