@@ -19,6 +19,31 @@ public sealed class MathHelperTests
     }
 
     [Theory]
+    [InlineData(1e307, 1e307, 100)]
+    [InlineData(5e306, 1e307, 50)]
+    [InlineData(-1e307, 1e307, -100)]
+    [InlineData(1, 3, 100.0 / 3)]
+    [InlineData(1e307, 1, double.PositiveInfinity)]
+    [InlineData(double.PositiveInfinity, 1, double.PositiveInfinity)]
+    [InlineData(1, 0, 0)]
+    public void Percent_Double_IsFiniteForEachFinitePercentage(double current, double total, double expected)
+    {
+        Assert.Equal(expected, MathHelper.Percent(current, total));
+    }
+
+    [Theory]
+    [InlineData(1e37f, 1e37f, 100)]
+    [InlineData(5e36f, 1e37f, 50)]
+    [InlineData(-1e37f, 1e37f, -100)]
+    [InlineData(1, 3, 100f / 3)]
+    [InlineData(1e37f, 1, float.PositiveInfinity)]
+    [InlineData(1, 0, 0)]
+    public void Percent_Single_IsFiniteForEachFinitePercentage(float current, float total, float expected)
+    {
+        Assert.Equal(expected, MathHelper.Percent(current, total));
+    }
+
+    [Theory]
     [InlineData("", true)]
     [InlineData("0123456789", true)]
     [InlineData("\u0663\u00BD\u2167", true)]
