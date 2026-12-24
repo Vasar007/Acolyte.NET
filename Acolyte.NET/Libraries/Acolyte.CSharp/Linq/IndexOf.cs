@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Acolyte.Assertions;
 using Acolyte.Common;
 
@@ -31,16 +30,18 @@ public static partial class EnumerableExtensions
     public static int IndexOf<TSource>(this IEnumerable<TSource> source,
         Func<TSource, bool> predicate)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
         predicate.ThrowIfNull();
+        source.ThrowIfNull();
 
-        int foundIndex = source
-            .Select((value, index) => (value, index))
-            .Where(x => predicate(x.value))
-            .Select(x => x.index)
-            .FirstOrDefault(Constants.NotFoundIndex);
+        int index = -1;
+        foreach (TSource item in source)
+        {
+            checked { ++index; }
 
-        return foundIndex;
+            if (predicate(item)) return index;
+        }
+
+        return Constants.NotFoundIndex;
     }
 
     /// <summary>
@@ -72,9 +73,26 @@ public static partial class EnumerableExtensions
     public static int IndexOf<TSource>(this IEnumerable<TSource> source, TSource value,
         IEqualityComparer<TSource>? comparer)
     {
-        comparer ??= EqualityComparer<TSource>.Default;
+        source.ThrowIfNull();
 
-        return source.IndexOf(item => comparer.Equals(item, value));
+        if (comparer is null || ReferenceEquals(comparer, EqualityComparer<TSource>.Default))
+        {
+            // These methods use the default comparer and can compare many items at one time.
+            if (source is TSource[] array) return Array.IndexOf(array, value);
+            if (source.GetType() == typeof(List<TSource>)) return ((List<TSource>) source).IndexOf(value);
+
+            comparer = EqualityComparer<TSource>.Default;
+        }
+
+        int index = -1;
+        foreach (TSource item in source)
+        {
+            checked { ++index; }
+
+            if (comparer.Equals(item, value)) return index;
+        }
+
+        return Constants.NotFoundIndex;
     }
 
     /// <summary>

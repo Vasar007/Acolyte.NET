@@ -27,7 +27,10 @@ public static partial class EnumerableExtensions
         source.ThrowIfNull();
         action.ThrowIfNull();
 
-        ForEachEnumerator(source, (item, index) => action(item));
+        foreach (TSource item in source)
+        {
+            action(item);
+        }
     }
 
     /// <summary>
@@ -52,12 +55,6 @@ public static partial class EnumerableExtensions
         source.ThrowIfNull();
         action.ThrowIfNull();
 
-        ForEachEnumerator(source, action);
-    }
-
-    private static void ForEachEnumerator<TSource>(this IEnumerable<TSource> source,
-       Action<TSource, int> action)
-    {
         int index = 0;
         foreach (TSource item in source)
         {
