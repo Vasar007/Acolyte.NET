@@ -96,6 +96,19 @@ let ``mapTask keeps a null result in Some`` () : Task =
     }
 
 [<Fact>]
+let ``mapTask passes a null value from Some to the callback`` () : Task =
+    task {
+        // Arrange.
+        let isMissing (value: string) = Task.FromResult(isNull value)
+
+        // Act.
+        let! actual = Option.mapTask isMissing (Some null)
+
+        // Assert.
+        Assert.Equal<bool option>(Some true, actual)
+    }
+
+[<Fact>]
 let ``mapTask skips the callback for None`` () : Task =
     task {
         // Arrange.
