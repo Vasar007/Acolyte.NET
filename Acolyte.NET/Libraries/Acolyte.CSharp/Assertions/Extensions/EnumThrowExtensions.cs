@@ -60,7 +60,7 @@ public static partial class ThrowsExtensions
             var composites = new List<ulong>();
             foreach (TEnum member in Enum.GetValues<TEnum>())
             {
-                ulong bits = GetBits(member);
+                ulong bits = EnumMembers<TEnum>.GetBits(member);
                 DeclaredBits |= bits;
                 if (bits == 0)
                 {
@@ -84,7 +84,7 @@ public static partial class ThrowsExtensions
         {
             if (!IsFlags) return Enum.IsDefined(value);
 
-            ulong bits = GetBits(value);
+            ulong bits = EnumMembers<TEnum>.GetBits(value);
             if (bits == 0) return HasZero;
             if ((bits & ~DeclaredBits) != 0) return false;
 
@@ -101,14 +101,5 @@ public static partial class ThrowsExtensions
 
             return false;
         }
-
-        private static ulong GetBits(TEnum value) => Unsafe.SizeOf<TEnum>() switch
-        {
-            1 => Unsafe.BitCast<TEnum, byte>(value),
-            2 => Unsafe.BitCast<TEnum, ushort>(value),
-            4 => Unsafe.BitCast<TEnum, uint>(value),
-            8 => Unsafe.BitCast<TEnum, ulong>(value),
-            _ => throw new NotSupportedException($"Unsupported enum size for {typeof(TEnum).Name}."),
-        };
     }
 }
