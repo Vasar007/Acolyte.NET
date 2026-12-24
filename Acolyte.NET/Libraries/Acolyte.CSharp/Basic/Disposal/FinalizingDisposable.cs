@@ -70,8 +70,10 @@ public abstract class FinalizingDisposable : IDisposable
     /// </summary>
     /// <remarks>
     /// Use C# finalizer syntax for finalization code.
-    /// This finalizer will run only if the Dispose method
-    /// does not get called.
+    /// This finalizer will run only if no disposal completed.
+    /// That is so if nobody called a disposal method or if its worker method failed.
+    /// After a failure, <see cref="Dispose(bool)" /> runs again with <see langword="false" />,
+    /// so do not release an unmanaged resource twice.
     /// It gives your base class the opportunity to finalize.
     /// Do not provide finalizer in types derived from this class.
     /// </remarks>

@@ -36,7 +36,7 @@ public static class AppDomainUnhandledExceptionManager
     }
 
     /// <summary>
-    /// Removes one subscription if this manager registered the handler.
+    /// Removes one subscription if this manager registered the handler or an equal one.
     /// </summary>
     /// <param name="handler">The handler to unsubscribe.</param>
     /// <exception cref="ArgumentNullException">
@@ -48,10 +48,12 @@ public static class AppDomainUnhandledExceptionManager
 
         lock (Lock)
         {
-            if (Handlers.Remove(handler))
-            {
-                AppDomain.CurrentDomain.UnhandledException -= handler.HandleUnhandledException;
-            }
+            int index = Handlers.IndexOf(handler);
+            if (index < 0) return;
+
+            // The event compares the target by reference, and the list can find an equal handler.
+            AppDomain.CurrentDomain.UnhandledException -= Handlers[index].HandleUnhandledException;
+            Handlers.RemoveAt(index);
         }
     }
 

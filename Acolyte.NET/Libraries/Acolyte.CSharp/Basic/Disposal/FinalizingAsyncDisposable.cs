@@ -50,14 +50,11 @@ public abstract class FinalizingAsyncDisposable : FinalizingDisposable, IAsyncDi
     /// Dispose worker method.
     /// </summary>
     /// <remarks>
-    /// Release all managed and/or unmanaged resources here.
-    /// <see cref="DisposeAsync(bool)" /> executes in two distinct scenarios.
-    /// If <paramref name="disposing" /> equals <see langword="true" />, the method has been
-    /// called directly or indirectly by a user's code. Managed and unmanaged resources
-    /// can be disposed.
-    /// If <paramref name="disposing" /> equals <see langword="false" />, the method has been
-    /// called by the runtime from inside the finalizer and you should not reference
-    /// other objects. Only unmanaged resources can be disposed.
+    /// Release all managed and unmanaged resources here.
+    /// <see cref="DisposeAsync()" /> calls this method with <see langword="true" />.
+    /// The runtime never calls it. If nobody disposes the object or if this method fails, the finalizer calls
+    /// the synchronous <see cref="FinalizingDisposable.Dispose(bool)" /> method with <see langword="false" />.
+    /// So keep track of the unmanaged resources that this method already released.
     /// </remarks>
     /// <param name="disposing">Are we disposing? Otherwise we're finalizing.</param>
     protected abstract ValueTask DisposeAsync(bool disposing);
@@ -66,18 +63,15 @@ public abstract class FinalizingAsyncDisposable : FinalizingDisposable, IAsyncDi
     /// Finalizer.
     /// </summary>
     /// <remarks>
-    /// Use C# finalizer syntax for finalization code.
-    /// This finalizer will run only if the Dispose method
-    /// does not get called.
-    /// It gives your base class the opportunity to finalize.
+    /// This finalizer has no work of its own.
+    /// The finalizer of <see cref="FinalizingDisposable" /> calls the synchronous worker method once
+    /// if no disposal completed.
     /// Do not provide finalizer in types derived from this class.
     /// </remarks>
     ~FinalizingAsyncDisposable()
     {
-        // Do not re-create Dispose clean-up code here.
-        // Calling Dispose(disposing: false) is optimal in terms of
-        // readability and maintainability.
-        Dispose(false);
+        // The finalizer of the base class always runs next and calls Dispose(disposing: false).
+        // A call here would release the unmanaged resources twice.
     }
 
     #endregion
