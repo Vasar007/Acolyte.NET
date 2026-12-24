@@ -103,7 +103,8 @@ jobs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           if ($IsLinux) {
-            dotnet publish Acolyte.Examples/PackageClients/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+            # FSharp.Core gives trim warnings of its own.
+            dotnet publish Acolyte.Examples/PackageClients/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             ./trimmed/Acolyte.PackageClient.CSharp
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
