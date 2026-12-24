@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 
 namespace Acolyte.Collections;
 
@@ -203,9 +204,8 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     {
         if (TryGetValue(key, out TValue? value))
         {
-            // The comparer of the values did not run yet. If it fails, both indexes keep the pair.
-            RevDictionary.Remove(value);
             FwdDictionary.Remove(key);
+            RemoveCounterpart(FwdDictionary, RevDictionary, value);
         }
     }
 
@@ -220,9 +220,8 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     {
         if (TryGetKey(value, out TKey? key))
         {
-            // The comparer of the keys did not run yet. If it fails, both indexes keep the pair.
             FwdDictionary.Remove(key);
-            RevDictionary.Remove(value);
+            RemoveCounterpart(FwdDictionary, RevDictionary, value);
         }
     }
 
@@ -287,6 +286,24 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     {
         FwdDictionary.Clear();
         RevDictionary.Clear();
+    }
+
+    private protected static void RemoveCounterpart<T1, T2>(
+        IDictionary<T1, T2> changedIndex,
+        IDictionary<T2, T1> otherIndex,
+        T2 target)
+    {
+        try
+        {
+            otherIndex.Remove(target);
+        }
+        catch
+        {
+            // A comparer can fail. The caller can also spell the item in another way, so restore the stored pair.
+            KeyValuePair<T2, T1> stored = otherIndex.First(pair => !changedIndex.ContainsKey(pair.Value));
+            changedIndex.Add(stored.Value, stored.Key);
+            throw;
+        }
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Acolyte.Collections;
 using Acolyte.Collections.Concurrent;
+using Acolyte.Tests.Collections.Concurrent;
 using Xunit;
 
 namespace Acolyte.Tests.Collections;
@@ -108,6 +109,71 @@ public sealed class TwoWayDictionaryTests
         Assert.False(dictionary.ContainsValue(Value));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Remove_ComparerFailsAfterTheLookup_KeepsBothIndexesEqual(bool isConcurrent)
+    {
+        // Arrange.
+        var keyComparer = new SwitchComparer();
+        var valueComparer = new SwitchComparer();
+        var dictionary = isConcurrent
+            ? new ConcurrentTwoWayDictionary<string, string>(keyComparer, valueComparer)
+            : new TwoWayDictionary<string, string>(keyComparer, valueComparer);
+        dictionary.Add(Key, Value);
+        valueComparer.OnHash = () => keyComparer.IsBroken = true;
+
+        // Act.
+        Record.Exception(() => dictionary.RemoveByKey(Key));
+
+        // Assert.
+        valueComparer.OnHash = null;
+        keyComparer.IsBroken = false;
+        Assert.Equal(dictionary.ContainsKey(Key), dictionary.ContainsValue(Value));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Remove_CompetingReplacement_WaitsForTheWholeRemoval(bool byValue)
+    {
+        // Arrange.
+        var keyComparer = new SwitchComparer();
+        var valueComparer = new SwitchComparer();
+        var dictionary = new ConcurrentTwoWayDictionary<string, string>(keyComparer, valueComparer) { { Key, Value } };
+        void Replace()
+        {
+            dictionary.Clear();
+            dictionary.Add(Key, Value);
+        }
+
+        // Act.
+        ConcurrentWrite.Run(
+            start =>
+            {
+                SwitchComparer other = byValue ? keyComparer : valueComparer;
+                other.OnHash = () =>
+                {
+                    other.OnHash = null;
+                    start();
+                };
+                if (byValue)
+                {
+                    dictionary.RemoveByValue(Value);
+                }
+                else
+                {
+                    dictionary.RemoveByKey(Key);
+                }
+            },
+            Replace
+        );
+
+        // Assert.
+        Assert.True(dictionary.ContainsKey(Key));
+        Assert.True(dictionary.ContainsValue(Value));
+    }
+
     [Fact]
     public void Add_IndexRejectsTheKey_KeepsTheExceptionOfTheIndex()
     {
@@ -183,6 +249,8 @@ public sealed class TwoWayDictionaryTests
     {
         public bool IsBroken { get; set; }
 
+        public Action? OnHash { get; set; }
+
         public bool Equals(string? x, string? y)
         {
             return string.Equals(x, y, StringComparison.OrdinalIgnoreCase);
@@ -190,6 +258,7 @@ public sealed class TwoWayDictionaryTests
 
         public int GetHashCode(string obj)
         {
+            OnHash?.Invoke();
             return IsBroken ? throw new FormatException() : obj.Length;
         }
     }
