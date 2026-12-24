@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Acolyte.Basic.Disposal;
@@ -48,11 +49,41 @@ public sealed class FinalizingAsyncDisposableTests
         Assert.Equal(new[] { true }, asyncCalls);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Finalizer_FailedDisposal_CallsTheSynchronousWorker(bool isAsync)
+    {
+        // Arrange.
+        var calls = new ConcurrentQueue<bool>();
+        var asyncCalls = new ConcurrentQueue<bool>();
+
+        // Act.
+        FailAndAbandon(calls, asyncCalls, isAsync);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
+        // Assert.
+        Assert.Equal(isAsync ? new[] { false } : new[] { true, false }, calls);
+        Assert.Equal(isAsync ? new[] { true } : Array.Empty<bool>(), asyncCalls);
+    }
+
     // The resource must not stay in a local variable of the test method.
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Abandon(ConcurrentQueue<bool> calls, ConcurrentQueue<bool> asyncCalls)
     {
         _ = new Resource(calls, asyncCalls);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void FailAndAbandon(
+        ConcurrentQueue<bool> calls, ConcurrentQueue<bool> asyncCalls, bool isAsync)
+    {
+        var resource = new Resource(calls, asyncCalls) { IsBroken = true };
+        Action dispose = isAsync
+            ? () => resource.DisposeAsync().GetAwaiter().GetResult()
+            : resource.Dispose;
+        Assert.Throws<IOException>(dispose);
     }
 
     private sealed class Resource : FinalizingAsyncDisposable
@@ -66,15 +97,18 @@ public sealed class FinalizingAsyncDisposableTests
             _asyncCalls = asyncCalls;
         }
 
+        public bool IsBroken { get; init; }
+
         protected override void Dispose(bool disposing)
         {
             _calls.Enqueue(disposing);
+            if (disposing && IsBroken) throw new IOException();
         }
 
         protected override ValueTask DisposeAsync(bool disposing)
         {
             _asyncCalls.Enqueue(disposing);
-            return default;
+            return IsBroken ? ValueTask.FromException(new IOException()) : default;
         }
     }
 }
