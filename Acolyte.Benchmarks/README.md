@@ -70,7 +70,7 @@ Each case makes one call on 16 or 1,024 integers. Setup checks the results befor
 ## Everyday helpers
 
 These cases call only public methods that exist since 4.0.0, so one copy of the files compares two revisions.
-Setup checks each result before the timer starts.
+Setup checks the main results before the timer starts.
 
 | Filter | Cases |
 | --- | --- |
