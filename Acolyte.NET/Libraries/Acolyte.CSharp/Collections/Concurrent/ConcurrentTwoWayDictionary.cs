@@ -344,7 +344,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
         {
             if (FwdConcurrentDictionary.TryRemove(key, out TValue? value))
             {
-                RevConcurrentDictionary.TryRemove(value, out _);
+                RemoveCounterpart(FwdDictionary, RevDictionary, value);
             }
         }
     }
@@ -356,7 +356,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
         {
             if (RevConcurrentDictionary.TryRemove(value, out TKey? key))
             {
-                FwdConcurrentDictionary.TryRemove(key, out _);
+                RemoveCounterpart(RevDictionary, FwdDictionary, key);
             }
         }
     }
