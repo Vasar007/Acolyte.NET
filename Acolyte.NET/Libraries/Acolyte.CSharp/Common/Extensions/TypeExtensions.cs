@@ -184,7 +184,7 @@ public static class TypeExtensions
     /// </returns>
     private static bool IsOneOfGenericTypeDefinitions(Type type, IEnumerable<Type> typesToCheck)
     {
-        return typesToCheck.Any(tupleType => type.HasSameGenericTypeDefinition(tupleType));
+        return type.IsGenericType && typesToCheck.Contains(type.GetGenericTypeDefinition());
     }
 
     /// <summary>

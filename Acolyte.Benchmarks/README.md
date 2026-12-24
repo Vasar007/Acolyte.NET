@@ -81,6 +81,7 @@ Setup checks the main results before the timer starts.
 | `"*SharedRandomBenchmarks*"` | The shared random generator on one thread and on up to eight threads |
 | `"*DictionaryLookupBenchmarks*"`, `"*SetOperationBenchmarks*"` | Concurrent dictionaries and sets |
 | `"*ValueWrapperBenchmarks*"`, `"*BitBenchmarks*"` | Results, reasons, casts, tuples, bits and big integers |
+| `"*DatePartBenchmarks*"` | Comparison by day and by second |
 
 Keep the default runtime configuration, because it is what an application gets. Use at least one second of warm-up.
 A loop over 1,024 items is up to 100 times slower before the runtime compiles its final version.

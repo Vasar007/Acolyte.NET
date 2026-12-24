@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Linq;
+using Acolyte.Assertions;
 
 namespace Acolyte.Numeric;
 
@@ -82,8 +82,14 @@ public static class MathHelper
     /// <exception cref="ArgumentNullException"><paramref name="str"/> is null.</exception>
     public static bool IsNumeric(string str)
     {
-        // Null check for "str" parameter is provided by "Enumerable.All" method.
-        return str.All(ch => char.IsNumber(ch));
+        str.ThrowIfNull();
+
+        foreach (char ch in str)
+        {
+            if (!char.IsNumber(ch)) return false;
+        }
+
+        return true;
     }
 
     /// <summary>

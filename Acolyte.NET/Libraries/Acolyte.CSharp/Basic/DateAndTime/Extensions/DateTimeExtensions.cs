@@ -153,9 +153,7 @@ public static class DateTimeExtensions
     /// <returns><see langword="true" /> if the years, months and days match.</returns>
     public static bool IsTheSameDay(DateTime dateTime1, DateTime dateTime2)
     {
-        return dateTime1.Year == dateTime2.Year &&
-               dateTime1.Month == dateTime2.Month &&
-               dateTime1.Day == dateTime2.Day;
+        return dateTime1.Date == dateTime2.Date;
     }
 
     /// <summary>
@@ -179,10 +177,7 @@ public static class DateTimeExtensions
     /// <returns><see langword="true" /> if both values fall in the same calendar second.</returns>
     public static bool IsTheSameTimeExcludeMs(DateTime dateTime1, DateTime dateTime2)
     {
-        return dateTime1.Date == dateTime2.Date &&
-               dateTime1.Hour == dateTime2.Hour &&
-               dateTime1.Minute == dateTime2.Minute &&
-               dateTime1.Second == dateTime2.Second;
+        return dateTime1.Ticks / TimeSpan.TicksPerSecond == dateTime2.Ticks / TimeSpan.TicksPerSecond;
     }
 
     /// <summary>
@@ -220,7 +215,7 @@ public static class DateTimeExtensions
     /// <returns>The same date, time and kind with no fractional seconds.</returns>
     public static DateTime GetDateTimeWithoutMilliseconds(DateTime time)
     {
-        return new DateTime(time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second, 0, time.Kind);
+        return time.TrimMilliseconds();
     }
 
     /// <summary>

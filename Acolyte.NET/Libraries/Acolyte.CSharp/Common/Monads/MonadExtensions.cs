@@ -32,7 +32,7 @@ public static class MonadExtensions
         Func<TSource, TResult?> func)
         where TSource : class?
     {
-        return With(source, func, () => default);
+        return With(source, func, defaultValue: default);
     }
 
     /// <summary>
@@ -51,7 +51,11 @@ public static class MonadExtensions
         Func<TSource, TResult?> func, TResult? defaultValue)
         where TSource : class?
     {
-        return With(source, func, () => defaultValue);
+        func.ThrowIfNull();
+
+        return source is not null
+            ? func(source)
+            : defaultValue;
     }
 
     /// <summary>
@@ -93,7 +97,7 @@ public static class MonadExtensions
         Func<TSource, TResult?> func)
         where TSource : struct
     {
-        return With(source, func, () => default);
+        return With(source, func, defaultValue: default);
     }
 
     /// <summary>
@@ -112,7 +116,11 @@ public static class MonadExtensions
         Func<TSource, TResult?> func, TResult? defaultValue)
         where TSource : struct
     {
-        return With(source, func, () => defaultValue);
+        func.ThrowIfNull();
+
+        return source.HasValue
+            ? func(source.Value)
+            : defaultValue;
     }
 
     /// <summary>
@@ -211,7 +219,7 @@ public static class MonadExtensions
         Func<TSource, TResult> func)
         where TSource : TResult
     {
-        return ApplyIf(source, condition, func, () => source);
+        return ApplyIf(source, condition, func, defaultValue: source);
     }
 
     /// <summary>
@@ -232,7 +240,9 @@ public static class MonadExtensions
     {
         func.ThrowIfNull();
 
-        return ApplyIf(source, condition, func, () => defaultValue);
+        return condition
+            ? func(source)
+            : defaultValue;
     }
 
     /// <summary>
@@ -273,7 +283,7 @@ public static class MonadExtensions
     public static TSource ApplyIf<TSource>(this TSource source, Func<TSource, bool> condition,
         Func<TSource, TSource> func)
     {
-        return ApplyIf(source, condition, func, () => source);
+        return ApplyIf(source, condition, func, defaultValue: source);
     }
 
     /// <summary>
@@ -292,7 +302,9 @@ public static class MonadExtensions
     public static TResult ApplyIf<TSource, TResult>(this TSource source,
         Func<TSource, bool> condition, Func<TSource, TResult> func, TResult defaultValue)
     {
-        return ApplyIf(source, condition, func, () => defaultValue);
+        condition.ThrowIfNull();
+
+        return ApplyIf(source, condition(source), func, defaultValue);
     }
 
     /// <summary>
