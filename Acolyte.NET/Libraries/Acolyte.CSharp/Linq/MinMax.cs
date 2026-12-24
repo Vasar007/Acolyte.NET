@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using System.Runtime.CompilerServices;
 using Acolyte.Assertions;
 using Acolyte.Common;
 
@@ -28,29 +30,7 @@ public static partial class EnumerableExtensions
     /// </exception>
     public static (int minValue, int maxValue) MinMax(this IEnumerable<int> source)
     {
-        source.ThrowIfNull();
-
-        int minValue = 0;
-        int maxValue = 0;
-        bool hasValue = false;
-        foreach (int x in source)
-        {
-            if (hasValue)
-            {
-                if (x < minValue) minValue = x;
-                if (x > maxValue) maxValue = x;
-            }
-            else
-            {
-                minValue = x;
-                maxValue = x;
-                hasValue = true;
-            }
-        }
-
-        if (hasValue) return (minValue, maxValue);
-
-        throw Error.NoElements();
+        return MinMaxInteger(source);
     }
 
     /// <summary>
@@ -70,17 +50,7 @@ public static partial class EnumerableExtensions
     /// </exception>
     public static (int? minValue, int? maxValue) MinMax(this IEnumerable<int?> source)
     {
-        source.ThrowIfNull();
-
-        int? minValue = null;
-        int? maxValue = null;
-        foreach (int? x in source)
-        {
-            if (minValue is null || x < minValue) minValue = x;
-            if (maxValue is null || x > maxValue) maxValue = x;
-        }
-
-        return (minValue, maxValue);
+        return AccumulateMinMax(source).GetOptional();
     }
 
     #endregion
@@ -102,29 +72,7 @@ public static partial class EnumerableExtensions
     /// </exception>
     public static (long minValue, long maxValue) MinMax(this IEnumerable<long> source)
     {
-        source.ThrowIfNull();
-
-        long minValue = 0;
-        long maxValue = 0;
-        bool hasValue = false;
-        foreach (long x in source)
-        {
-            if (hasValue)
-            {
-                if (x < minValue) minValue = x;
-                if (x > maxValue) maxValue = x;
-            }
-            else
-            {
-                minValue = x;
-                maxValue = x;
-                hasValue = true;
-            }
-        }
-
-        if (hasValue) return (minValue, maxValue);
-
-        throw Error.NoElements();
+        return MinMaxInteger(source);
     }
 
     /// <summary>
@@ -144,17 +92,7 @@ public static partial class EnumerableExtensions
     /// </exception>
     public static (long? minValue, long? maxValue) MinMax(this IEnumerable<long?> source)
     {
-        source.ThrowIfNull();
-
-        long? minValue = null;
-        long? maxValue = null;
-        foreach (long? x in source)
-        {
-            if (minValue is null || x < minValue) minValue = x;
-            if (maxValue is null || x > maxValue) maxValue = x;
-        }
-
-        return (minValue, maxValue);
+        return AccumulateMinMax(source).GetOptional();
     }
 
     #endregion
@@ -184,34 +122,7 @@ public static partial class EnumerableExtensions
     /// </remarks>
     public static (float minValue, float maxValue) MinMax(this IEnumerable<float> source)
     {
-        source.ThrowIfNull();
-
-        float minValue = 0;
-        float maxValue = 0;
-        bool hasValue = false;
-        foreach (float x in source)
-        {
-            if (hasValue)
-            {
-                // Normally NaN < anything is false, as is anything < NaN
-                // However, this leads to some irksome outcomes in Min and Max.
-                // If we use those semantics then Min(NaN, 5.0) is NaN, but
-                // Min(5.0, NaN) is 5.0! To fix this, we impose a total
-                // ordering where NaN is smaller/bigger than every value, including infinity.
-                if (x < minValue || float.IsNaN(x)) minValue = x;
-                if (x > maxValue || float.IsNaN(x)) maxValue = x;
-            }
-            else
-            {
-                minValue = x;
-                maxValue = x;
-                hasValue = true;
-            }
-        }
-
-        if (hasValue) return (minValue, maxValue);
-
-        throw Error.NoElements();
+        return AccumulateMinMax(source).GetRequired();
     }
 
     /// <summary>
@@ -238,18 +149,7 @@ public static partial class EnumerableExtensions
     /// </remarks>
     public static (float? minValue, float? maxValue) MinMax(this IEnumerable<float?> source)
     {
-        source.ThrowIfNull();
-
-        float? minValue = null;
-        float? maxValue = null;
-        foreach (float? x in source)
-        {
-            if (x is null) continue;
-            if (minValue is null || x < minValue || float.IsNaN((float) x)) minValue = x;
-            if (maxValue is null || x > maxValue || float.IsNaN((float) x)) maxValue = x;
-        }
-
-        return (minValue, maxValue);
+        return AccumulateMinMax(source).GetOptional();
     }
 
     #endregion
@@ -279,29 +179,7 @@ public static partial class EnumerableExtensions
     /// </remarks>
     public static (double minValue, double maxValue) MinMax(this IEnumerable<double> source)
     {
-        source.ThrowIfNull();
-
-        double minValue = 0;
-        double maxValue = 0;
-        bool hasValue = false;
-        foreach (double x in source)
-        {
-            if (hasValue)
-            {
-                if (x < minValue || double.IsNaN(x)) minValue = x;
-                if (x > maxValue || double.IsNaN(x)) maxValue = x;
-            }
-            else
-            {
-                minValue = x;
-                maxValue = x;
-                hasValue = true;
-            }
-        }
-
-        if (hasValue) return (minValue, maxValue);
-
-        throw Error.NoElements();
+        return AccumulateMinMax(source).GetRequired();
     }
 
     /// <summary>
@@ -328,18 +206,7 @@ public static partial class EnumerableExtensions
     /// </remarks>
     public static (double? minValue, double? maxValue) MinMax(this IEnumerable<double?> source)
     {
-        source.ThrowIfNull();
-
-        double? minValue = null;
-        double? maxValue = null;
-        foreach (double? x in source)
-        {
-            if (x is null) continue;
-            if (minValue is null || x < minValue || double.IsNaN((double) x)) minValue = x;
-            if (maxValue is null || x > maxValue || double.IsNaN((double) x)) maxValue = x;
-        }
-
-        return (minValue, maxValue);
+        return AccumulateMinMax(source).GetOptional();
     }
 
     #endregion
@@ -362,29 +229,7 @@ public static partial class EnumerableExtensions
     /// </exception>
     public static (decimal minValue, decimal maxValue) MinMax(this IEnumerable<decimal> source)
     {
-        source.ThrowIfNull();
-
-        decimal minValue = 0;
-        decimal maxValue = 0;
-        bool hasValue = false;
-        foreach (decimal x in source)
-        {
-            if (hasValue)
-            {
-                if (x < minValue) minValue = x;
-                if (x > maxValue) maxValue = x;
-            }
-            else
-            {
-                minValue = x;
-                maxValue = x;
-                hasValue = true;
-            }
-        }
-
-        if (hasValue) return (minValue, maxValue);
-
-        throw Error.NoElements();
+        return AccumulateMinMax(source).GetRequired();
     }
 
     /// <summary>
@@ -405,17 +250,7 @@ public static partial class EnumerableExtensions
     public static (decimal? minValue, decimal? maxValue) MinMax(
         this IEnumerable<decimal?> source)
     {
-        source.ThrowIfNull();
-
-        decimal? minValue = null;
-        decimal? maxValue = null;
-        foreach (decimal? x in source)
-        {
-            if (minValue is null || x < minValue) minValue = x;
-            if (maxValue is null || x > maxValue) maxValue = x;
-        }
-
-        return (minValue, maxValue);
+        return AccumulateMinMax(source).GetOptional();
     }
 
     #endregion
@@ -557,9 +392,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, int> selector)
     {
-        return source
-              .Select(selector)
-              .MinMax();
+        return AccumulateMinMax(source, selector).GetRequired();
     }
 
     /// <summary>
@@ -584,9 +417,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, int?> selector)
     {
-        return source
-            .Select(selector)
-            .MinMax();
+        return AccumulateMinMax(source, selector).GetOptional();
     }
 
     #endregion
@@ -615,9 +446,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, long> selector)
     {
-        return source
-            .Select(selector)
-            .MinMax();
+        return AccumulateMinMax(source, selector).GetRequired();
     }
 
     /// <summary>
@@ -642,9 +471,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, long?> selector)
     {
-        return source
-            .Select(selector)
-            .MinMax();
+        return AccumulateMinMax(source, selector).GetOptional();
     }
 
     #endregion
@@ -680,9 +507,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, float> selector)
     {
-        return source
-             .Select(selector)
-             .MinMax();
+        return AccumulateMinMax(source, selector).GetRequired();
     }
 
     /// <summary>
@@ -714,9 +539,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, float?> selector)
     {
-        return source
-             .Select(selector)
-             .MinMax();
+        return AccumulateMinMax(source, selector).GetOptional();
     }
 
     #endregion
@@ -752,9 +575,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, double> selector)
     {
-        return source
-            .Select(selector)
-            .MinMax();
+        return AccumulateMinMax(source, selector).GetRequired();
     }
 
     /// <summary>
@@ -786,9 +607,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, double?> selector)
     {
-        return source
-             .Select(selector)
-             .MinMax();
+        return AccumulateMinMax(source, selector).GetOptional();
     }
 
     #endregion
@@ -817,9 +636,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, decimal> selector)
     {
-        return source
-             .Select(selector)
-             .MinMax();
+        return AccumulateMinMax(source, selector).GetRequired();
     }
 
     /// <summary>
@@ -844,9 +661,7 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source,
         Func<TSource, decimal?> selector)
     {
-        return source
-            .Select(selector)
-            .MinMax();
+        return AccumulateMinMax(source, selector).GetOptional();
     }
 
     #endregion
@@ -1048,6 +863,119 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
     {
         return source.MinMaxBy(keySelector, Comparer<TKey>.Default);
+    }
+
+    #endregion
+
+    #region MinMax Helpers
+
+    private static (T minValue, T maxValue) MinMaxInteger<T>(IEnumerable<T> source)
+        where T : struct, INumber<T>
+    {
+        // LINQ compares the integers of an array or a list in vectors.
+        // From this length on, two such passes take less time than one loop.
+        const int MinVectorizedLength = 16;
+
+        return source is T[] { Length: >= MinVectorizedLength } ||
+               (source is List<T> { Count: >= MinVectorizedLength } && source.GetType() == typeof(List<T>))
+            ? (source.Min(), source.Max())
+            : AccumulateMinMax(source).GetRequired();
+    }
+
+    private static MinMaxAccumulator<T> AccumulateMinMax<T>(IEnumerable<T> source)
+        where T : struct, INumber<T>
+    {
+        source.ThrowIfNull();
+
+        var result = new MinMaxAccumulator<T>();
+        foreach (T item in source)
+        {
+            result.Add(item);
+        }
+
+        return result;
+    }
+
+    private static MinMaxAccumulator<T> AccumulateMinMax<T>(IEnumerable<T?> source)
+        where T : struct, INumber<T>
+    {
+        source.ThrowIfNull();
+
+        var result = new MinMaxAccumulator<T>();
+        foreach (T? item in source)
+        {
+            if (item.HasValue) result.Add(item.GetValueOrDefault());
+        }
+
+        return result;
+    }
+
+    private static MinMaxAccumulator<T> AccumulateMinMax<TSource, T>(IEnumerable<TSource> source,
+        Func<TSource, T> selector)
+        where T : struct, INumber<T>
+    {
+        source.ThrowIfNull();
+        selector.ThrowIfNull();
+
+        var result = new MinMaxAccumulator<T>();
+        foreach (TSource item in source)
+        {
+            result.Add(selector(item));
+        }
+
+        return result;
+    }
+
+    private static MinMaxAccumulator<T> AccumulateMinMax<TSource, T>(IEnumerable<TSource> source,
+        Func<TSource, T?> selector)
+        where T : struct, INumber<T>
+    {
+        source.ThrowIfNull();
+        selector.ThrowIfNull();
+
+        var result = new MinMaxAccumulator<T>();
+        foreach (TSource item in source)
+        {
+            T? value = selector(item);
+            if (value.HasValue) result.Add(value.GetValueOrDefault());
+        }
+
+        return result;
+    }
+
+    private struct MinMaxAccumulator<T>
+        where T : struct, INumber<T>
+    {
+        private T _minValue;
+        private T _maxValue;
+        private bool _hasValue;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Add(T value)
+        {
+            if (!_hasValue)
+            {
+                _minValue = value;
+                _maxValue = value;
+                _hasValue = true;
+                return;
+            }
+
+            // Every comparison with NaN is false. Without the additional check,
+            // the result depends on the position of NaN in the sequence.
+            if (value < _minValue || T.IsNaN(value)) _minValue = value;
+            if (value > _maxValue || T.IsNaN(value)) _maxValue = value;
+        }
+
+        public readonly (T minValue, T maxValue) GetRequired()
+        {
+            return _hasValue ? (_minValue, _maxValue) : throw Error.NoElements();
+        }
+
+        public readonly (T? minValue, T? maxValue) GetOptional()
+        {
+            return _hasValue ? (_minValue, _maxValue) : (null, null);
+        }
     }
 
     #endregion

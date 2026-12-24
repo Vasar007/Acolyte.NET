@@ -25,7 +25,7 @@ Console.WriteLine(max - min);
 ```
 
 Run `dotnet run`. The output is `5`. [MinMax][minmax] finds both bounds
-in one pass over a nonempty sequence of integers.
+of a nonempty sequence of integers in one call.
 
 ## Guides
 
