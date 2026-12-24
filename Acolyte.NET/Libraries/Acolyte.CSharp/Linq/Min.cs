@@ -102,15 +102,15 @@ public static partial class EnumerableExtensions
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />. -or-
-    /// <paramref name="keySelector" /> is <see langword="null" />. -or-
+    /// <paramref name="keySelector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// No object in <paramref name="source" /> implements the <see cref="IComparable" /> or
-    /// <see cref="IComparable{TKey}" /> interface.
+    /// The values of <paramref name="keySelector" /> implement neither <see cref="IComparable" />
+    /// nor <see cref="IComparable{TKey}" />.
     /// </exception>
     public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector)

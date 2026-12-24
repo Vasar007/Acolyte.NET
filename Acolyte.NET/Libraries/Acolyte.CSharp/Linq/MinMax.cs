@@ -42,8 +42,8 @@ public static partial class EnumerableExtensions
     /// values of.
     /// </param>
     /// <returns>
-    /// A value of type <see cref="Nullable{Int32}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -84,8 +84,8 @@ public static partial class EnumerableExtensions
     /// values of.
     /// </param>
     /// <returns>
-    /// A value of type <see cref="Nullable{Int64}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -134,8 +134,8 @@ public static partial class EnumerableExtensions
     /// values of.
     /// </param>
     /// <returns>
-    /// A value of type <see cref="Nullable{Single}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -191,8 +191,8 @@ public static partial class EnumerableExtensions
     /// values of.
     /// </param>
     /// <returns>
-    /// A value of type <see cref="Nullable{Double}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -241,8 +241,8 @@ public static partial class EnumerableExtensions
     /// maximum values of.
     /// </param>
     /// <returns>
-    /// A value of type <see cref="Nullable{Decimal}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -406,9 +406,9 @@ public static partial class EnumerableExtensions
     /// A sequence of values to determine the minimum and maximum values of.
     /// </param>
     /// <param name="selector">A transform function to apply to each element.</param>
-    ///  <returns>
-    /// A value of type <see cref="Nullable{Int32}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// <returns>
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -460,9 +460,9 @@ public static partial class EnumerableExtensions
     /// A sequence of values to determine the minimum and maximum values of.
     /// </param>
     /// <param name="selector">A transform function to apply to each element.</param>
-    ///  <returns>
-    /// A value of type <see cref="Nullable{Int64}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// <returns>
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -521,9 +521,9 @@ public static partial class EnumerableExtensions
     /// A sequence of values to determine the minimum and maximum values of.
     /// </param>
     /// <param name="selector">A transform function to apply to each element.</param>
-    ///  <returns>
-    /// A value of type <see cref="Nullable{Single}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// <returns>
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -589,9 +589,9 @@ public static partial class EnumerableExtensions
     /// A sequence of values to determine the minimum and maximum values of.
     /// </param>
     /// <param name="selector">A transform function to apply to each element.</param>
-    ///  <returns>
-    /// A value of type <see cref="Nullable{Double}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// <returns>
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -650,9 +650,9 @@ public static partial class EnumerableExtensions
     /// A sequence of values to determine the minimum and maximum values of.
     /// </param>
     /// <param name="selector">A transform function to apply to each element.</param>
-    ///  <returns>
-    /// A value of type <see cref="Nullable{Decimal}" /> that corresponds to the minimum and
-    /// maximum values in the sequence.
+    /// <returns>
+    /// The minimum and maximum values in the sequence.
+    /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
@@ -738,8 +738,8 @@ public static partial class EnumerableExtensions
     /// cannot be <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// No object in <paramref name="source" /> implements the <see cref="IComparable" /> or
-    /// <see cref="IComparable{TResult}" /> interface.
+    /// The values of <paramref name="selector" /> implement neither <see cref="IComparable" /> nor
+    /// <see cref="IComparable{TResult}" />.
     /// </exception>
     public static (TResult? minValue, TResult? maxValue) MinMax<TSource, TResult>(
         this IEnumerable<TSource> source,
@@ -830,18 +830,17 @@ public static partial class EnumerableExtensions
     }
 
     /// <summary>
-    /// Retrieves minimum element by key in a generic sequence with default key comparer of
-    /// type <typeparamref name="TKey" />.
+    /// Retrieves minimum and maximum by key elements in a generic sequence with default key
+    /// comparer of type <typeparamref name="TKey" />.
     /// </summary>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
     /// <typeparam name="TKey">Type of key item to compare.</typeparam>
     /// <param name="source">
-    /// A sequence of values to determine the minimum by key element of.
+    /// A sequence of values to determine the minimum and maximum by key elements of.
     /// </param>
     /// <param name="keySelector">Selector that transform source item to key item.</param>
-    /// <returns>The minimum by key element in the sequence.</returns>
     /// <returns>
     /// The minimum and maximum by key element in the sequence.
     /// If <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
@@ -849,15 +848,15 @@ public static partial class EnumerableExtensions
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />. -or-
-    /// <paramref name="keySelector" /> is <see langword="null" />. -or-
+    /// <paramref name="keySelector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// No object in <paramref name="source" /> implements the <see cref="IComparable" /> or
-    /// <see cref="IComparable{TKey}" /> interface.
+    /// The values of <paramref name="keySelector" /> implement neither <see cref="IComparable" />
+    /// nor <see cref="IComparable{TKey}" />.
     /// </exception>
     public static (TSource? minValue, TSource? maxValue) MinMaxBy<TSource, TKey>(
         this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
