@@ -161,13 +161,13 @@ public static class MathHelper
     /// Tests whether a nonzero integer has one set bit.
     /// </summary>
     /// <param name="value">The integer to test.</param>
-    /// <returns><see langword="true"/> for a power of two.</returns>
+    /// <returns><see langword="true"/> for a power of two. The minimum value also has one set bit, but it gives <see langword="false"/>.</returns>
     public static bool IsPowerOf2(sbyte value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether a nonzero integer has one set bit.
     /// </summary>
     /// <param name="value">The integer to test.</param>
-    /// <returns><see langword="true"/> for a power of two.</returns>
+    /// <returns><see langword="true"/> for a power of two. The minimum value also has one set bit, but it gives <see langword="false"/>.</returns>
     public static bool IsPowerOf2(short value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether a nonzero integer has one set bit.
