@@ -23,6 +23,7 @@ public sealed class MathHelperTests
     [InlineData(5e306, 1e307, 50)]
     [InlineData(-1e307, 1e307, -100)]
     [InlineData(1, 3, 100.0 / 3)]
+    [InlineData(double.MaxValue, 100, double.MaxValue)]
     [InlineData(1e307, 1, double.PositiveInfinity)]
     [InlineData(double.PositiveInfinity, 1, double.PositiveInfinity)]
     [InlineData(1, 0, 0)]
@@ -36,6 +37,9 @@ public sealed class MathHelperTests
     [InlineData(5e36f, 1e37f, 50)]
     [InlineData(-1e37f, 1e37f, -100)]
     [InlineData(1, 3, 100f / 3)]
+    [InlineData(0.1f, 3, 0.1f * 100f / 3)]
+    [InlineData(float.MaxValue, 100, float.MaxValue)]
+    [InlineData(float.MinValue, 100, float.MinValue)]
     [InlineData(1e37f, 1, float.PositiveInfinity)]
     [InlineData(1, 0, 0)]
     public void Percent_Single_IsFiniteForEachFinitePercentage(float current, float total, float expected)

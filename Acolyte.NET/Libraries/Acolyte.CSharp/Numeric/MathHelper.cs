@@ -46,7 +46,7 @@ public static class MathHelper
 
         float scaled = current * 100.0f;
         return float.IsInfinity(scaled)
-            ? current / total * 100.0f
+            ? (float) (current * 100.0 / total)
             : scaled / total;
     }
 
