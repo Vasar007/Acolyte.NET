@@ -1,50 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Platforms>$(PackagePlatforms)</Platforms>
-    <Configurations>$(PackageConfigurations)</Configurations>
-    <OutputType>Library</OutputType>
     <LangVersion>$(FSharpLangVersion)</LangVersion>
-    <RootNamespace>Acolyte</RootNamespace>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <IsPackable>true</IsPackable>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <DebugType>portable</DebugType>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <Authors>Vasily Vasilyev</Authors>
-    <Product>Acolyte.FSharp</Product>
     <Description>This package is a part of Acolyte.NET library. Acolyte.NET is a helper library with a lot of useful classes and extension methods that you need in your everyday work. So, do not reinvent the wheel, use this library instead!</Description>
-    <Summary>This package is a part of Acolyte.NET library. Acolyte.NET is a helper library with a lot of useful classes and extension methods that you need in your everyday work. So, do not reinvent the wheel, use this library instead!</Summary>
-    <PackageTags>acolyte, acolyte-net, net-acolyte, helper, helper-lib, classes, extension</PackageTags>
-    <NeutralLanguage>en-US</NeutralLanguage>
-    <RepositoryUrl>https://github.com/Vasar007/Acolyte.NET.git</RepositoryUrl>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageId>Acolyte.FSharp</PackageId>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/Vasar007/Acolyte.NET</PackageProjectUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageIcon>AcolyteIcon.png</PackageIcon>
-    <PackageIconUrl />
-    <Copyright>© 2020 Vasily Vasilyev (vasar007@yandex.ru)</Copyright>
-    <ApplicationIcon>AcolyteIcon.ico</ApplicationIcon>
   </PropertyGroup>
-    
-  <PropertyGroup Condition="'$(Configuration)'=='Release'">
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="..\..\..\Media\AcolyteIcon.png" Pack="true" Visible="false" PackagePath="" />
-    <None Include="..\..\..\README.md" Pack="true" Visible="false" PackagePath="" />
-    <None Include="..\..\..\LICENSE" Pack="true" Visible="false" PackagePath="" />
-  </ItemGroup>
 
   <ItemGroup>
     <Compile Include="Functional\ExitCodes.fs" />
@@ -59,7 +18,6 @@
 
   <ItemGroup>
     <PackageReference Include="FSharp.Core" />
-    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>
