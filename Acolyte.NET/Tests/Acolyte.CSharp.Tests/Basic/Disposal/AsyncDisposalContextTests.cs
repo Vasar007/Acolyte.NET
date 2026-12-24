@@ -22,9 +22,9 @@ public sealed class AsyncDisposalContextTests
         ).DisposeAsync().AsTask(),
         ["ValueTask callback"] = resource => new AsyncDisposableActionValue(resource.DisposeAsync)
             .DisposeAsync().AsTask(),
-        ["Resource"] = resource => ((IAsyncDisposable) resource).DisposeSafe().AsTask(),
-        ["Lazy resource"] = resource => AsyncDisposableExtensions.DisposeSafe(CreateLazy(resource)).AsTask(),
-        ["Resettable resource"] = resource => AsyncDisposableExtensions.DisposeSafe(CreateResetable(resource)).AsTask(),
+        ["Resource"] = resource => resource.DisposeSafeAsync().AsTask(),
+        ["Lazy resource"] = resource => CreateLazy(resource).DisposeSafeAsync().AsTask(),
+        ["Resettable resource"] = resource => CreateResetable(resource).DisposeSafeAsync().AsTask(),
         ["Selected method"] = resource => resource.DisposeSyncOrAsync(isAsync: true),
     };
 
@@ -50,7 +50,7 @@ public sealed class AsyncDisposalContextTests
     }
 
     [Fact]
-    public async Task DisposeSafe_SequenceWithAPendingResource_ReturnsToTheContextForTheNextOne()
+    public async Task DisposeSafeAsync_SequenceWithAPendingResource_ReturnsToTheContextForTheNextOne()
     {
         // Arrange.
         var first = new PendingResource();
@@ -67,7 +67,7 @@ public sealed class AsyncDisposalContextTests
             () =>
             {
                 context = SynchronizationContext.Current;
-                return new IAsyncDisposable?[] { null, first, next }.DisposeSafe().AsTask();
+                return new IAsyncDisposable?[] { null, first, next }.DisposeSafeAsync().AsTask();
             },
             first.Release
         );
@@ -89,5 +89,45 @@ public sealed class AsyncDisposalContextTests
         var lazy = new ResetableLazy<PendingResource?>(() => resource);
         _ = lazy.Value;
         return lazy;
+    }
+
+    [Fact]
+    public async Task DisposeSafe_EarlierNames_DisposeTheSameResources()
+    {
+        // Arrange.
+        int disposals = 0;
+        var resource = new AsyncDisposableAction(() =>
+        {
+            ++disposals;
+            return Task.CompletedTask;
+        });
+        var lazy = new Lazy<AsyncDisposableAction?>(() => resource);
+        _ = lazy.Value;
+
+        // Act. AsyncDisposableAction implements both interfaces, so the earlier names need the class name.
+        await AsyncDisposableExtensions.DisposeSafe(lazy);
+        await AsyncDisposableExtensions.DisposeSafe((IAsyncDisposable?) null);
+
+        // Assert.
+        Assert.Equal(1, disposals);
+    }
+
+    [Fact]
+    public async Task DisposeSafeAsync_FailingResource_DisposesTheNextOne()
+    {
+        // Arrange.
+        bool isDisposed = false;
+        var failing = new AsyncDisposableAction(() => throw new InvalidOperationException());
+        var next = new AsyncDisposableAction(() =>
+        {
+            isDisposed = true;
+            return Task.CompletedTask;
+        });
+
+        // Act.
+        await new[] { failing, next }.DisposeSafeAsync();
+
+        // Assert.
+        Assert.True(isDisposed);
     }
 }

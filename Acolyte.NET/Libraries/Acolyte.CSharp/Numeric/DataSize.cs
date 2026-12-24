@@ -9,7 +9,10 @@ namespace Acolyte.Numeric;
 /// <summary>
 /// A nonnegative count of whole bytes. The default value is zero bytes.
 /// </summary>
-public readonly record struct DataSize
+/// <remarks>
+/// The order and the equality use the number of bytes.
+/// </remarks>
+public readonly record struct DataSize : IComparable<DataSize>
 {
     /// <summary>
     /// Gets the exact number of bytes.
@@ -92,6 +95,29 @@ public readonly record struct DataSize
     {
         return (decimal) Bytes / BytesPerUnit(unit);
     }
+
+    /// <inheritdoc />
+    public int CompareTo(DataSize other) => Bytes.CompareTo(other.Bytes);
+
+    /// <summary>
+    /// Tests whether the first size has fewer bytes.
+    /// </summary>
+    public static bool operator <(DataSize left, DataSize right) => left.Bytes < right.Bytes;
+
+    /// <summary>
+    /// Tests whether the first size has fewer or the same number of bytes.
+    /// </summary>
+    public static bool operator <=(DataSize left, DataSize right) => left.Bytes <= right.Bytes;
+
+    /// <summary>
+    /// Tests whether the first size has more bytes.
+    /// </summary>
+    public static bool operator >(DataSize left, DataSize right) => left.Bytes > right.Bytes;
+
+    /// <summary>
+    /// Tests whether the first size has more or the same number of bytes.
+    /// </summary>
+    public static bool operator >=(DataSize left, DataSize right) => left.Bytes >= right.Bytes;
 
     private static long BytesPerUnit(DataSizeUnit unit) => unit.ThrowIfUndefined() switch
     {

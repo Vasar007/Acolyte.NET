@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Acolyte.Numeric;
@@ -138,5 +139,22 @@ public sealed class DataSizeTests
         var json = new JsonObject { [nameof(DataSize.Bytes)] = -1L };
 
         Assert.Throws<ArgumentOutOfRangeException>("bytes", () => json.Deserialize<DataSize>());
+    }
+
+    [Fact]
+    public void Compare_Sizes_UsesTheByteCount()
+    {
+        var small = new DataSize(999);
+        var large = DataSize.From(1, DataSizeUnit.Kilobyte);
+        var sameAsLarge = new DataSize(1000);
+
+        Assert.True(small < large);
+        Assert.True(small <= large);
+        Assert.True(large > small);
+        Assert.True(large >= small);
+        Assert.True(large <= sameAsLarge && large >= sameAsLarge);
+        Assert.False(large < sameAsLarge || large > sameAsLarge);
+        Assert.Equal([default, small, large], new[] { large, default, small }.Order());
+        Assert.Equal(0, large.CompareTo(sameAsLarge));
     }
 }
