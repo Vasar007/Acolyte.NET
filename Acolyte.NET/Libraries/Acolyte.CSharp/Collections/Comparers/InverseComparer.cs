@@ -24,15 +24,17 @@ public sealed class InverseComparer<T> : IComparer<T>
     #region IComparer<T> Implementation
 
     /// <summary>
-    /// Negates the comparison result for the two objects.
+    /// Reverses the sign of the comparison result for the two objects.
     /// </summary>
     /// <param name="obj1">The first object to compare.</param>
     /// <param name="obj2">The second object to compare.</param>
-    /// <returns>The negated result, or zero if the objects compare as equal.</returns>
+    /// <returns>The result with the opposite sign, or zero if the objects compare as equal.</returns>
     public int Compare(T? obj1, T? obj2)
     {
         int comparison = _comparer.Compare(obj1, obj2);
-        return -comparison;
+
+        // The negation of the least integer overflows and keeps its sign.
+        return comparison == int.MinValue ? int.MaxValue : -comparison;
     }
 
     #endregion

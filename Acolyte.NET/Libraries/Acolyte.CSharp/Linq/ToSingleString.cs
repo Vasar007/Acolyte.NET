@@ -174,15 +174,19 @@ public static partial class EnumerableExtensions
             return emptyCollectionMessage ?? Strings.DefaultEmptyCollectionMessage;
         }
 
-        IEnumerable<string> transformedSource = source.Select(selector);
+        // The text of existing elements can also be empty, so the length of the result proves nothing.
+        bool hasElements = false;
+        IEnumerable<string> transformedSource = source.Select(
+            item =>
+            {
+                hasElements = true;
+                return selector(item);
+            }
+        );
         string singleString = string.Join(separator, transformedSource);
 
-        // If "source" has no members, the "string.Join" method returns "string.Empty".
-        if (singleString.Length == 0)
-        {
-            return emptyCollectionMessage ?? Strings.DefaultEmptyCollectionMessage;
-        }
-
-        return singleString;
+        return hasElements
+            ? singleString
+            : emptyCollectionMessage ?? Strings.DefaultEmptyCollectionMessage;
     }
 }

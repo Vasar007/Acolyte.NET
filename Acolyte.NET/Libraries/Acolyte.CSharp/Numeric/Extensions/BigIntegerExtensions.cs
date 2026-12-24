@@ -152,7 +152,10 @@ public static class BigIntegerExtensions
         var result = new List<byte>();
         var bytes = input.ToByteArray();
         var work = new byte[width];
-        Array.Copy(bytes, 0, work, 0, bytes.Length - 1); // Length -1 : positive BigInteger
+
+        // A positive value ends with a zero byte only if the sign bit needs it.
+        int length = input.Sign > 0 ? input.GetByteCount(isUnsigned: true) : bytes.Length - 1;
+        Array.Copy(bytes, 0, work, 0, length);
 
         for (int i = 0; i < work.Length; i++)
         {

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading;
+﻿using System.Threading;
 using Acolyte.Linq;
 
 namespace Acolyte.Threading;
@@ -12,11 +11,11 @@ public static class ThreadHelper
     /// <summary>
     /// Creates message with information about current thread with specified data.
     /// </summary>
-    /// <param name="outputObjects">Additional objects to append to message.</param>
+    /// <param name="outputObjects">
+    /// Additional objects to append to message. If it is <see langword="null" /> or empty, the message has only
+    /// the thread identifier.
+    /// </param>
     /// <returns>Message about current thread with specified data in message.</returns>
-    /// <exception cref="ArgumentNullException">
-    /// <paramref name="outputObjects"/> is <see langword="null" />.
-    /// </exception>
     public static string GetThreadInfoWithParams(params object[] outputObjects)
     {
         string message = outputObjects.IsNullOrEmpty()

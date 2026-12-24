@@ -1,0 +1,69 @@
+﻿using System;
+using Acolyte.Common.Monads;
+using Xunit;
+
+namespace Acolyte.Tests.Common.Monads;
+
+public sealed class MonadExtensionsTests
+{
+    private const int Fallback = 9;
+
+    public MonadExtensionsTests()
+    {
+    }
+
+    [Fact]
+    public void With_Value_CallsTheFunction()
+    {
+        int? number = 3;
+
+        Assert.Equal(4, "text".With(text => text.Length));
+        Assert.Equal(4, "text".With(text => text.Length, Fallback));
+        Assert.Equal(4, number.With(value => value + 1));
+        Assert.Equal(4, number.With(value => value + 1, Fallback));
+    }
+
+    [Fact]
+    public void With_Null_ReturnsTheFallback()
+    {
+        string? missingText = null;
+        int? missingNumber = null;
+
+        Assert.Equal(0, missingText.With(text => text.Length));
+        Assert.Equal(Fallback, missingText.With(text => text.Length, Fallback));
+        Assert.Equal(0, missingNumber.With(value => value + 1));
+        Assert.Equal(Fallback, missingNumber.With(value => value + 1, Fallback));
+    }
+
+    [Fact]
+    public void ApplyIf_Condition_SelectsTheFunctionOrTheFallback()
+    {
+        Assert.Equal(6, 3.ApplyIf(true, value => value * 2));
+        Assert.Equal(3, 3.ApplyIf(false, value => value * 2));
+        Assert.Equal(6, 3.ApplyIf(value => value == 3, value => value * 2));
+        Assert.Equal(3, 3.ApplyIf(value => value != 3, value => value * 2));
+        Assert.Equal("3", 3.ApplyIf(true, value => value.ToString(), "none"));
+        Assert.Equal("none", 3.ApplyIf(false, value => value.ToString(), "none"));
+        Assert.Equal("3", 3.ApplyIf(value => value == 3, value => value.ToString(), "none"));
+        Assert.Equal("none", 3.ApplyIf(value => value != 3, value => value.ToString(), "none"));
+    }
+
+    [Fact]
+    public void NullFunction_UnusedBranch_IsRejected()
+    {
+        // A mistake must not stay hidden until the first call that needs the function.
+        string? missing = null;
+        int? missingNumber = null;
+
+        Assert.Throws<ArgumentNullException>("func", () => missing.With((Func<string, int>) null!));
+        Assert.Throws<ArgumentNullException>("func", () => missing.With((Func<string, int>) null!, Fallback));
+        Assert.Throws<ArgumentNullException>("func", () => missingNumber.With((Func<int, int>) null!));
+        Assert.Throws<ArgumentNullException>("func", () => missingNumber.With((Func<int, int>) null!, Fallback));
+        Assert.Throws<ArgumentNullException>("func", () => 3.ApplyIf(false, (Func<int, int>) null!));
+        Assert.Throws<ArgumentNullException>("func", () => 3.ApplyIf(_ => false, (Func<int, int>) null!));
+        Assert.Throws<ArgumentNullException>("func", () => 3.ApplyIf(false, (Func<int, string>) null!, "none"));
+        Assert.Throws<ArgumentNullException>(
+            "condition", () => 3.ApplyIf((Func<int, bool>) null!, value => value.ToString(), "none")
+        );
+    }
+}
