@@ -78,7 +78,7 @@ Setup checks each result before the timer starts.
 | `"*SingleStringBenchmarks*"` | Text from 0, 1, 16 and 1,024 items |
 | `"*EnumValueBenchmarks*"` | Declared values, flags and descriptions |
 | `"*FailedTaskBenchmarks*"`, `"*TimeoutBenchmarks*"`, `"*PooledValueTaskBenchmarks*"` | Failed, canceled and successful tasks, and waits with a limit |
-| `"*SharedRandomBenchmarks*"` | The shared random generator on one thread and on eight threads |
+| `"*SharedRandomBenchmarks*"` | The shared random generator on one thread and on up to eight threads |
 | `"*DictionaryLookupBenchmarks*"`, `"*SetOperationBenchmarks*"` | Concurrent dictionaries and sets |
 | `"*ValueWrapperBenchmarks*"`, `"*BitBenchmarks*"` | Results, reasons, casts, tuples, bits and big integers |
 
