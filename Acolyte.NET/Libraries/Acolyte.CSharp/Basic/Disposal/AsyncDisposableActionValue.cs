@@ -47,7 +47,7 @@ public sealed class AsyncDisposableActionValue : AsyncDisposable
     /// <returns>A value task that represents the callback.</returns>
     protected override async ValueTask DisposeInternalAsync()
     {
-        await _onDisposeActionAsync();
+        await _onDisposeActionAsync().ConfigureAwait(false);
     }
 
     #endregion

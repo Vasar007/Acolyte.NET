@@ -121,7 +121,7 @@ public static class DisposableExtensions
 
         if (isAsync)
         {
-            await self.DisposeAsync();
+            await self.DisposeAsync().ConfigureAwait(false);
         }
         else
         {
