@@ -47,12 +47,43 @@ public sealed class ConcurrentDictionaryLookupTests
     }
 
     [Fact]
-    public void IsAddedNotGotten_ExistingNullValue_CountsAsAdded()
+    public void IsAddedNotGotten_ExistingNullValue_IsNotAdded()
     {
         _dictionary[Key] = null;
 
-        Assert.True(_dictionary.IsAddedNotGotten(Key, _ => Value, out string? value));
+        Assert.False(_dictionary.IsAddedNotGotten(Key, _ => Value, out string? value));
         Assert.Null(value);
+    }
+
+    [Fact]
+    public void IsAddedNotGotten_AnotherWriterStoresTheSharedValue_HasOneOwner()
+    {
+        bool isAdded = _dictionary.IsAddedNotGotten(
+            Key,
+            key =>
+            {
+                Assert.True(_dictionary.TryAdd(key, Value));
+                return Value;
+            },
+            out string? value
+        );
+
+        Assert.False(isAdded);
+        Assert.Same(Value, value);
+    }
+
+    [Fact]
+    public void GetOrAdd_NullFactoryAndExistingKey_IsRejected()
+    {
+        _dictionary[Key] = Value;
+
+        Assert.Throws<ArgumentNullException>(
+            "valueFactory",
+            () => ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 1, (Func<string, int, string?>) null!)
+        );
+        Assert.Throws<ArgumentNullException>(
+            "valueFactory", () => _dictionary.GetOrAdd(Key, 1, 2, (Func<string, int, int, string?>) null!)
+        );
     }
 
     [Fact]
@@ -94,14 +125,4 @@ public sealed class ConcurrentDictionaryLookupTests
         Assert.Equal("new23", _dictionary.GetOrAdd("new", 4, 5, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
     }
 
-    [Fact]
-    public void GetOrAdd_NullFactory_FailsOnlyForAMissingKey()
-    {
-        _dictionary[Key] = Value;
-
-        Assert.Equal(Value, ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 1, (Func<string, int, string?>) null!));
-        Assert.Throws<NullReferenceException>(
-            () => ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, "missing", 1, (Func<string, int, string?>) null!)
-        );
-    }
 }

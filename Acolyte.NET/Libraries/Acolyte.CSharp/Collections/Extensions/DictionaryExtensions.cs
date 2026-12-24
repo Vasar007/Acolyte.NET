@@ -58,10 +58,7 @@ public static class DictionaryExtensions
     /// <param name="key">The key of the matching entry, or the default key if no entry matches.</param>
     /// <returns><see langword="true" /> if an entry matches, even if its key equals the default.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="dictionary" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// <paramref name="predicate" /> is <see langword="null" /> and the dictionary contains an entry.
+    /// <paramref name="dictionary" /> or <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
     public static bool TryGetKey<TKey, TValue>(
         this IDictionary<TKey, TValue> dictionary,
@@ -69,6 +66,9 @@ public static class DictionaryExtensions
         [NotNullWhen(true)] out TKey? key)
         where TKey : notnull
     {
+        dictionary.ThrowIfNull();
+        predicate.ThrowIfNull();
+
         return dictionary.TryGetKey(kvPair => predicate(kvPair.Key), out key);
     }
 
@@ -82,10 +82,7 @@ public static class DictionaryExtensions
     /// <param name="key">The key of the matching entry, or the default key if no entry matches.</param>
     /// <returns><see langword="true" /> if an entry matches, even if its key equals the default.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="dictionary" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// <paramref name="predicate" /> is <see langword="null" /> and the dictionary contains an entry.
+    /// <paramref name="dictionary" /> or <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
     public static bool TryGetKey<TKey, TValue>(
         this IDictionary<TKey, TValue> dictionary,
@@ -93,6 +90,9 @@ public static class DictionaryExtensions
         [NotNullWhen(true)] out TKey? key)
         where TKey : notnull
     {
+        dictionary.ThrowIfNull();
+        predicate.ThrowIfNull();
+
         return dictionary.TryGetKey(kvPair => predicate(kvPair.Value), out key);
     }
 
@@ -146,10 +146,7 @@ public static class DictionaryExtensions
     /// <param name="value">The value of the matching entry, or the default value if no entry matches.</param>
     /// <returns><see langword="true" /> if an entry matches, even if its value equals the default.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="dictionary" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// <paramref name="predicate" /> is <see langword="null" /> and the dictionary contains an entry.
+    /// <paramref name="dictionary" /> or <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
     public static bool TryGetValue<TKey, TValue>(
         this IDictionary<TKey, TValue> dictionary,
@@ -157,6 +154,9 @@ public static class DictionaryExtensions
         [MaybeNullWhen(false)] out TValue value)
         where TKey : notnull
     {
+        dictionary.ThrowIfNull();
+        predicate.ThrowIfNull();
+
         return dictionary.TryGetValue(kvPair => predicate(kvPair.Key), out value);
     }
 
@@ -170,10 +170,7 @@ public static class DictionaryExtensions
     /// <param name="value">The value of the matching entry, or the default value if no entry matches.</param>
     /// <returns><see langword="true" /> if an entry matches, even if its value equals the default.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="dictionary" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// <paramref name="predicate" /> is <see langword="null" /> and the dictionary contains an entry.
+    /// <paramref name="dictionary" /> or <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
     public static bool TryGetValue<TKey, TValue>(
         this IDictionary<TKey, TValue> dictionary,
@@ -181,6 +178,9 @@ public static class DictionaryExtensions
         [MaybeNullWhen(false)] out TValue value)
         where TKey : notnull
     {
+        dictionary.ThrowIfNull();
+        predicate.ThrowIfNull();
+
         return dictionary.TryGetValue(kvPair => predicate(kvPair.Value), out value);
     }
 

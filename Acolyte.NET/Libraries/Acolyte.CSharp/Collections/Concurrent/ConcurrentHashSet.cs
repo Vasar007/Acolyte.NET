@@ -383,11 +383,13 @@ public sealed class ConcurrentHashSet<T> :
     /// If enumeration fails, the set retains the elements it already added.
     /// </remarks>
     /// <param name="values">The sequence to enumerate while the set holds its lock.</param>
-    /// <exception cref="NullReferenceException">
+    /// <exception cref="ArgumentNullException">
     /// <paramref name="values" /> is <see langword="null" />.
     /// </exception>
     public void AddRange(IEnumerable<T> values)
     {
+        values.ThrowIfNull();
+
         IEnumerable<T> source = CopyOtherSet(values);
         lock (_lock)
         {

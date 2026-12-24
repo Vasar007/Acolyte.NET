@@ -71,4 +71,15 @@ public sealed class DictionaryExtensionsTests
         Assert.Equal("b", _dictionary[1]);
         Assert.False(_dictionary.ContainsKey(7));
     }
+
+    [Fact]
+    public void TryGet_NullPredicateAndEmptyDictionary_IsRejected()
+    {
+        var empty = new Dictionary<int, string>();
+
+        Assert.Throws<ArgumentNullException>("predicate", () => empty.TryGetKey((Func<int, bool>) null!, out _));
+        Assert.Throws<ArgumentNullException>("predicate", () => empty.TryGetKey((Func<string, bool>) null!, out _));
+        Assert.Throws<ArgumentNullException>("predicate", () => empty.TryGetValue((Func<int, bool>) null!, out _));
+        Assert.Throws<ArgumentNullException>("predicate", () => empty.TryGetValue((Func<string, bool>) null!, out _));
+    }
 }
