@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Acolyte.Assertions;
@@ -14,6 +13,12 @@ public static partial class EnumerableExtensions
     /// Performs the specified function on each element of the <paramref name="source" />.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop stops reading the source and waits for the running callbacks.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -42,16 +47,16 @@ public static partial class EnumerableExtensions
     public static Task ParallelForEachAwaitAsync<TSource>(this IEnumerable<TSource> source,
         Func<TSource, Task> function, CancellationToken cancellationToken = default)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
+        source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = source.Select(
-            item => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
+        return ParallelLoopOperator.RunAsync(
+            source,
+            (item, _) => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
                 item, function, cancellationToken
-            )
+            ),
+            cancellationToken
         );
-
-        return Task.WhenAll(results);
     }
 
     /// <summary>
@@ -59,6 +64,12 @@ public static partial class EnumerableExtensions
     /// incorporating element's index.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop stops reading the source and waits for the running callbacks.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -89,22 +100,28 @@ public static partial class EnumerableExtensions
     public static Task ParallelForEachAwaitAsync<TSource>(this IEnumerable<TSource> source,
         Func<TSource, int, Task> function, CancellationToken cancellationToken = default)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
+        source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = source.Select(
+        return ParallelLoopOperator.RunAsync(
+            source,
             (item, index) => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
                 item, index, function, cancellationToken
-            )
+            ),
+            cancellationToken
         );
-
-        return Task.WhenAll(results);
     }
 
     /// <summary>
     /// Performs the specified function on each element of the <paramref name="source" />.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop stops reading the source and waits for the running callbacks.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -138,16 +155,16 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source, Func<TSource, Task<TResult>> function,
         CancellationToken cancellationToken = default)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
+        source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = source.Select(
-            item => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
+        return ParallelLoopOperator.RunAsync(
+            source,
+            (item, _) => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
                 item, function, cancellationToken
-            )
+            ),
+            cancellationToken
         );
-
-        return Task.WhenAll(results);
     }
 
     /// <summary>
@@ -155,6 +172,12 @@ public static partial class EnumerableExtensions
     /// incorporating element's index.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop stops reading the source and waits for the running callbacks.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -190,15 +213,15 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source, Func<TSource, int, Task<TResult>> function,
         CancellationToken cancellationToken = default)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
+        source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = source.Select(
+        return ParallelLoopOperator.RunAsync(
+            source,
             (item, index) => ForEachAwaitAsyncOperator.PerformFuncWithCancellation(
                 item, index, function, cancellationToken
-            )
+            ),
+            cancellationToken
         );
-
-        return Task.WhenAll(results);
     }
 }
