@@ -67,6 +67,29 @@ Each case makes one call on 16 or 1,024 integers. Setup checks the results befor
 - `ArraySkipNone` copies the whole array.
 - `ListAppend` and `ArrayAppend` add one item at the end.
 
+## Everyday helpers
+
+These cases call only public methods that exist since 4.0.0, so one copy of the files compares two revisions.
+Setup checks the main results before the timer starts.
+
+| Filter | Cases |
+| --- | --- |
+| `"*SequenceSearchBenchmarks*"`, `"*ExtremeValueBenchmarks*"` | Search, loops, limits and keys for arrays, lists and queues |
+| `"*SingleStringBenchmarks*"` | Text from 0, 1, 16 and 1,024 items |
+| `"*EnumValueBenchmarks*"` | Declared values, flags and descriptions |
+| `"*FailedTaskBenchmarks*"`, `"*TimeoutBenchmarks*"`, `"*PooledValueTaskBenchmarks*"` | Failed, canceled and successful tasks, and waits with a limit |
+| `"*SharedRandomBenchmarks*"` | The shared random generator on one thread and on up to eight threads |
+| `"*DictionaryLookupBenchmarks*"`, `"*SetOperationBenchmarks*"` | Concurrent dictionaries and sets |
+| `"*ValueWrapperBenchmarks*"`, `"*BitBenchmarks*"` | Results, reasons, casts, tuples, bits and big integers |
+
+Keep the default runtime configuration, because it is what an application gets. Use at least one second of warm-up.
+A loop over 1,024 items is up to 100 times slower before the runtime compiles its final version.
+Do not use `--inProcess`. The cases would then share one profile, and an earlier case changes the time of a later one.
+
+```shell
+dotnet run -c Release --project Acolyte.Benchmarks -- --filter "*SequenceSearchBenchmarks*" --launchCount 1 --warmupCount 12 --iterationCount 10 --iterationTime 100 --outliers DontRemove --allStats
+```
+
 ## Enum checks
 
 Setup verifies the results and exception details before timing successful calls.
