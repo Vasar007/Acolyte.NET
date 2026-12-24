@@ -50,6 +50,8 @@ For a localized XML value, read the text and parse it: `double.Parse(XDocumentPa
 The parallel loops now wait for the callbacks that already run.
 
 - If the source fails, the returned task fails after the last running callback. A call with a synchronous source no longer throws this exception itself.
+- The failure of the source comes first, then the failures of the callbacks, then a cancellation.
+  A `Safe` loop never throws the failure of a callback.
 - After a cancellation, the loops stop reading the source. With an already canceled token, a loop over an empty source is now canceled too.
   The `Safe` loops still read the source, because they return one result for each item.
 - For an asynchronous source, a null argument now throws from the call and not from the returned task.
@@ -72,7 +74,7 @@ For a type with both disposal interfaces, use the new [`DisposeSafeAsync`][dispo
 - Your own extension method `DisposeSafeAsync` for `IAsyncDisposable` conflicts with the new one (CS0121). Call yours by its class name.
 - In a `switch`, a branch for `IComparable<DataSize>` now covers a later branch for `DataSize` (CS8510). Move the branch for `DataSize` up.
 
-Compiled programs keep their behavior in both cases.
+A compiled program keeps its own `DisposeSafeAsync`. A compiled `switch` can select the branch for `IComparable<DataSize>` after the update.
 
 ## F# functions in 4.3
 
