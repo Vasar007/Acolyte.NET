@@ -3,11 +3,42 @@
 Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
+- [C# results in 4.3](#c-results-in-43)
 - [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
 - [Resource scopes in 4.1](#resource-scopes-in-41)
 - [Upgrade to version 4](#upgrade-to-version-4)
 - [Upgrade to version 3](#upgrade-to-version-3)
+
+## C# results in 4.3
+
+The public API keeps all its members. These calls give another result, because the earlier one was wrong or unclear.
+
+| Call | Before | Since 4.3 |
+| --- | --- | --- |
+| `XDocumentParser` with `float`, `double` or `decimal` | The culture of the computer. `1.5` was 15 with German settings | The format of the XML standard. `1,5` throws `FormatException` |
+| `XDocumentParser` with another type | The culture of the computer | The invariant culture |
+| `MathHelper.NumberOfDigits` | 0 for 1, 1 for 10, 2 for 100 | 1, 2 and 3 |
+| `MathHelper.Percent` for `long` | Approximate for large values | Exact |
+| `MathHelper.ToDecimalSafe` at the limits | `OverflowException` | The limit |
+| `MathHelper.IsPowerOf2` for `int.MinValue` and `long.MinValue` | `true` | `false` |
+| `IsEqual` for two equal infinities | `false` | `true` for a positive tolerance |
+| `DateTimeExtensions.Max` | A date without its kind | The larger date with its kind |
+| `value.To<int>()` for null | `NullReferenceException` | `InvalidCastException` |
+| `IsAddedNotGotten` for an existing null or a shared object | `true` | `true` only if this call stored the value |
+| Dictionary helpers and `AddRange` with a null argument | Sometimes no exception, sometimes `NullReferenceException` | Always `ArgumentNullException` |
+| Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
+| `EnumHelper.GetValues` | A new list for each call | One shared list that you cannot change |
+
+If you add one to `NumberOfDigits`, remove the correction.
+For a localized XML value, read the text and parse it: `double.Parse(XDocumentParser.GetElementValue(element), culture)`.
+
+The parallel loops now wait for the callbacks that already run.
+
+- If the source fails, the returned task fails after the last running callback. A call with a synchronous source no longer throws this exception itself.
+- After a cancellation, the loops stop reading the source. The `Safe` loops still read it to its end, because they return one result for each item.
+
+For a type with both disposal interfaces, use the new [`DisposeSafeAsync`][disposal].
 
 ## F# functions in 4.3
 
@@ -142,5 +173,6 @@ Version 3 requires .NET 10. For .NET Standard, keep the 2.x packages.
 - Remove any reliance on legacy formatter serialization for exceptions.
 
 [releases]: https://github.com/Vasar007/Acolyte.NET/releases
+[disposal]: Acolyte.NET%20-%20Disposal.md
 [names]: Acolyte.NET%20-%20Guards.md#report-an-argument-name
 [types]: ../Acolyte.NET/Libraries/Acolyte.CSharp/Assertions/Extensions/TypeThrowExtensions.cs
