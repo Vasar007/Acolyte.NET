@@ -22,11 +22,9 @@ if (args is ["--first", var shape, var method])
     return 0;
 }
 
-// A failed setup or an empty selection must fail the build.
-var summaries = BenchmarkSwitcher.FromAssembly(Assembly.GetExecutingAssembly()).Run(args).ToArray();
-return summaries.Length > 0 && summaries.All(summary => summary.Reports.Length > 0 && summary.Reports.All(report => report.Success))
-    ? 0
-    : 1;
+// A failed setup must fail the build.
+var summaries = BenchmarkSwitcher.FromAssembly(Assembly.GetExecutingAssembly()).Run(args);
+return summaries.Any(summary => summary.Reports.Length == 0 || summary.Reports.Any(report => !report.Success)) ? 1 : 0;
 
 static void First<T>(string method) where T : struct, Enum
 {

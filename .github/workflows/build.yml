@@ -64,6 +64,8 @@ jobs:
                           found[key] = found.get(key, False) or line.get("hits") != "0"
           print("| Assembly | Lines | Covered |\n| --- | ---: | ---: |")
           for name, found in sorted(lines.items()):
+              if ".Tests" in name:
+                  continue
               print(f"| {name} | {len(found):,} | {sum(found.values()) / len(found):.1%} |")
           PY
       - name: Check whitespace
