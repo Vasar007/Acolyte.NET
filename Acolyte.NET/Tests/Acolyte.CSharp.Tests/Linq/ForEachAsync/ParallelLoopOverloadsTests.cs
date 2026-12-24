@@ -37,6 +37,10 @@ public sealed class ParallelLoopOverloadsTests
         AllOverloads.Where(overload => !overload.Contains("Safe"))
     );
 
+    public static TheoryData<string> SafeOverloads { get; } = new(
+        AllOverloads.Where(overload => overload.Contains("Safe"))
+    );
+
     public ParallelLoopOverloadsTests()
     {
     }
@@ -154,6 +158,18 @@ public sealed class ParallelLoopOverloadsTests
         var loop = new Loop(overload, FailedIndex) { SourceFailure = new InvalidOperationException("source") };
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => loop.RunAsync(CancellationToken.None));
+
+        Assert.Same(loop.SourceFailure, error);
+        Assert.Equal(ItemCount, loop.Calls.Count);
+    }
+
+    [Theory]
+    [MemberData(nameof(SafeOverloads))]
+    public async Task SafeOverload_CallbackFailsAndSourceIsCanceled_EndsAsCanceled(string overload)
+    {
+        var loop = new Loop(overload, FailedIndex) { SourceFailure = new OperationCanceledException("source") };
+
+        var error = await Assert.ThrowsAsync<OperationCanceledException>(() => loop.RunAsync(CancellationToken.None));
 
         Assert.Same(loop.SourceFailure, error);
         Assert.Equal(ItemCount, loop.Calls.Count);
