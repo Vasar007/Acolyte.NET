@@ -60,6 +60,7 @@ The parallel loops now wait for the callbacks that already run.
 These fixes need no change of your code:
 
 - Two threads can join two `ConcurrentHashSet` objects in both directions without a deadlock.
+  Do not join sets in a callback of `RemoveWhere`, because the callback already holds the lock of its set.
 - An abandoned object of a class derived from `FinalizingAsyncDisposable` releases its unmanaged resources once.
 - `DisposeAndClearSafe` disposes the value of each entry that it removed. It leaves a value alone if another thread took it.
 - `UnregisterHandler` also removes a registered handler that is only equal to the argument.
