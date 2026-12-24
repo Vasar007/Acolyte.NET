@@ -62,6 +62,8 @@ jobs:
                           key = source.get("filename").rsplit("Libraries/")[-1], line.get("number")
                           found = lines.setdefault(package.get("name"), {})
                           found[key] = found.get(key, False) or line.get("hits") != "0"
+          missing = {"Acolyte.CSharp", "Acolyte.FSharp"} - lines.keys()
+          assert not missing, f"No lines for {missing}."
           print("| Assembly | Lines | Covered |\n| --- | ---: | ---: |")
           for name, found in sorted(lines.items()):
               if ".Tests" in name:

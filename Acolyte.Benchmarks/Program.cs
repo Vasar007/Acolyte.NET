@@ -22,9 +22,11 @@ if (args is ["--first", var shape, var method])
     return 0;
 }
 
-// A failed setup must fail the build.
-var summaries = BenchmarkSwitcher.FromAssembly(Assembly.GetExecutingAssembly()).Run(args);
-return summaries.Any(summary => summary.Reports.Length == 0 || summary.Reports.Any(report => !report.Success)) ? 1 : 0;
+// A failed setup or a filter without a match must fail the build. A list has no summary.
+var summaries = BenchmarkSwitcher.FromAssembly(Assembly.GetExecutingAssembly()).Run(args).ToArray();
+if (summaries.Length == 0) return args.Contains("--filter") && !args.Contains("--list") ? 1 : 0;
+
+return summaries.All(summary => summary.Reports.Length > 0 && summary.Reports.All(report => report.Success)) ? 0 : 1;
 
 static void First<T>(string method) where T : struct, Enum
 {
