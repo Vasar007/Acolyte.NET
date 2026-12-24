@@ -96,6 +96,14 @@ public sealed class EnumExtensionsTests
     }
 
     [Fact]
+    public void GetAllFlagValues_OnlyACompositeFlag_NamesTheMissingSingleBits()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => EnumHelper.GetAllFlagValues<Composite>());
+
+        Assert.Contains("no single-bit flags", error.Message);
+    }
+
+    [Fact]
     public void Flags_CombinationsAndUndeclaredBits_AreNotSingleFlags()
     {
         const Letters undeclared = (Letters) 64;
@@ -211,6 +219,13 @@ public sealed class EnumExtensionsTests
 
     private enum Nothing
     {
+    }
+
+    [Flags]
+    private enum Composite
+    {
+        None = 0,
+        Both = 3,
     }
 
     [AttributeUsage(AttributeTargets.Field)]

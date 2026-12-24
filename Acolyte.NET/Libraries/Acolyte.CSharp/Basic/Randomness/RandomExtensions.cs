@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using Acolyte.Assertions;
 
 namespace Acolyte.Basic.Randomness;
@@ -96,12 +95,26 @@ public static class RandomExtensionMethods
         // for more information.
         // In the worst case, the expected number of calls is 2 (though usually it's
         // much closer to 1) so this loop doesn't really hurt performance at all.
+        Span<byte> buffer = stackalloc byte[sizeof(ulong)];
+        // A derived class can override only the method with an array.
+        byte[]? array = random.GetType() == typeof(Random) || ReferenceEquals(random, Random.Shared)
+            ? null
+            : new byte[sizeof(ulong)];
+
         ulong ulongRand;
         do
         {
-            var buf = new byte[8];
-            random.NextBytes(buf);
-            ulongRand = (ulong) BitConverter.ToInt64(buf, 0);
+            if (array is null)
+            {
+                random.NextBytes(buffer);
+            }
+            else
+            {
+                random.NextBytes(array);
+                array.CopyTo(buffer);
+            }
+
+            ulongRand = BitConverter.ToUInt64(buffer);
         }
         while (ulongRand > ulong.MaxValue - ((ulong.MaxValue % uRange) + 1) % uRange);
 
@@ -165,7 +178,7 @@ public static class RandomExtensionMethods
         maxValue.ThrowIfLessThanOrEqual(minValue);
 
         float value = (float) ScaleSample(random.NextDouble(), minValue, maxValue);
-        return value >= maxValue ? PreviousSingle(maxValue) : value;
+        return value >= maxValue ? MathF.BitDecrement(maxValue) : value;
     }
 
     /// <summary>
@@ -233,7 +246,7 @@ public static class RandomExtensionMethods
 
         // Compare the rounded result. An extended x86 intermediate can round up to maxValue.
         double value = (double) ScaleSample(random.NextDouble(), minValue, maxValue);
-        return value >= maxValue ? PreviousDouble(maxValue) : value;
+        return value >= maxValue ? Math.BitDecrement(maxValue) : value;
     }
 
     /// <summary>
@@ -260,40 +273,6 @@ public static class RandomExtensionMethods
         return double.IsInfinity(range)
             ? (1.0 - sample) * minValue + sample * maxValue
             : minValue + sample * range;
-    }
-
-    private static float PreviousSingle(float value)
-    {
-        if (value == 0.0F)
-        {
-            return -float.Epsilon;
-        }
-
-        var bits = new SingleBits { Value = value };
-        bits.Bits += value < 0.0F ? 1 : -1;
-        return bits.Value;
-    }
-
-    // .NET Standard 2.0 lacks BitConverter.SingleToInt32Bits.
-    [StructLayout(LayoutKind.Explicit)]
-    private struct SingleBits
-    {
-        [FieldOffset(0)]
-        public float Value;
-
-        [FieldOffset(0)]
-        public int Bits;
-    }
-
-    private static double PreviousDouble(double value)
-    {
-        if (value == 0.0)
-        {
-            return -double.Epsilon;
-        }
-
-        long bits = BitConverter.DoubleToInt64Bits(value);
-        return BitConverter.Int64BitsToDouble(bits + (value < 0.0 ? 1 : -1));
     }
 
     /// <summary>

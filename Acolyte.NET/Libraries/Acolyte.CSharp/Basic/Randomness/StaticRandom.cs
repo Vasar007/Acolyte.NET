@@ -11,61 +11,40 @@ namespace Acolyte.Basic.Randomness;
 public static class StaticRandom
 {
     /// <summary>
-    /// Default initialized random class instance.
+    /// The shared instance supports calls from several threads without a common lock.
     /// </summary>
-    private static readonly Random _random = new Random();
-
-    /// <summary>
-    /// Object for lock statement.
-    /// </summary>
-    private static readonly object _lock = new object();
-
+    private static readonly Random _random = Random.Shared;
 
     #region Standard Random Methods
 
     /// <inheritdoc cref="Random.Next()" />
     public static int Next()
     {
-        lock (_lock)
-        {
-            return _random.Next();
-        }
+        return _random.Next();
     }
 
     /// <inheritdoc cref="Random.Next(int)" />
     public static int Next(int maxValue)
     {
-        lock (_lock)
-        {
-            return _random.Next(maxValue);
-        }
+        return _random.Next(maxValue);
     }
 
     /// <inheritdoc cref="Random.Next(int, int)" />
     public static int Next(int minValue, int maxValue)
     {
-        lock (_lock)
-        {
-            return _random.Next(minValue, maxValue);
-        }
+        return _random.Next(minValue, maxValue);
     }
 
     /// <inheritdoc cref="Random.NextDouble" />
     public static double NextDouble()
     {
-        lock (_lock)
-        {
-            return _random.NextDouble();
-        }
+        return _random.NextDouble();
     }
 
     /// <inheritdoc cref="Random.NextBytes(byte[])" />
     public static void NextBytes(byte[] buffer)
     {
-        lock (_lock)
-        {
-            _random.NextBytes(buffer);
-        }
+        _random.NextBytes(buffer);
     }
 
     #endregion
@@ -87,10 +66,7 @@ public static class StaticRandom
     /// </exception>
     public static TimeSpan NextTimeSpan(TimeSpan maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextTimeSpan(maxValue);
-        }
+        return _random.NextTimeSpan(maxValue);
     }
 
     /// <summary>
@@ -111,118 +87,79 @@ public static class StaticRandom
     /// </exception>
     public static TimeSpan NextTimeSpan(TimeSpan minValue, TimeSpan maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextTimeSpan(minValue, maxValue);
-        }
+        return _random.NextTimeSpan(minValue, maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextInt64(Random, long, long)" />
     public static long NextInt64(long minValue, long maxValue)
     {
-        lock (_lock)
-        {
-            return RandomExtensionMethods.NextInt64(_random, minValue, maxValue);
-        }
+        return RandomExtensionMethods.NextInt64(_random, minValue, maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextInt64(Random, long)" />
     public static long NextInt64(long maxValue)
     {
-        lock (_lock)
-        {
-            return RandomExtensionMethods.NextInt64(_random, maxValue);
-        }
+        return RandomExtensionMethods.NextInt64(_random, maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextInt64(Random)" />
     public static long NextInt64()
     {
-        lock (_lock)
-        {
-            return RandomExtensionMethods.NextInt64(_random);
-        }
+        return RandomExtensionMethods.NextInt64(_random);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextSingle(Random, float, float)" />
     public static float NextSingle(float minValue, float maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextSingle(minValue, maxValue);
-        }
+        return _random.NextSingle(minValue, maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextSingle(Random, float)" />
     public static float NextSingle(float maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextSingle(maxValue);
-        }
+        return _random.NextSingle(maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextSingle(Random)" />
     public static float NextSingle()
     {
-        lock (_lock)
-        {
-            return RandomExtensionMethods.NextSingle(_random);
-        }
+        return RandomExtensionMethods.NextSingle(_random);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextDouble(Random, double, double)" />
     public static double NextDouble(double minValue, double maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextDouble(minValue, maxValue);
-        }
+        return _random.NextDouble(minValue, maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextDouble(Random, double)" />
     public static double NextDouble(double maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextDouble(maxValue);
-        }
+        return _random.NextDouble(maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextFullRangeInt32(Random)" />
     public static int NextFullRangeInt32()
     {
-        lock (_lock)
-        {
-            return _random.NextFullRangeInt32();
-        }
+        return _random.NextFullRangeInt32();
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextDecimal(Random)" />
     public static decimal NextDecimal()
     {
-        lock (_lock)
-        {
-            return _random.NextDecimal();
-        }
+        return _random.NextDecimal();
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextDecimal(Random, decimal)" />
     public static decimal NextDecimal(decimal maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextDecimal(maxValue);
-        }
+        return _random.NextDecimal(maxValue);
     }
 
     /// <inheritdoc cref="RandomExtensionMethods.NextDecimal(Random, decimal, decimal)" />
     public static decimal NextDecimal(decimal minValue, decimal maxValue)
     {
-        lock (_lock)
-        {
-            return _random.NextDecimal(minValue, maxValue);
-        }
+        return _random.NextDecimal(minValue, maxValue);
     }
 
     #endregion

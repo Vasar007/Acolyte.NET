@@ -2,8 +2,11 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Numerics;
 using System.Reflection;
+using Acolyte.Assertions;
 using Acolyte.Linq;
+using Acolyte.Numeric;
 
 namespace Acolyte.Enumerations;
 
@@ -23,7 +26,7 @@ public static class EnumExtensions
     public static bool IsDefined<TEnum>(this TEnum enumValue)
         where TEnum : struct, Enum
     {
-        return Enum.IsDefined(typeof(TEnum), enumValue);
+        return Enum.IsDefined(enumValue);
     }
 
     /// <summary>
@@ -47,8 +50,11 @@ public static class EnumExtensions
     public static bool HasOnlyOneFlag<TEnum>(this TEnum value)
         where TEnum : struct, Enum
     {
-        IReadOnlyList<TEnum> flagValues = EnumHelper.GetUniqueFlagValues<TEnum>();
-        return flagValues.Contains(value);
+        // Read the list first, because it rejects unsupported numeric types.
+        if (EnumHelper.GetUniqueFlagValues<TEnum>().Count == 0) return false;
+
+        ulong bits = EnumMembers<TEnum>.GetBits(value);
+        return MathHelper.IsPowerOf2(bits) && (bits & EnumMembers<TEnum>.Flags.Bits) != 0;
     }
 
     /// <summary>
@@ -62,7 +68,14 @@ public static class EnumExtensions
     public static bool HasAnyFlag<TEnum>(this TEnum value, params TEnum[] flagsToCheck)
         where TEnum : struct, Enum
     {
-        return flagsToCheck.Any(flag => value.HasFlag(flag));
+        flagsToCheck.ThrowIfNull();
+
+        foreach (TEnum flag in flagsToCheck)
+        {
+            if (value.HasFlag(flag)) return true;
+        }
+
+        return false;
     }
 
     #endregion
@@ -79,9 +92,15 @@ public static class EnumExtensions
       where TEnum : struct, Enum
     {
         IReadOnlyList<TEnum> flagValues = EnumHelper.GetUniqueFlagValues<TEnum>();
-        return flagValues
-            .Where(flagValue => value.HasFlag(flagValue))
-            .ToReadOnlyList();
+        ulong bits = EnumMembers<TEnum>.GetBits(value) & EnumMembers<TEnum>.Flags.Bits;
+
+        var result = new List<TEnum>(BitOperations.PopCount(bits));
+        foreach (TEnum flagValue in flagValues)
+        {
+            if (value.HasFlag(flagValue)) result.Add(flagValue);
+        }
+
+        return result.AsReadOnly();
     }
 
     #endregion
@@ -121,12 +140,40 @@ public static class EnumExtensions
     public static string GetDescription<TEnum>(this TEnum enumValue)
         where TEnum : struct, Enum
     {
+        int index = Array.IndexOf(DescriptionCache<TEnum>.Values, enumValue);
+
+        // Combinations of flags have no names, so only declared values can stay in the cache.
+        if (index < 0) return ReadDescription(enumValue, out _);
+
+        string?[] descriptions = DescriptionCache<TEnum>.Descriptions;
+        if (descriptions[index] is string knownDescription) return knownDescription;
+
+        string description = ReadDescription(enumValue, out bool isFixed);
+        if (isFixed) descriptions[index] = description;
+
+        return description;
+    }
+
+    private static string ReadDescription(Enum enumValue, out bool isFixed)
+    {
         IReadOnlyList<DescriptionAttribute> attributes =
             enumValue.GetEnumValueAttributes<DescriptionAttribute>();
 
-        if (attributes.Count > 0) return attributes[0].Description;
+        // A derived attribute can translate its text, so the next call must read it again.
+        isFixed = attributes.Count == 0 || attributes[0].GetType() == typeof(DescriptionAttribute);
 
-        return enumValue.ToString();
+        return attributes.Count > 0
+            ? attributes[0].Description
+            : enumValue.ToString();
+    }
+
+    private static class DescriptionCache<TEnum>
+        where TEnum : struct, Enum
+    {
+        public static TEnum[] Values { get; } = Enum.GetValues<TEnum>();
+
+        // A value and its description have the same index.
+        public static string?[] Descriptions { get; } = new string?[Values.Length];
     }
 
     #endregion
