@@ -836,37 +836,20 @@ public static class TaskExtensions
         return timeout >= Timeout.InfiniteTimeSpan && timeout.TotalMilliseconds <= int.MaxValue;
     }
 
-    private static Task<bool> CompletedBeforeTimeoutAsync(Task task, TimeSpan timeout,
+    private static async Task<bool> CompletedBeforeTimeoutAsync(Task task, TimeSpan timeout,
         CancellationToken cancellationToken)
     {
         if (timeout == TimeSpan.Zero)
         {
-            // A wait without time needs no timer and no exception.
+            // A wait without time needs no timer.
             if (!task.IsCompleted) cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(task.IsCompleted);
+            return task.IsCompleted;
         }
 
-        // WaitAsync with a token ends before an older callback of this token can finish the task.
-        return cancellationToken.CanBeCanceled
-            ? CompletedBeforeDelayAsync(task, timeout, cancellationToken)
-            : CompletedBeforeTimeoutAsync(task, timeout);
-    }
-
-    private static async Task<bool> CompletedBeforeTimeoutAsync(Task task, TimeSpan timeout)
-    {
-        Task wait = task.WaitAsync(timeout);
-        await wait.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-
-        // The original task can finish after the end of the wait. Only the wait knows what came first.
-        bool isTimeout = wait.Exception?.InnerException is TimeoutException timeoutException
-            && !ReferenceEquals(timeoutException, task.Exception?.InnerException);
-        return !isTimeout;
-    }
-
-    private static async Task<bool> CompletedBeforeDelayAsync(Task task, TimeSpan timeout,
-        CancellationToken cancellationToken)
-    {
-        using var timer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        // WaitAsync costs less, but it can lose the outcome of a task that ends at the same moment.
+        using var timer = cancellationToken.CanBeCanceled
+            ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
+            : new CancellationTokenSource();
         var delay = Task.Delay(timeout, timer.Token);
         Task winner = await Task.WhenAny(task, delay).ConfigureAwait(false);
         if (winner == task)

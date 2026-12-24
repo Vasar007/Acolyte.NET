@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Acolyte.Exceptions;
@@ -363,6 +364,57 @@ public sealed class TaskTimeoutTests
         if (wait is Task<int> { IsCompletedSuccessfully: true } result)
         {
             Assert.Equal(overload == TimeoutOverload.ResultWithFallback ? fallback : 0, await result);
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(TimeoutOverloadCases))]
+    public async Task AwaitWithTimeout_TaskFailsRightAfterTheTimeout_StillReportsTheUnobservedFailure(
+        TimeoutOverload overload)
+    {
+        // Arrange.
+        var error = new InvalidOperationException();
+        int reports = 0;
+        EventHandler<UnobservedTaskExceptionEventArgs> count = (_, args) =>
+        {
+            if (args.Exception.InnerExceptions.Contains(error)) Interlocked.Increment(ref reports);
+        };
+        TaskScheduler.UnobservedTaskException += count;
+
+        try
+        {
+            // Act.
+            await RunOnWorkerAsync(() => WaitForTheTimeout(error, overload));
+            bool reported = SpinWait.SpinUntil(
+                () =>
+                {
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    return Volatile.Read(ref reports) > 0;
+                },
+                TestLimit
+            );
+
+            // Assert.
+            Assert.True(reported, "The wait observed the failure of the task.");
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= count;
+        }
+
+        // A separate method leaves no reference to the failed task.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void WaitForTheTimeout(Exception error, TimeoutOverload overload)
+        {
+            var source = new TaskCompletionSource<int>();
+            Task wait = RunOnResume(
+                () => source.SetException(error),
+                () => StartWait(source.Task, overload, TimeSpan.FromMilliseconds(20), () => 0)
+            );
+            Assert.True(((IAsyncResult) wait).AsyncWaitHandle.WaitOne(TestLimit));
+            Assert.True(source.Task.IsFaulted);
+            Assert.NotSame(error, wait.Exception?.InnerException);
         }
     }
 
