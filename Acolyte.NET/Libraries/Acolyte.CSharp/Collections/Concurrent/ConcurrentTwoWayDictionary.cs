@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using Acolyte.Assertions;
 
 namespace Acolyte.Collections.Concurrent;
 
@@ -111,7 +112,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     /// a conflict returns the factory result without adding the pair.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// The key is <see langword="null" /> or the dictionary attempts to store a <see langword="null" /> factory result.
+    /// The key or <paramref name="valueFactory" /> is <see langword="null" />, or the dictionary attempts to store a <see langword="null" /> factory result.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// The generated value belongs to another key and the flags omit <see cref="TwoWayDictionaryAddFlags.Safe" />.
@@ -122,6 +123,8 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     public TValue GetOrAddValue(TKey key, Func<TKey, TValue> valueFactory,
         TwoWayDictionaryAddFlags flags)
     {
+        valueFactory.ThrowIfNull();
+
         return GetOrAdd(
             source: key,
             targetFactory: valueFactory,
@@ -146,7 +149,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     /// a conflict returns the factory result without adding the pair.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// The value is <see langword="null" /> or the dictionary attempts to store a <see langword="null" /> factory result.
+    /// The value or <paramref name="keyFactory" /> is <see langword="null" />, or the dictionary attempts to store a <see langword="null" /> factory result.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// The generated key belongs to another value and the flags omit <see cref="TwoWayDictionaryAddFlags.Safe" />.
@@ -157,6 +160,8 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     public TKey GetOrAddKey(TValue value, Func<TValue, TKey> keyFactory,
         TwoWayDictionaryAddFlags flags)
     {
+        keyFactory.ThrowIfNull();
+
         return GetOrAdd(
             source: value,
             targetFactory: keyFactory,
@@ -289,7 +294,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     /// <param name="key">The new key.</param>
     /// <param name="value">The new value.</param>
     /// <exception cref="ArgumentNullException">
-    /// The key or the value for a new pair is <see langword="null" />.
+    /// <paramref name="key" /> or <paramref name="value" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// The dictionary already contains this pair.
@@ -302,6 +307,9 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     /// </exception>
     public override void Add(TKey key, TValue value)
     {
+        key.ThrowIfNullValue();
+        value.ThrowIfNullValue();
+
         lock (_lock)
         {
             if (FwdConcurrentDictionary.TryGetValue(key, out TValue? existingValue))

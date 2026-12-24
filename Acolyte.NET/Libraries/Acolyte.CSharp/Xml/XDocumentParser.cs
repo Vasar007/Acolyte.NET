@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 using Acolyte.Assertions;
 
@@ -56,6 +58,10 @@ public sealed class XDocumentParser
     /// <summary>
     /// Gets attribute in passed element and converts to specified type.
     /// </summary>
+    /// <remarks>
+    /// <see cref="float" />, <see cref="double" /> and <see cref="decimal" /> use the number format of the XML standard.
+    /// Other types use the invariant culture. For a localized value, parse the text of the overload that returns a string.
+    /// </remarks>
     /// <typeparam name="T">Type to convert.</typeparam>
     /// <param name="element">Element to process.</param>
     /// <param name="attribute">Name of the attribute.</param>
@@ -73,7 +79,7 @@ public sealed class XDocumentParser
         where T : IConvertible
     {
         string stringValue = GetAttributeValue(element, attribute);
-        return (T) Convert.ChangeType(stringValue, typeof(T));
+        return ConvertValue<T>(stringValue);
     }
 
     /// <summary>
@@ -95,6 +101,10 @@ public sealed class XDocumentParser
     /// <summary>
     /// Gets element value and converts to specified type.
     /// </summary>
+    /// <remarks>
+    /// <see cref="float" />, <see cref="double" /> and <see cref="decimal" /> use the number format of the XML standard.
+    /// Other types use the invariant culture. For a localized value, parse the text of the overload that returns a string.
+    /// </remarks>
     /// <typeparam name="T">Type to convert.</typeparam>
     /// <param name="element">Element to process.</param>
     /// <returns>
@@ -107,7 +117,7 @@ public sealed class XDocumentParser
         where T : IConvertible
     {
         string stringValue = GetElementValue(element);
-        return (T) Convert.ChangeType(stringValue, typeof(T));
+        return ConvertValue<T>(stringValue);
     }
 
     /// <summary>
@@ -171,6 +181,10 @@ public sealed class XDocumentParser
     /// <summary>
     /// Finds element in XML document, gets attribute value and converts to specified type.
     /// </summary>
+    /// <remarks>
+    /// <see cref="float" />, <see cref="double" /> and <see cref="decimal" /> use the number format of the XML standard.
+    /// Other types use the invariant culture. For a localized value, parse the text of the overload that returns a string.
+    /// </remarks>
     /// <typeparam name="T">Type to convert.</typeparam>
     /// <param name="element">Name of the element to find.</param>
     /// <param name="attribute">Name of the attribute.</param>
@@ -188,7 +202,7 @@ public sealed class XDocumentParser
         where T : IConvertible
     {
         string stringValue = GetAttributeValue(element, attribute);
-        return (T) Convert.ChangeType(stringValue, typeof(T));
+        return ConvertValue<T>(stringValue);
     }
 
     /// <summary>
@@ -207,5 +221,20 @@ public sealed class XDocumentParser
         element.ThrowIfNullOrEmpty();
 
         return _document.Root?.Element(element);
+    }
+
+    private static T ConvertValue<T>(string value)
+        where T : IConvertible
+    {
+        // The number styles of Convert accept a group separator, so 1,5 becomes 15.
+        object result = Type.GetTypeCode(typeof(T)) switch
+        {
+            TypeCode.Single => XmlConvert.ToSingle(value),
+            TypeCode.Double => XmlConvert.ToDouble(value),
+            TypeCode.Decimal => XmlConvert.ToDecimal(value),
+            _ => Convert.ChangeType(value, typeof(T), CultureInfo.InvariantCulture)
+        };
+
+        return (T) result;
     }
 }

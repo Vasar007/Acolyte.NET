@@ -88,4 +88,22 @@ public sealed class DateTimeExtensionsTests
         Assert.Equal(kind, (time + OneTick).RoundDown(interval).Kind);
         Assert.Throws<ArgumentOutOfRangeException>(() => DateTime.MaxValue.RoundUp(interval));
     }
+
+    [Fact]
+    public void Max_TwoDates_ReturnsTheLargerOneWithItsKind()
+    {
+        var local = DateTime.SpecifyKind(Midnight, DateTimeKind.Local);
+        var later = Midnight + OneTick;
+
+        AssertSame(later, DateTimeExtensions.Max(Midnight, later));
+        AssertSame(later, DateTimeExtensions.Max(later, Midnight));
+        AssertSame(local, DateTimeExtensions.Max(local, Midnight));
+        AssertSame(Midnight, DateTimeExtensions.Max((DateTime?) Midnight, local)!.Value);
+
+        static void AssertSame(DateTime expected, DateTime actual)
+        {
+            Assert.Equal(expected, actual);
+            Assert.Equal(expected.Kind, actual.Kind);
+        }
+    }
 }

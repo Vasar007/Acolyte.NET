@@ -106,19 +106,21 @@ public static class ConcurrentDictionaryExtensions
     }
 
     /// <summary>
-    /// Gets or adds a value and compares the returned reference with the local factory result.
+    /// Gets or adds a value and reports if this call stored it.
     /// </summary>
     /// <remarks>
-    /// An existing <see langword="null" /> value or a shared factory result can produce <see langword="true" /> without an insertion.
-    /// Concurrent callers can run their factories for the same key.
+    /// Concurrent callers can run their factories for the same key. Only one of them stores its value.
+    /// If another caller removes the key, a second one can store its value too.
+    /// The method does not dispose the other values, because a factory can return a shared object.
+    /// A stored value can be <see langword="null" /> if the factory returned it.
     /// </remarks>
     /// <typeparam name="TKey">The type of the keys.</typeparam>
     /// <typeparam name="TValue">The type of the values.</typeparam>
     /// <param name="dictionary">The dictionary to update.</param>
     /// <param name="key">The key to look up.</param>
     /// <param name="addValueFactory">The function that can supply a value for a missing key.</param>
-    /// <param name="value">The reference that the dictionary returned for the key.</param>
-    /// <returns><see langword="true" /> if the references are identical, including when both are <see langword="null" />.</returns>
+    /// <param name="value">The value that the dictionary holds for the key.</param>
+    /// <returns><see langword="true" /> if this call stored the value, or <see langword="false" /> if the key already existed.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="dictionary" />, <paramref name="key" /> or <paramref name="addValueFactory" /> is <see langword="null" />.
     /// </exception>
@@ -139,11 +141,13 @@ public static class ConcurrentDictionaryExtensions
     }
 
     /// <summary>
-    /// Gets or adds a value and compares the returned reference with the local factory result.
+    /// Gets or adds a value and reports if this call stored it.
     /// </summary>
     /// <remarks>
-    /// An existing <see langword="null" /> value or a shared factory result can produce <see langword="true" /> without an insertion.
-    /// Concurrent callers can run their factories for the same key.
+    /// Concurrent callers can run their factories for the same key. Only one of them stores its value.
+    /// If another caller removes the key, a second one can store its value too.
+    /// The method does not dispose the other values, because a factory can return a shared object.
+    /// A stored value can be <see langword="null" /> if the factory returned it.
     /// </remarks>
     /// <typeparam name="TKey">The type of the keys.</typeparam>
     /// <typeparam name="TValue">The type of the values.</typeparam>
@@ -151,8 +155,8 @@ public static class ConcurrentDictionaryExtensions
     /// <param name="key">The key to look up.</param>
     /// <param name="addValueFactory">The function that can supply a value for a missing key.</param>
     /// <param name="allowNullValues">Whether the factory can return <see langword="null" />. This option does not filter existing values.</param>
-    /// <param name="value">The reference that the dictionary returned for the key.</param>
-    /// <returns><see langword="true" /> if the references are identical, including when both are <see langword="null" />.</returns>
+    /// <param name="value">The value that the dictionary holds for the key.</param>
+    /// <returns><see langword="true" /> if this call stored the value, or <see langword="false" /> if the key already existed.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="dictionary" />, <paramref name="key" /> or <paramref name="addValueFactory" /> is <see langword="null" />.
     /// </exception>
@@ -171,41 +175,27 @@ public static class ConcurrentDictionaryExtensions
         dictionary.ThrowIfNull();
         addValueFactory.ThrowIfNull();
 
-        // Most calls find an existing key. For them, a delegate for the new value is not necessary.
+        // The factory can read the variable that the caller passes as value, so do not write to it before the factory runs.
         if (dictionary.TryGetValue(key, out TValue? existing))
         {
             value = existing;
-            return existing is null;
+            return false;
         }
 
-        return AddOrGet(dictionary, key, addValueFactory, allowNullValues, out value);
-    }
-
-    private static bool AddOrGet<TKey, TValue>(
-        ConcurrentDictionary<TKey, TValue> dictionary,
-        TKey key,
-        Func<TKey, TValue?> addValueFactory,
-        bool allowNullValues,
-        [MaybeNullWhen(false)] out TValue value)
-        where TKey : notnull
-        where TValue : class?
-    {
-        TValue? createdValue = default;
-        Func<TKey, TValue?> valueFactory = k =>
+        TValue? newValue = addValueFactory(key);
+        if (newValue is null && !allowNullValues)
         {
-            createdValue = addValueFactory(key);
-            if (createdValue is null && !allowNullValues)
-            {
-                throw new NotSupportedException($"A new value cannot be null. Key: {key}");
-            }
+            throw new NotSupportedException($"A new value cannot be null. Key: {key}");
+        }
 
-            return createdValue;
-        };
+        while (!dictionary.TryAdd(key, newValue!))
+        {
+            // Another call stored its value first. If a third one removed it again, try to store the same value.
+            if (dictionary.TryGetValue(key, out value)) return false;
+        }
 
-        // ConcurrentDictionary allows to add null values.
-        value = dictionary.GetOrAdd(key, valueFactory!);
-
-        return ReferenceEquals(value, createdValue);
+        value = newValue!;
+        return true;
     }
 
     /// <summary>
@@ -257,10 +247,7 @@ public static class ConcurrentDictionaryExtensions
     /// <param name="valueFactory">The function that creates a value from the key and the supplied arguments.</param>
     /// <returns>The value this call added or the value another caller stored.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="dictionary" /> or <paramref name="key" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// The key is absent and the method calls a <see langword="null" /> <paramref name="valueFactory" />.
+    /// <paramref name="dictionary" />, <paramref name="key" /> or <paramref name="valueFactory" /> is <see langword="null" />.
     /// </exception>
     public static TValue GetOrAdd<TKey, TArg, TValue>(
         this ConcurrentDictionary<TKey, TValue> dictionary, TKey key, TArg arg,
@@ -268,6 +255,7 @@ public static class ConcurrentDictionaryExtensions
         where TKey : notnull
     {
         dictionary.ThrowIfNull();
+        valueFactory.ThrowIfNull();
 
         return dictionary.GetOrAdd(
             key,
@@ -293,10 +281,7 @@ public static class ConcurrentDictionaryExtensions
     /// <param name="valueFactory">The function that creates a value from the key and the supplied arguments.</param>
     /// <returns>The value this call added or the value another caller stored.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="dictionary" /> or <paramref name="key" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// The key is absent and the method calls a <see langword="null" /> <paramref name="valueFactory" />.
+    /// <paramref name="dictionary" />, <paramref name="key" /> or <paramref name="valueFactory" /> is <see langword="null" />.
     /// </exception>
     public static TValue GetOrAdd<TKey, TArg1, TArg2, TValue>(
         this ConcurrentDictionary<TKey, TValue> dictionary, TKey key, TArg1 arg1, TArg2 arg2,
@@ -304,6 +289,7 @@ public static class ConcurrentDictionaryExtensions
         where TKey : notnull
     {
         dictionary.ThrowIfNull();
+        valueFactory.ThrowIfNull();
 
         return dictionary.GetOrAdd(
             key,

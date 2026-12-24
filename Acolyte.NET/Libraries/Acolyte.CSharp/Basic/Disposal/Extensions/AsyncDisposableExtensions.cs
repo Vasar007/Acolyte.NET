@@ -15,7 +15,7 @@ public static class AsyncDisposableExtensions
     /// </summary>
     /// <param name="self">The resource to dispose, or <see langword="null" /> to skip disposal.</param>
     /// <returns>A value task that completes after disposal or when there is no work.</returns>
-    public static async ValueTask DisposeSafe(this IAsyncDisposable? self)
+    public static async ValueTask DisposeSafeAsync(this IAsyncDisposable? self)
     {
         try
         {
@@ -35,13 +35,13 @@ public static class AsyncDisposableExtensions
     /// <typeparam name="T">The resource type.</typeparam>
     /// <param name="self">The lazy resource. A missing wrapper or value requires no action.</param>
     /// <returns>A value task that completes after disposal or when there is no work.</returns>
-    public static async ValueTask DisposeSafe<T>(this Lazy<T?>? self)
-        where T : IAsyncDisposable
+    public static async ValueTask DisposeSafeAsync<T>(this Lazy<T>? self)
+        where T : IAsyncDisposable?
     {
         if (self is null) return;
         if (!self.IsValueCreated) return;
 
-        await self.Value.DisposeSafe().ConfigureAwait(false);
+        await self.Value.DisposeSafeAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -51,28 +51,53 @@ public static class AsyncDisposableExtensions
     /// <typeparam name="T">The resource type.</typeparam>
     /// <param name="self">The lazy resource. A missing wrapper or value requires no action.</param>
     /// <returns>A value task that completes after disposal or when there is no work.</returns>
-    public static async ValueTask DisposeSafe<T>(this ResetableLazy<T?>? self)
-        where T : IAsyncDisposable
+    public static async ValueTask DisposeSafeAsync<T>(this ResetableLazy<T>? self)
+        where T : IAsyncDisposable?
     {
         if (self is null) return;
         if (!self.IsValueCreated) return;
 
-        await self.Value.DisposeSafe().ConfigureAwait(false);
+        await self.Value.DisposeSafeAsync().ConfigureAwait(false);
     }
 
     /// <summary>
     /// Disposes non-null resources in sequence order and continues after disposal errors.
     /// </summary>
+    /// <remarks>
+    /// Await this call. Between two resources, it returns to the context of the caller, because the next one can belong to its thread.
+    /// If the caller blocks this context, the call never ends.
+    /// </remarks>
     /// <param name="self">The sequence of resources. A null sequence requires no action.</param>
     /// <returns>A value task that completes after disposal or when there is no work.</returns>
-    public static async ValueTask DisposeSafe(this IEnumerable<IAsyncDisposable?>? self)
+    public static async ValueTask DisposeSafeAsync(this IEnumerable<IAsyncDisposable?>? self)
     {
         if (self is null) return;
 
         foreach (var obj in self)
         {
             // Keep the context, because the next resource can belong to its thread.
-            await obj.DisposeSafe().ConfigureAwait(true);
+            await obj.DisposeSafeAsync().ConfigureAwait(true);
         }
     }
+
+    // These names are ambiguous for a type with both disposal interfaces. They stay for existing callers.
+    /// <inheritdoc cref="DisposeSafeAsync(IAsyncDisposable)" />
+    public static ValueTask DisposeSafe(this IAsyncDisposable? self) => DisposeSafeAsync(self);
+
+    /// <inheritdoc cref="DisposeSafeAsync{T}(Lazy{T})" />
+    public static ValueTask DisposeSafe<T>(this Lazy<T?>? self)
+        where T : IAsyncDisposable
+    {
+        return DisposeSafeAsync(self);
+    }
+
+    /// <inheritdoc cref="DisposeSafeAsync{T}(ResetableLazy{T})" />
+    public static ValueTask DisposeSafe<T>(this ResetableLazy<T?>? self)
+        where T : IAsyncDisposable
+    {
+        return DisposeSafeAsync(self);
+    }
+
+    /// <inheritdoc cref="DisposeSafeAsync(IEnumerable{IAsyncDisposable})" />
+    public static ValueTask DisposeSafe(this IEnumerable<IAsyncDisposable?>? self) => DisposeSafeAsync(self);
 }

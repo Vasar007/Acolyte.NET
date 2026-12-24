@@ -44,15 +44,12 @@ public static class ReflectionExtensions
     }
 
     /// <summary>
-    /// Enumerates public instance property values, including inherited properties.
+    /// Enumerates public instance property values, including inherited properties. Skips indexers.
     /// </summary>
     /// <param name="objectToInspect">The instance that supplies the property values.</param>
     /// <returns>A sequence that calls each getter during enumeration.</returns>
     /// <exception cref="System.ArgumentNullException">
     /// <paramref name="objectToInspect" /> is <see langword="null" />.
-    /// </exception>
-    /// <exception cref="TargetParameterCountException">
-    /// A property requires index arguments.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// A property has no getter.
@@ -68,6 +65,7 @@ public static class ReflectionExtensions
         return objectToInspect
             .GetType()
             .GetProperties(PublicInstanceFlags)
-            .Select(field => field.GetValue(objectToInspect));
+            .Where(property => property.GetIndexParameters().Length == 0)
+            .Select(property => property.GetValue(objectToInspect));
     }
 }

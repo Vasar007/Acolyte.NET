@@ -358,10 +358,7 @@ public static class MonadExtensions
     /// <param name="value">The object to cast.</param>
     /// <returns>The cast value, or <see langword="null" /> for null input if the result type allows it.</returns>
     /// <exception cref="InvalidCastException">
-    /// The runtime type does not support the cast.
-    /// </exception>
-    /// <exception cref="NullReferenceException">
-    /// A non-nullable value type cannot hold the null input.
+    /// The runtime type does not support the cast, or a non-nullable value type cannot hold the null input.
     /// </exception>
     public static TResult? To<TResult>(this object? value)
     {
@@ -369,7 +366,7 @@ public static class MonadExtensions
         {
             return (TResult?) value;
         }
-        catch (InvalidCastException ex)
+        catch (Exception ex) when (ex is InvalidCastException or NullReferenceException)
         {
             string message = FormatErrorMessage<TResult>(value);
 

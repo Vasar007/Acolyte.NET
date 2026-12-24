@@ -11,6 +11,8 @@ so that MinVer can determine the package version.
 
 Run these commands from the repository root. The [build properties][properties]
 define the target framework for the libraries and tests.
+The restore also downloads the last release, because the pack step compares the public API with it.
+To build offline, add `-p:EnablePackageValidation=false` to each command.
 
 ```shell
 dotnet restore Acolyte.NET/Acolyte.NET.sln -p:NuGetAuditMode=all

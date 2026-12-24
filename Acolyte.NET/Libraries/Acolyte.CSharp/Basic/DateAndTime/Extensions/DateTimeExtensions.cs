@@ -113,10 +113,10 @@ public static class DateTimeExtensions
     /// </summary>
     /// <param name="dateTime1">The first date and time.</param>
     /// <param name="dateTime2">The second date and time.</param>
-    /// <returns>A date and time with the greater tick count and an unspecified kind.</returns>
+    /// <returns>The value with the greater tick count and its kind, or the first value for equal tick counts.</returns>
     public static DateTime Max(DateTime dateTime1, DateTime dateTime2)
     {
-        return new DateTime(Math.Max(dateTime1.Ticks, dateTime2.Ticks));
+        return dateTime1.Ticks >= dateTime2.Ticks ? dateTime1 : dateTime2;
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public static class DateTimeExtensions
     /// </summary>
     /// <param name="dateTime1">The first date and time.</param>
     /// <param name="dateTime2">The second date and time.</param>
-    /// <returns>The only value, the later tick count with an unspecified kind, or <see langword="null" /> if both values are absent.</returns>
+    /// <returns>The only value, the value with the greater tick count, or <see langword="null" /> if both values are absent.</returns>
     public static DateTime? Max(DateTime? dateTime1, DateTime? dateTime2)
     {
         if (dateTime1 == null && dateTime2 == null)

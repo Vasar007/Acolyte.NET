@@ -26,11 +26,11 @@ public static class MathHelper
     /// </summary>
     /// <param name="current">The quantity to express.</param>
     /// <param name="total">The reference quantity.</param>
-    /// <returns>The approximate percentage after double-precision arithmetic and truncation toward zero, or zero for a nonpositive total.</returns>
+    /// <returns>The percentage truncated toward zero and limited to the range of <see cref="long" />, or zero unless the total is positive.</returns>
     public static long Percent(long current, long total)
     {
         return total > 0
-            ? (long) (current * 100.0 / total)
+            ? long.CreateSaturating((Int128) current * 100 / total)
             : 0;
     }
 
@@ -111,10 +111,10 @@ public static class MathHelper
     }
 
     /// <summary>
-    /// Rounds the base-ten logarithm up to the next integer.
+    /// Counts the decimal digits of an integer.
     /// </summary>
     /// <param name="value">A nonnegative integer.</param>
-    /// <returns>Zero for zero or one. For a power of ten, the result is its exponent.</returns>
+    /// <returns>The number of digits. Zero has one digit.</returns>
     /// <exception cref="NotImplementedException"><paramref name="value"/> is negative.</exception>
     public static int NumberOfDigits(int value)
     {
@@ -126,10 +126,13 @@ public static class MathHelper
             );
         }
 
-        if (value == 0) return 0;
+        int numberOfDigits = 1;
+        while (value >= 10)
+        {
+            value /= 10;
+            ++numberOfDigits;
+        }
 
-        double logOfMax = Math.Log10(value);
-        int numberOfDigits = Convert.ToInt32(Math.Ceiling(logOfMax));
         return numberOfDigits;
     }
 
@@ -137,17 +140,17 @@ public static class MathHelper
     /// Converts a floating-point number to a decimal with special handling for NaN and extreme values.
     /// </summary>
     /// <param name="number">The number to convert.</param>
-    /// <returns>The converted number, zero for NaN or the nearest bound for values beyond the converted decimal limits.</returns>
-    /// <exception cref="OverflowException">The rounded floating-point boundary does not fit in a decimal.</exception>
+    /// <returns>The converted number, zero for NaN or the nearest bound for values beyond the decimal limits.</returns>
     public static decimal ToDecimalSafe(double number)
     {
         if (double.IsNaN(number))
             return 0.0M;
 
-        if (number < (double) decimal.MinValue)
+        // The conversion rounds both bounds away from zero, so they do not fit in a decimal.
+        if (number <= (double) decimal.MinValue)
             return decimal.MinValue;
 
-        if (number > (double) decimal.MaxValue)
+        if (number >= (double) decimal.MaxValue)
             return decimal.MaxValue;
 
         return (decimal) number;
@@ -170,49 +173,49 @@ public static class MathHelper
     }
 
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
-    /// <returns><see langword="true"/> for a power of two. The minimum value also has one set bit, but it gives <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
     public static bool IsPowerOf2(sbyte value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
-    /// <returns><see langword="true"/> for a power of two. The minimum value also has one set bit, but it gives <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
     public static bool IsPowerOf2(short value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
-    /// <returns><see langword="true"/> for a power of two or the minimum signed value in unchecked arithmetic.</returns>
-    public static bool IsPowerOf2(int value) => value != 0 && ((value - 1) & value) == 0;
+    /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
+    public static bool IsPowerOf2(int value) => int.IsPow2(value);
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
-    /// <returns><see langword="true"/> for a power of two or the minimum signed value in unchecked arithmetic.</returns>
-    public static bool IsPowerOf2(long value) => value != 0 && ((value - 1) & value) == 0;
+    /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
+    public static bool IsPowerOf2(long value) => long.IsPow2(value);
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
     public static bool IsPowerOf2(byte value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
     public static bool IsPowerOf2(ushort value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
     public static bool IsPowerOf2(uint value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
-    /// Tests whether a nonzero integer has one set bit.
+    /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>

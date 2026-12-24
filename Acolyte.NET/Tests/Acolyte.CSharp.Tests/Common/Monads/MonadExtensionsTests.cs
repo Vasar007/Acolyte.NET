@@ -66,4 +66,14 @@ public sealed class MonadExtensionsTests
             "condition", () => 3.ApplyIf((Func<int, bool>) null!, value => value.ToString(), "none")
         );
     }
+
+    [Fact]
+    public void To_NullForAValueType_ReportsTheFailedCast()
+    {
+        var error = Assert.Throws<InvalidCastException>(() => ((object?) null).To<int>());
+
+        Assert.Contains("Int32", error.Message);
+        Assert.Null(((object?) null).To<int?>());
+        Assert.Null(((object?) null).To<string>());
+    }
 }
