@@ -12,18 +12,15 @@ public static class CastTo<TTarget>
 {
     private static class Cache<TSourceInternal>
     {
-        public static readonly Func<TSourceInternal, TTarget> UncheckedCaster = ConvertUnchecked();
-        public static readonly Func<TSourceInternal, TTarget> CheckedCaster = ConvertChecked();
+        // A static initializer would hide the reason of a failure in a TypeInitializationException.
+        private static Func<TSourceInternal, TTarget>? _uncheckedCaster;
+        private static Func<TSourceInternal, TTarget>? _checkedCaster;
 
-        private static Func<TSourceInternal, TTarget> ConvertUnchecked()
-        {
-            return ConvertInternal(Expression.Convert);
-        }
+        public static Func<TSourceInternal, TTarget> UncheckedCaster =>
+            _uncheckedCaster ??= ConvertInternal(Expression.Convert);
 
-        private static Func<TSourceInternal, TTarget> ConvertChecked()
-        {
-            return ConvertInternal(Expression.ConvertChecked);
-        }
+        public static Func<TSourceInternal, TTarget> CheckedCaster =>
+            _checkedCaster ??= ConvertInternal(Expression.ConvertChecked);
 
         private static Func<TSourceInternal, TTarget> ConvertInternal(
             Func<Expression, Type, UnaryExpression> conversionBodyFactory)
