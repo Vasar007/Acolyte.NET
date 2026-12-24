@@ -171,6 +171,25 @@ public static class ConcurrentDictionaryExtensions
         dictionary.ThrowIfNull();
         addValueFactory.ThrowIfNull();
 
+        // Most calls find an existing key. For them, a delegate for the new value is not necessary.
+        if (dictionary.TryGetValue(key, out TValue? existing))
+        {
+            value = existing;
+            return existing is null;
+        }
+
+        return AddOrGet(dictionary, key, addValueFactory, allowNullValues, out value);
+    }
+
+    private static bool AddOrGet<TKey, TValue>(
+        ConcurrentDictionary<TKey, TValue> dictionary,
+        TKey key,
+        Func<TKey, TValue?> addValueFactory,
+        bool allowNullValues,
+        [MaybeNullWhen(false)] out TValue value)
+        where TKey : notnull
+        where TValue : class?
+    {
         TValue? createdValue = default;
         Func<TKey, TValue?> valueFactory = k =>
         {
@@ -250,8 +269,11 @@ public static class ConcurrentDictionaryExtensions
     {
         dictionary.ThrowIfNull();
 
-        var factory = new AddFactory<TKey, TArg, TValue>(valueFactory, arg);
-        return dictionary.GetOrAdd(key, factory.Produce);
+        return dictionary.GetOrAdd(
+            key,
+            static (newKey, state) => state.valueFactory(newKey, state.arg),
+            (valueFactory, arg)
+        );
     }
 
     /// <summary>
@@ -283,43 +305,10 @@ public static class ConcurrentDictionaryExtensions
     {
         dictionary.ThrowIfNull();
 
-        var factory = new AddFactory<TKey, TArg1, TArg2, TValue>(valueFactory, arg1, arg2);
-        return dictionary.GetOrAdd(key, factory.Produce);
-    }
-
-    private sealed class AddFactory<TKey, TArg, TValue>
-    {
-        private readonly Func<TKey, TArg, TValue> _valueFactory;
-        private readonly TArg _arg;
-
-        public AddFactory(Func<TKey, TArg, TValue> valueFactory, TArg arg)
-        {
-            _valueFactory = valueFactory;
-            _arg = arg;
-        }
-
-        public TValue Produce(TKey key)
-        {
-            return _valueFactory(key, _arg);
-        }
-    }
-
-    private sealed class AddFactory<TKey, TArg1, TArg2, TValue>
-    {
-        private readonly Func<TKey, TArg1, TArg2, TValue> _valueFactory;
-        private readonly TArg1 _arg1;
-        private readonly TArg2 _arg2;
-
-        public AddFactory(Func<TKey, TArg1, TArg2, TValue> valueFactory, TArg1 arg1, TArg2 arg2)
-        {
-            _valueFactory = valueFactory;
-            _arg1 = arg1;
-            _arg2 = arg2;
-        }
-
-        public TValue Produce(TKey key)
-        {
-            return _valueFactory(key, _arg1, _arg2);
-        }
+        return dictionary.GetOrAdd(
+            key,
+            static (newKey, state) => state.valueFactory(newKey, state.arg1, state.arg2),
+            (valueFactory, arg1, arg2)
+        );
     }
 }
