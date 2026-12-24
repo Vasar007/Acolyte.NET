@@ -241,12 +241,14 @@ public sealed class ConcurrentHashSetTests
     }
 
     [Fact]
-    public void Operation_OfAnEmptySet_DoesNotCopyTheOtherSet()
+    public void Operation_WithAKnownResult_DoesNotCopyTheOtherSet()
     {
-        // Arrange.
+        // Arrange. An empty set or the number of items decides each result.
         const int limit = 1_000;
         var empty = new ConcurrentHashSet<int>();
         var large = new ConcurrentHashSet<int>(Enumerable.Range(0, 10_000));
+        var equal = new ConcurrentHashSet<int>(large);
+        var larger = new ConcurrentHashSet<int>(Enumerable.Range(0, 10_001));
         Func<bool>[] operations =
         [
             () => !empty.Overlaps(large),
@@ -254,6 +256,9 @@ public sealed class ConcurrentHashSetTests
             () => empty.IsProperSubsetOf(large),
             () => !empty.IsProperSupersetOf(large),
             () => !empty.SetEquals(large),
+            () => !equal.IsProperSubsetOf(large),
+            () => !larger.IsSubsetOf(large),
+            () => !larger.SetEquals(large),
             () =>
             {
                 empty.ExceptWith(large);
