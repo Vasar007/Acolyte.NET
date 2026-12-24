@@ -184,6 +184,41 @@ public sealed class ConcurrentHashSetTests
     }
 
     [Fact]
+    public void Operation_OfAnEmptySet_DoesNotCopyTheOtherSet()
+    {
+        // Arrange.
+        const int limit = 1_000;
+        var empty = new ConcurrentHashSet<int>();
+        var large = new ConcurrentHashSet<int>(Enumerable.Range(0, 10_000));
+        Func<bool>[] operations =
+        [
+            () => !empty.Overlaps(large),
+            () => empty.IsSubsetOf(large),
+            () => empty.IsProperSubsetOf(large),
+            () => !empty.IsProperSupersetOf(large),
+            () => !empty.SetEquals(large),
+            () =>
+            {
+                empty.ExceptWith(large);
+                empty.IntersectWith(large);
+                return empty.Count == 0;
+            }
+        ];
+
+        foreach (var operation in operations)
+        {
+            // Act. The first call can allocate for its compilation.
+            Assert.True(operation());
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            operation();
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            // Assert.
+            Assert.InRange(allocated, 0, limit);
+        }
+    }
+
+    [Fact]
     public void AddRange_Null_IsRejected()
     {
         var set = new ConcurrentHashSet<int>();
