@@ -13,6 +13,27 @@ namespace Acolyte.Tests.Linq.ToSingleString;
 
 public sealed partial class ToSingleStringTests
 {
+    #region Empty Text
+
+    [Fact]
+    public void ToSingleString_ForElementsWithEmptyText_ShouldNotReturnEmptyCollectionMessage()
+    {
+        // Arrange.
+        const string message = "Collection is empty";
+        string?[] missingValue = { null };
+        string[] emptyValue = { string.Empty };
+        string[] emptyValues = { string.Empty, string.Empty };
+
+        // Act & Assert.
+        Assert.Equal(string.Empty, missingValue.ToSingleString(message));
+        Assert.Equal(string.Empty, emptyValue.ToSingleString(message, ", ", value => value));
+        Assert.Equal(string.Empty, emptyValues.ToSingleString(message, string.Empty, value => value));
+        Assert.Equal(", ", emptyValues.ToSingleString(message, ", ", value => value));
+        Assert.Equal(message, Array.Empty<string>().ToSingleString(message, ", ", value => value));
+    }
+
+    #endregion
+
     #region Null Values
 
     [Fact]
