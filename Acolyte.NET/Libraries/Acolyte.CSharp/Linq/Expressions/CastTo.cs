@@ -10,28 +10,40 @@ namespace Acolyte.Linq.Expressions;
 /// <typeparam name="TTarget">The target type.</typeparam>
 public static class CastTo<TTarget>
 {
-    private static class Cache<TSourceInternal>
+    // Optimized code reads a static read-only field as a constant.
+    // Without a conversion, the field is null, and each call compiles again to throw the documented exception.
+    private static class UncheckedCache<TSource>
     {
-        // A static initializer would hide the reason of a failure in a TypeInitializationException.
-        private static Func<TSourceInternal, TTarget>? _uncheckedCaster;
-        private static Func<TSourceInternal, TTarget>? _checkedCaster;
+        public static readonly Func<TSource, TTarget>? Caster = CompileOrNull<TSource>(Expression.Convert);
+    }
 
-        public static Func<TSourceInternal, TTarget> UncheckedCaster =>
-            _uncheckedCaster ??= ConvertInternal(Expression.Convert);
+    private static class CheckedCache<TSource>
+    {
+        public static readonly Func<TSource, TTarget>? Caster = CompileOrNull<TSource>(Expression.ConvertChecked);
+    }
 
-        public static Func<TSourceInternal, TTarget> CheckedCaster =>
-            _checkedCaster ??= ConvertInternal(Expression.ConvertChecked);
-
-        private static Func<TSourceInternal, TTarget> ConvertInternal(
-            Func<Expression, Type, UnaryExpression> conversionBodyFactory)
+    private static Func<TSource, TTarget>? CompileOrNull<TSource>(
+        Func<Expression, Type, UnaryExpression> conversionBodyFactory)
+    {
+        try
         {
-            var parameter = Expression.Parameter(typeof(TSourceInternal));
-            var conversionBody = conversionBodyFactory(parameter, typeof(TTarget));
-
-            return Expression
-                .Lambda<Func<TSourceInternal, TTarget>>(conversionBody, parameter)
-                .Compile();
+            return Compile<TSource>(conversionBodyFactory);
         }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static Func<TSource, TTarget> Compile<TSource>(
+        Func<Expression, Type, UnaryExpression> conversionBodyFactory)
+    {
+        var parameter = Expression.Parameter(typeof(TSource));
+        var conversionBody = conversionBodyFactory(parameter, typeof(TTarget));
+
+        return Expression
+            .Lambda<Func<TSource, TTarget>>(conversionBody, parameter)
+            .Compile();
     }
 
     /// <summary>
@@ -54,7 +66,9 @@ public static class CastTo<TTarget>
     {
         source.ThrowIfNullValue(assertOnPureValueTypes: false);
 
-        return Cache<TSource>.UncheckedCaster(source);
+        var caster = UncheckedCache<TSource>.Caster ?? Compile<TSource>(Expression.Convert);
+
+        return caster(source);
     }
 
     /// <summary>
@@ -81,6 +95,8 @@ public static class CastTo<TTarget>
     {
         source.ThrowIfNullValue(assertOnPureValueTypes: false);
 
-        return Cache<TSource>.CheckedCaster(source);
+        var caster = CheckedCache<TSource>.Caster ?? Compile<TSource>(Expression.ConvertChecked);
+
+        return caster(source);
     }
 }
