@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Acolyte.Assertions;
@@ -19,6 +18,12 @@ public static partial class EnumerableExtensions
     /// every item in <paramref name="source" /> safe. You can unwrap results and process it.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -49,16 +54,15 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source, Action<TSource> action,
         CancellationToken cancellationToken = default)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
+        source.ThrowIfNull();
         action.ThrowIfNull();
 
-        var results = source.Select(
-            item => ForEachAsyncOperator.PerformActionWithCancellation(
+        return ParallelLoopOperator.RunSafeAsync(
+            source,
+            (item, _) => ForEachAsyncOperator.PerformActionWithCancellation(
                 item, action, cancellationToken
             )
         );
-
-        return TaskHelper.WhenAllResultsOrExceptions(results);
     }
 
     /// <summary>
@@ -68,6 +72,12 @@ public static partial class EnumerableExtensions
     /// every item in <paramref name="source" /> safe. You can unwrap results and process it.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -100,15 +110,14 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source, Action<TSource, int> action,
         CancellationToken cancellationToken = default)
     {
-        // Null check for "source" parameter is provided by "Enumerable.Select" method.
+        source.ThrowIfNull();
         action.ThrowIfNull();
 
-        var results = source.Select(
+        return ParallelLoopOperator.RunSafeAsync(
+            source,
             (item, index) => ForEachAsyncOperator.PerformActionWithCancellation(
                 item, index, action, cancellationToken
             )
         );
-
-        return TaskHelper.WhenAllResultsOrExceptions(results);
     }
 }

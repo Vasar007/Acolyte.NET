@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Acolyte.Assertions;
@@ -19,6 +18,12 @@ public static partial class AsyncEnumerableExtensions
     /// every item in <paramref name="source" /> safe. You can unwrap results and process it.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -45,25 +50,20 @@ public static partial class AsyncEnumerableExtensions
     /// The <see cref="CancellationTokenSource" /> associated with
     /// <paramref name="cancellationToken" /> was disposed.
     /// </exception>
-    public static async Task<Result<NoneResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource>(
+    public static Task<Result<NoneResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource>(
         this IAsyncEnumerable<TSource> source, Func<TSource, CancellationToken, Task> function,
         CancellationToken cancellationToken = default)
     {
         source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = new List<Task>();
-        await foreach (TSource item in source.WithCancellation(cancellationToken)
-            .ConfigureAwait(false))
-        {
-            var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
+        return ParallelLoopOperator.RunSafeAsync(
+            source,
+            (item, _) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                 item, function, cancellationToken
-            );
-            results.Add(task);
-        }
-
-        return await TaskHelper.WhenAllResultsOrExceptions(results)
-            .ConfigureAwait(false);
+            ),
+            cancellationToken
+        );
     }
 
     /// <summary>
@@ -73,6 +73,12 @@ public static partial class AsyncEnumerableExtensions
     /// every item in <paramref name="source" /> safe. You can unwrap results and process it.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -101,7 +107,7 @@ public static partial class AsyncEnumerableExtensions
     /// The <see cref="CancellationTokenSource" /> associated with
     /// <paramref name="cancellationToken" /> was disposed.
     /// </exception>
-    public static async Task<Result<NoneResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource>(
+    public static Task<Result<NoneResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource>(
         this IAsyncEnumerable<TSource> source,
         Func<TSource, int, CancellationToken, Task> function,
         CancellationToken cancellationToken = default)
@@ -109,20 +115,13 @@ public static partial class AsyncEnumerableExtensions
         source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = new List<Task>();
-        int index = 0;
-        await foreach (TSource item in source.WithCancellation(cancellationToken)
-            .ConfigureAwait(false))
-        {
-            var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
+        return ParallelLoopOperator.RunSafeAsync(
+            source,
+            (item, index) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                 item, index, function, cancellationToken
-            );
-            ++index;
-            results.Add(task);
-        }
-
-        return await TaskHelper.WhenAllResultsOrExceptions(results)
-            .ConfigureAwait(false);
+            ),
+            cancellationToken
+        );
     }
 
     /// <summary>
@@ -132,6 +131,12 @@ public static partial class AsyncEnumerableExtensions
     /// every item in <paramref name="source" /> safe. You can unwrap results and process it.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -161,7 +166,7 @@ public static partial class AsyncEnumerableExtensions
     /// The <see cref="CancellationTokenSource" /> associated with
     /// <paramref name="cancellationToken" /> was disposed.
     /// </exception>
-    public static async Task<Result<TResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource, TResult>(
+    public static Task<Result<TResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource, TResult>(
         this IAsyncEnumerable<TSource> source,
         Func<TSource, CancellationToken, Task<TResult>> function,
         CancellationToken cancellationToken = default)
@@ -169,18 +174,13 @@ public static partial class AsyncEnumerableExtensions
         source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = new List<Task<TResult>>();
-        await foreach (TSource item in source.WithCancellation(cancellationToken)
-            .ConfigureAwait(false))
-        {
-            var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
+        return ParallelLoopOperator.RunSafeAsync(
+            source,
+            (item, _) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                 item, function, cancellationToken
-            );
-            results.Add(task);
-        }
-
-        return await TaskHelper.WhenAllResultsOrExceptions(results)
-            .ConfigureAwait(false);
+            ),
+            cancellationToken
+        );
     }
 
     /// <summary>
@@ -190,6 +190,12 @@ public static partial class AsyncEnumerableExtensions
     /// every item in <paramref name="source" /> safe. You can unwrap results and process it.
     /// A cancellation token allows the work to be canceled.
     /// </summary>
+    /// <remarks>
+    /// If the source fails, the loop starts no more callbacks and waits for the running ones.
+    /// The returned task then fails with the exception of the source.
+    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// A callback that never ends keeps the loop running.
+    /// </remarks>
     /// <typeparam name="TSource">
     /// The type of the elements of <paramref name="source" />.
     /// </typeparam>
@@ -221,7 +227,7 @@ public static partial class AsyncEnumerableExtensions
     /// The <see cref="CancellationTokenSource" /> associated with
     /// <paramref name="cancellationToken" /> was disposed.
     /// </exception>
-    public static async Task<Result<TResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource, TResult>(
+    public static Task<Result<TResult, Exception>[]> SafeParallelForEachAwaitWithCancellationAsync<TSource, TResult>(
         this IAsyncEnumerable<TSource> source,
         Func<TSource, int, CancellationToken, Task<TResult>> function,
         CancellationToken cancellationToken = default)
@@ -229,19 +235,12 @@ public static partial class AsyncEnumerableExtensions
         source.ThrowIfNull();
         function.ThrowIfNull();
 
-        var results = new List<Task<TResult>>();
-        int index = 0;
-        await foreach (TSource item in source.WithCancellation(cancellationToken)
-            .ConfigureAwait(false))
-        {
-            var task = ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
+        return ParallelLoopOperator.RunSafeAsync(
+            source,
+            (item, index) => ForEachAwaitWithCancallationAsyncOperator.PerformFuncWithCancellation(
                 item, index, function, cancellationToken
-            );
-            ++index;
-            results.Add(task);
-        }
-
-        return await TaskHelper.WhenAllResultsOrExceptions(results)
-            .ConfigureAwait(false);
+            ),
+            cancellationToken
+        );
     }
 }
