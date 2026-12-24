@@ -18,16 +18,24 @@ The public API keeps all its members. These calls give another result, because t
 | --- | --- | --- |
 | `XDocumentParser` with `float`, `double` or `decimal` | The culture of the computer. `1.5` was 15 with German settings | The format of the XML standard. `1,5` throws `FormatException` |
 | `XDocumentParser` with another type | The culture of the computer | The invariant culture |
-| `MathHelper.NumberOfDigits` | 0 for 1, 1 for 10, 2 for 100 | 1, 2 and 3 |
+| `MathHelper.NumberOfDigits` | 0 for 0 and 1, 1 for 10, 2 for 100 | 1, 2 and 3 |
 | `MathHelper.Percent` for `long` | Approximate for large values | Exact |
+| `MathHelper.Percent` for very large `float` and `double` | Infinity | The percentage |
 | `MathHelper.ToDecimalSafe` at the limits | `OverflowException` | The limit |
 | `MathHelper.IsPowerOf2` for `int.MinValue` and `long.MinValue` | `true` | `false` |
 | `IsEqual` for two equal infinities | `false` | `true` for a positive tolerance |
 | `DateTimeExtensions.Max` | A date without its kind | The larger date with its kind |
 | `value.To<int>()` for null | `NullReferenceException` | `InvalidCastException` |
-| `IsAddedNotGotten` for an existing null or a shared object | `true` | `true` only if this call stored the value |
-| Dictionary helpers and `AddRange` with a null argument | Sometimes no exception, sometimes `NullReferenceException` | Always `ArgumentNullException` |
+| `IsAddedNotGotten` for an existing null, or if two calls create the same object | `true` for each call | `true` only for the call that stored the value |
+| `TryGetKey`, `TryGetValue`, `GetOrAdd`, `GetOrAddKey` and `GetOrAddValue` with a null function, `ConcurrentHashSet.AddRange` with a null sequence | No exception or `NullReferenceException` | `ArgumentNullException` |
+| `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
 | Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
+| `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |
+| `PositiveReverse` | The highest byte of some numbers was missing | All bytes |
+| `RangeFactory.StartsWith` with a zero count at the smallest value | `ArgumentOutOfRangeException` | An empty range |
+| `ToSingleString` for items with empty text | The text for an empty collection | The empty text |
+| Flag helpers for a small signed enum with the sign bit | The sign bit was no flag | The sign bit is a flag |
+| `TrimMilliseconds`, `RoundUp` and `RoundDown` in the hour that occurs twice in autumn | One hour too late in UTC | The same pass of the hour |
 | `EnumHelper.GetValues` | A new list for each call | One shared list that you cannot change |
 
 If you add one to `NumberOfDigits`, remove the correction.
@@ -36,7 +44,12 @@ For a localized XML value, read the text and parse it: `double.Parse(XDocumentPa
 The parallel loops now wait for the callbacks that already run.
 
 - If the source fails, the returned task fails after the last running callback. A call with a synchronous source no longer throws this exception itself.
-- After a cancellation, the loops stop reading the source. The `Safe` loops still read it to its end, because they return one result for each item.
+- After a cancellation, the loops stop reading the source. With an already canceled token, a loop over an empty source is now canceled too.
+  The `Safe` loops still read the source, because they return one result for each item.
+- For an asynchronous source, a null argument now throws from the call and not from the returned task.
+
+Two threads can now join two `ConcurrentHashSet` objects in both directions without a deadlock.
+The cleanup helpers release each resource once and leave values of other owners alone.
 
 For a type with both disposal interfaces, use the new [`DisposeSafeAsync`][disposal].
 

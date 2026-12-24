@@ -7,11 +7,11 @@ A trimmed application can lose these members. Acolyte.NET has no trim annotation
 | --- | --- | --- |
 | `EnumeratePublicInstanceProperties`, `EnumeratePublicInstanceFields` | Some members are missing | Some members are missing |
 | `RequireStaticProperty`, `RequireStaticMethod` | `ArgumentException` for a removed member | `ArgumentException` for a removed member |
-| `XmlHelper` | Works for the tested record | Fails, because `XmlSerializer` generates code |
-| `CastTo.FromChecked`, `ObjectCaster.CastChecked` | A type with its own checked operator loses data without an exception | Not tested |
+| `XmlHelper` | Works for the tested record | Fails if the members of the type are missing |
+| `CastTo.FromChecked`, `ObjectCaster.CastChecked` | A type with its own checked operator loses data without an exception | `InvalidOperationException` for `Int128`, `Half` and other types with operators |
 
 `CastTo` and `ObjectCaster` handle the numbers of .NET, for example `int`, `Int128` and `Half`, correctly in a trimmed application.
-For your own type, keep the operator.
+For your own type in a trimmed application, keep the operator.
 
 ```csharp
 using System.Diagnostics.CodeAnalysis;

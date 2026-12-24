@@ -16,7 +16,7 @@ Use `await stream.DisposeSafeAsync()`. For synchronous disposal, use `((IDisposa
 
 ## Threads
 
-- Await the asynchronous calls. If you block the thread of a user interface during a sequence, the call never ends.
+- Await the asynchronous calls. If you block the thread of a user interface during a sequence, the call can wait forever.
   Between two resources, it returns to this thread, because the next resource can belong to it.
 - The base classes, such as `Disposable`, run the cleanup once for calls one after the other.
   Two calls at the same time can run it twice. If several threads can dispose an object, use a lock.
