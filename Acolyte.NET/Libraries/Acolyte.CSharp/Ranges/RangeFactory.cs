@@ -24,6 +24,10 @@ public static partial class RangeFactory
         count.ThrowIfNegative();
 
         var castedStart = (long) start;
+
+        // An empty sequence has no final index.
+        if (count == 0) yield break;
+
         long max = castedStart + count - 1;
         max.ThrowIfValueIsOutOfRange(nameof(count), int.MinValue, int.MaxValue);
 
@@ -61,6 +65,10 @@ public static partial class RangeFactory
         count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
+
+        // An empty sequence has no final index.
+        if (count == 0) yield break;
+
         BigInteger max = castedStart + count - 1;
         max.ThrowIfValueIsOutOfRange(nameof(count), long.MinValue, long.MaxValue);
 
@@ -99,6 +107,10 @@ public static partial class RangeFactory
         count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
+
+        // An empty sequence has no final index.
+        if (count == 0) yield break;
+
         BigInteger max = castedStart + count - 1;
         max.ThrowIfValueIsOutOfRange(
             nameof(count), (BigInteger) float.MinValue, (BigInteger) float.MaxValue
@@ -146,6 +158,10 @@ public static partial class RangeFactory
         count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
+
+        // An empty sequence has no final index.
+        if (count == 0) yield break;
+
         BigInteger max = castedStart + count - 1;
         max.ThrowIfValueIsOutOfRange(
             nameof(count), (BigInteger) double.MinValue, (BigInteger) double.MaxValue
@@ -191,6 +207,10 @@ public static partial class RangeFactory
         count.ThrowIfNegative();
 
         var castedStart = new BigInteger(start);
+
+        // An empty sequence has no final index.
+        if (count == 0) yield break;
+
         BigInteger max = castedStart + count - 1;
         max.ThrowIfValueIsOutOfRange(
             nameof(count), (BigInteger) decimal.MinValue, (BigInteger) decimal.MaxValue

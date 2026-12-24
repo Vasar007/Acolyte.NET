@@ -36,6 +36,26 @@ public sealed class RangeFactoryTests
     }
 
     [Fact]
+    public void StartsWith_ZeroCountAtTheLowerBound_ReturnsNoElements()
+    {
+        Assert.Empty(RangeFactory.StartsWith(int.MinValue, 0));
+        Assert.Empty(RangeFactory.StartsWith(long.MinValue, 0));
+        Assert.Empty(RangeFactory.StartsWith(float.MinValue, 0));
+        Assert.Empty(RangeFactory.StartsWith(double.MinValue, 0));
+        Assert.Empty(RangeFactory.StartsWith(decimal.MinValue, 0));
+        Assert.Equal(new[] { int.MinValue }, RangeFactory.StartsWith(int.MinValue, 1));
+    }
+
+    [Fact]
+    public void StartsWith_FinalIndexAboveTheUpperBound_ReportsCount()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>("count", () => RangeFactory.StartsWith(int.MaxValue, 2).ToArray());
+        Assert.Equal(new[] { int.MaxValue }, RangeFactory.StartsWith(int.MaxValue, 1));
+        // An invalid start has no valid empty range either.
+        Assert.Throws<OverflowException>(() => RangeFactory.StartsWith(double.NaN, 0).ToArray());
+    }
+
+    [Fact]
     public void For_Int32_ShouldStopAtMaxValue()
     {
         // Arrange.
