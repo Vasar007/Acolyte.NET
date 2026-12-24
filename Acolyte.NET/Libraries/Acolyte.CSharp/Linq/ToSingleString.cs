@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Runtime.CompilerServices;
 using Acolyte.Assertions;
 using Acolyte.Common;
 using Acolyte.Functions;
@@ -22,10 +22,11 @@ public static partial class EnumerableExtensions
     /// </returns>
     public static string ToSingleString<TSource>(this IEnumerable<TSource>? source)
     {
-        return source.ToSingleString(
+        return JoinItems(
+            source,
             emptyCollectionMessage: Strings.DefaultEmptyCollectionMessage,
             separator: Strings.DefaultItemSeparator,
-            selector: item => ToStingFunction<TSource>.WithSingleQuotes(item)
+            selector: null
         );
     }
 
@@ -47,10 +48,11 @@ public static partial class EnumerableExtensions
     public static string ToSingleString<TSource>(this IEnumerable<TSource>? source,
         string? emptyCollectionMessage)
     {
-        return source.ToSingleString(
+        return JoinItems(
+            source,
             emptyCollectionMessage: emptyCollectionMessage,
             separator: Strings.DefaultItemSeparator,
-            selector: item => ToStingFunction<TSource>.WithSingleQuotes(item)
+            selector: null
         );
     }
 
@@ -76,10 +78,11 @@ public static partial class EnumerableExtensions
     public static string ToSingleString<TSource>(this IEnumerable<TSource>? source,
         string? emptyCollectionMessage, string? separator)
     {
-        return source.ToSingleString(
+        return JoinItems(
+            source,
             emptyCollectionMessage: emptyCollectionMessage,
             separator: separator,
-            selector: item => ToStingFunction<TSource>.WithSingleQuotes(item)
+            selector: null
         );
     }
 
@@ -169,24 +172,52 @@ public static partial class EnumerableExtensions
     {
         selector.ThrowIfNull();
 
-        if (source is null)
+        return JoinItems(source, emptyCollectionMessage, separator, selector);
+    }
+
+    private static string JoinItems<TSource>(IEnumerable<TSource>? source,
+        string? emptyCollectionMessage, string? separator, Func<TSource, string>? selector)
+    {
+        using IEnumerator<TSource>? items = source?.GetEnumerator();
+        if (items is null || !items.MoveNext())
         {
             return emptyCollectionMessage ?? Strings.DefaultEmptyCollectionMessage;
         }
 
-        // The text of existing elements can also be empty, so the length of the result proves nothing.
-        bool hasElements = false;
-        IEnumerable<string> transformedSource = source.Select(
-            item =>
-            {
-                hasElements = true;
-                return selector(item);
-            }
-        );
-        string singleString = string.Join(separator, transformedSource);
+        string? firstText = selector is null
+            ? ToStingFunction<TSource>.WithSingleQuotes(items.Current)
+            : selector(items.Current);
+        if (!items.MoveNext()) return firstText ?? string.Empty;
 
-        return hasElements
-            ? singleString
-            : emptyCollectionMessage ?? Strings.DefaultEmptyCollectionMessage;
+        // The handler collects the text in a pooled buffer.
+        // The quotes go there directly, without one more string for each item.
+        var text = new DefaultInterpolatedStringHandler(literalLength: 0, formattedCount: 0);
+        separator ??= string.Empty;
+
+        text.AppendLiteral(firstText ?? string.Empty);
+        do
+        {
+            text.AppendLiteral(separator);
+            if (selector is null)
+            {
+                AppendQuoted(ref text, items.Current);
+            }
+            else
+            {
+                text.AppendLiteral(selector(items.Current) ?? string.Empty);
+            }
+        }
+        while (items.MoveNext());
+
+        return text.ToStringAndClear();
+    }
+
+    private static void AppendQuoted<TSource>(ref DefaultInterpolatedStringHandler text, TSource item)
+    {
+        if (item is null) return;
+
+        text.AppendLiteral("'");
+        text.AppendLiteral(item.ToString() ?? string.Empty);
+        text.AppendLiteral("'");
     }
 }
