@@ -21,7 +21,7 @@ public static partial class EnumerableExtensions
     /// <remarks>
     /// If the source fails, the loop starts no more callbacks and waits for the running ones.
     /// The returned task then fails with the exception of the source.
-    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// After a cancellation, the loop still reads the source, because each item needs a result. The source can stop itself.
     /// A callback that never ends keeps the loop running.
     /// </remarks>
     /// <typeparam name="TSource">
@@ -75,7 +75,7 @@ public static partial class EnumerableExtensions
     /// <remarks>
     /// If the source fails, the loop starts no more callbacks and waits for the running ones.
     /// The returned task then fails with the exception of the source.
-    /// After a cancellation, the loop still reads the source to its end, because each item needs a result.
+    /// After a cancellation, the loop still reads the source, because each item needs a result. The source can stop itself.
     /// A callback that never ends keeps the loop running.
     /// </remarks>
     /// <typeparam name="TSource">

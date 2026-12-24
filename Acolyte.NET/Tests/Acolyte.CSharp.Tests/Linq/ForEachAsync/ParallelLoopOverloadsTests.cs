@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -126,10 +127,17 @@ public sealed class ParallelLoopOverloadsTests
 
         // Act.
         var task = loop.RunAsync(CancellationToken.None);
-        await loop.FirstCall;
-        await Task.Delay(ShortWait);
-        bool endedEarly = task.IsCompleted;
-        release.SetResult();
+        bool endedEarly;
+        try
+        {
+            await loop.FirstCall.WaitAsync(LongWait);
+            await Task.Delay(ShortWait);
+            endedEarly = task.IsCompleted;
+        }
+        finally
+        {
+            release.SetResult();
+        }
 
         // Assert.
         Assert.False(endedEarly);
@@ -211,6 +219,35 @@ public sealed class ParallelLoopOverloadsTests
     }
 
     [Fact]
+    public async Task ParallelForEachAsync_SourceCannotStart_FailsTheReturnedTask()
+    {
+        var task = new BrokenSource().ParallelForEachAsync(_ => { });
+        var safeTask = new BrokenSource().SafeParallelForEachAsync(_ => { });
+
+        await Assert.ThrowsAsync<NotSupportedException>(() => task);
+        await Assert.ThrowsAsync<NotSupportedException>(() => safeTask);
+    }
+
+    [Fact]
+    public async Task ParallelForEachAsync_SourceAndCallbacksFail_KeepsAllFailuresInTheTask()
+    {
+        static IEnumerable<string> GetItems()
+        {
+            yield return "1";
+            yield return "2";
+            throw new FormatException("source");
+        }
+
+        var task = GetItems().ParallelForEachAsync(item => throw new FormatException(item));
+
+        await Assert.ThrowsAsync<FormatException>(() => task);
+
+        string[] messages = task.Exception!.InnerExceptions.Select(error => error.Message).ToArray();
+        Assert.Equal("source", messages[0]);
+        Assert.Equal(["1", "2"], messages[1..].Order());
+    }
+
+    [Fact]
     public async Task ParallelForEachAsync_TwoCallbacksFail_KeepsBothFailuresInTheTask()
     {
         var task = new[] { 1, 2 }.ParallelForEachAsync(item => throw new FormatException(item.ToString()));
@@ -230,6 +267,13 @@ public sealed class ParallelLoopOverloadsTests
 
         Assert.Empty(loop.Calls);
         Assert.True(result is null or Array { Length: 0 });
+    }
+
+    private sealed class BrokenSource : IEnumerable<int>
+    {
+        public IEnumerator<int> GetEnumerator() => throw new NotSupportedException();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     private sealed record Call(int Item, int? Index, CancellationToken? Token);
@@ -329,7 +373,7 @@ public sealed class ParallelLoopOverloadsTests
         {
             Calls.Enqueue(new Call(item, index, token));
             _firstCall.TrySetResult();
-            if (item == FirstItem) Release.Wait(LongWait);
+            if (item == FirstItem) Assert.True(Release.Wait(LongWait));
             return item - FirstItem == _failedIndex ? throw new FormatException() : $"r{item}";
         }
 
