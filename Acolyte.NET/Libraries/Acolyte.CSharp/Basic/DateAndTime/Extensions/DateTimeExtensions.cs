@@ -37,8 +37,8 @@ public static class DateTimeExtensions
     /// <returns>The truncated value with its original kind.</returns>
     public static DateTime TrimMilliseconds(this DateTime dt)
     {
-        long ticks = dt.Ticks - (dt.Ticks % TimeSpan.TicksPerSecond);
-        return new DateTime(ticks, dt.Kind);
+        // A new value from the ticks and the kind loses which pass of a repeated local hour it is.
+        return dt.AddTicks(-(dt.Ticks % TimeSpan.TicksPerSecond));
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public static class DateTimeExtensions
     public static DateTime RoundUp(this DateTime dt, TimeSpan d)
     {
         var delta = (d.Ticks - (dt.Ticks % d.Ticks)) % d.Ticks;
-        return new DateTime(dt.Ticks + delta, dt.Kind);
+        return dt.AddTicks(delta);
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public static class DateTimeExtensions
     public static DateTime RoundDown(this DateTime dt, TimeSpan d)
     {
         var delta = dt.Ticks % d.Ticks;
-        return new DateTime(dt.Ticks - delta, dt.Kind);
+        return dt.AddTicks(-delta);
     }
 
     /// <summary>

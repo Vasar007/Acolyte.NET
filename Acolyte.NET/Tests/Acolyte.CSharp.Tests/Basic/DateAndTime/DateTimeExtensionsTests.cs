@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using Acolyte.Basic.DateAndTime;
 using Xunit;
 
@@ -52,5 +53,39 @@ public sealed class DateTimeExtensionsTests
 
         Assert.Equal(Midnight.AddSeconds(59).Ticks, result.Ticks);
         Assert.Equal(kind, result.Kind);
+    }
+
+    [Fact]
+    public void Rounding_RepeatedLocalHour_KeepsTheSamePassOfTheHour()
+    {
+        // The end of daylight saving time repeats an hour. The two highest bits mark its first pass in local time.
+        const ulong firstPass = 0xC000_0000_0000_0000;
+        ulong second = (ulong) Midnight.Ticks | firstPass;
+        var time = Unsafe.BitCast<ulong, DateTime>(second + 1);
+        var interval = TimeSpan.FromSeconds(1);
+
+        Assert.Equal(DateTimeKind.Local, time.Kind);
+        Assert.Equal(second, Unsafe.BitCast<DateTime, ulong>(time.TrimMilliseconds()));
+        Assert.Equal(second, Unsafe.BitCast<DateTime, ulong>(DateTimeExtensions.GetDateTimeWithoutMilliseconds(time)));
+        Assert.Equal(second, Unsafe.BitCast<DateTime, ulong>(time.RoundDown(interval)));
+        Assert.Equal(second + (ulong) TimeSpan.TicksPerSecond, Unsafe.BitCast<DateTime, ulong>(time.RoundUp(interval)));
+    }
+
+    [Theory]
+    [InlineData(DateTimeKind.Utc)]
+    [InlineData(DateTimeKind.Local)]
+    [InlineData(DateTimeKind.Unspecified)]
+    public void Rounding_Boundary_ReturnsTheInput(DateTimeKind kind)
+    {
+        var time = DateTime.SpecifyKind(Midnight, kind);
+        var interval = TimeSpan.FromMinutes(15);
+
+        Assert.Equal(time, time.RoundUp(interval));
+        Assert.Equal(time, time.RoundDown(interval));
+        Assert.Equal(time + interval, (time + OneTick).RoundUp(interval));
+        Assert.Equal(time, (time + interval - OneTick).RoundDown(interval));
+        Assert.Equal(kind, (time + OneTick).RoundUp(interval).Kind);
+        Assert.Equal(kind, (time + OneTick).RoundDown(interval).Kind);
+        Assert.Throws<ArgumentOutOfRangeException>(() => DateTime.MaxValue.RoundUp(interval));
     }
 }
