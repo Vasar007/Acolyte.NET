@@ -11,9 +11,10 @@ namespace Acolyte.Collections.Concurrent;
 /// Represents a thread-safe set of values.
 /// </summary>
 /// <remarks>
-/// If the other operand of an operation is another <see cref="ConcurrentHashSet{T}" />, the operation copies it before
-/// it takes the lock of this set. The operation enumerates any other sequence under the lock. Such a sequence must not
-/// wait for a thread that uses this set.
+/// If the other operand of an operation is another <see cref="ConcurrentHashSet{T}" />, the operation reads both sets at
+/// one moment. Two threads can combine two sets in both directions. A callback of <see cref="RemoveWhere" /> already
+/// holds the lock of its set, so it must not combine this set with another one.
+/// The operation enumerates any other sequence under the lock. Such a sequence must not wait for a thread that uses this set.
 /// </remarks>
 /// <typeparam name="T">The type of elements in the set.</typeparam>
 public sealed class ConcurrentHashSet<T> :
@@ -261,7 +262,7 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSubsetOf(IEnumerable<T> other)
     {
-        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem);
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem, requiredSurplus: 1);
         try
         {
             return _set.IsProperSubsetOf(source);
@@ -303,7 +304,7 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsSubsetOf(IEnumerable<T> other)
     {
-        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing);
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing, requiredSurplus: 0);
         try
         {
             return _set.IsSubsetOf(source);
@@ -366,7 +367,7 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool SetEquals(IEnumerable<T> other)
     {
-        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem);
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem, requiredSurplus: 0);
         try
         {
             return _set.SetEquals(source);
@@ -492,7 +493,8 @@ public sealed class ConcurrentHashSet<T> :
     // Takes the lock of this set and returns the items of the other one. The caller releases the lock.
     // The copy of another concurrent set belongs to one moment of both sets, because this method holds both locks for it.
     // If the other lock is busy, it gives up its own lock and waits. So two sets that read each other cannot block each other.
-    private IEnumerable<T> LockAndRead(IEnumerable<T> other, EmptySetNeeds needs)
+    // A comparison is false if the other set does not have the required surplus of items, so this case needs no copy.
+    private IEnumerable<T> LockAndRead(IEnumerable<T> other, EmptySetNeeds needs, int requiredSurplus = int.MinValue)
     {
         if (other is not ConcurrentHashSet<T> set || ReferenceEquals(set, this))
         {
@@ -509,6 +511,8 @@ public sealed class ConcurrentHashSet<T> :
             {
                 try
                 {
+                    if (set._set.Count - _set.Count < requiredSurplus) return [];
+
                     return _set.Count == 0 && needs == EmptySetNeeds.OneItem
                         ? set._set.Take(1).ToArray()
                         : set._set.ToArray();
