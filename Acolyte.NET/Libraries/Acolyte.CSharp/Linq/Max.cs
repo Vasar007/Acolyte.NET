@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Acolyte.Collections.Comparers;
+using System.Linq;
 
 namespace Acolyte.Linq;
 
@@ -38,7 +38,7 @@ public static partial class EnumerableExtensions
     public static TSource? Max<TSource>(this IEnumerable<TSource> source,
         IComparer<TSource>? comparer)
     {
-        return source.Min(new InverseComparer<TSource>(comparer));
+        return Enumerable.Max(source, comparer);
     }
 
     #endregion
@@ -78,7 +78,7 @@ public static partial class EnumerableExtensions
     public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
     {
-        return source.MinBy(keySelector, new InverseComparer<TKey>(comparer));
+        return FindExtremeBy(source, keySelector, comparer, findMaximum: true);
     }
 
     /// <summary>
@@ -100,20 +100,20 @@ public static partial class EnumerableExtensions
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />. -or-
-    /// <paramref name="keySelector" /> is <see langword="null" />. -or-
+    /// <paramref name="keySelector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// No object in <paramref name="source" /> implements the <see cref="IComparable" /> or
-    /// <see cref="IComparable{TKey}" /> interface.
+    /// The values of <paramref name="keySelector" /> implement neither <see cref="IComparable" />
+    /// nor <see cref="IComparable{TKey}" />.
     /// </exception>
     public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector)
     {
-        return source.MinBy(keySelector, new InverseComparer<TKey>(Comparer<TKey>.Default));
+        return source.MaxBy(keySelector, Comparer<TKey>.Default);
     }
 
     #endregion
