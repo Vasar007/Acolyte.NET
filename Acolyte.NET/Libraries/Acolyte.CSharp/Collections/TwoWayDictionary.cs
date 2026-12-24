@@ -149,16 +149,17 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
         }
         catch (ArgumentException ex)
         {
-            if (RevDictionary.ContainsKey(value))
-            {
-                throw new ArgumentException(
-                    TwoWayDictionaryExceptions.PairAlreadyAdded(key, value), ex
-                );
-            }
-
+            // An index or a comparer can reject the key too, so first find out if the key is there.
             if (!FwdDictionary.TryGetValue(key, out TValue? existing))
             {
                 throw;
+            }
+
+            if (RevDictionary.ContainsKey(value))
+            {
+                throw new ArgumentException(
+                    TwoWayDictionaryExceptions.KeyAndValueAlreadyAdded(key, value), ex
+                );
             }
 
             throw new InvalidOperationException(
@@ -183,6 +184,12 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
                 TwoWayDictionaryExceptions.KeyWithSameValue(existing, key, value), ex
             );
         }
+        catch (Exception)
+        {
+            // A value comparer can fail too. Do not keep only one half of the pair.
+            FwdDictionary.Remove(key);
+            throw;
+        }
     }
 
     /// <summary>
@@ -196,8 +203,9 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     {
         if (TryGetValue(key, out TValue? value))
         {
-            FwdDictionary.Remove(key);
+            // The comparer of the values did not run yet. If it fails, both indexes keep the pair.
             RevDictionary.Remove(value);
+            FwdDictionary.Remove(key);
         }
     }
 
@@ -212,6 +220,7 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     {
         if (TryGetKey(value, out TKey? key))
         {
+            // The comparer of the keys did not run yet. If it fails, both indexes keep the pair.
             FwdDictionary.Remove(key);
             RevDictionary.Remove(value);
         }

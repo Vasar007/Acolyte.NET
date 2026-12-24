@@ -12,6 +12,11 @@ internal static class TwoWayDictionaryExceptions
         return $"A key [{existing}] with the same value [{value}] has already been added. New key: [{key}].";
     }
 
+    public static string KeyAndValueAlreadyAdded<TKey, TValue>(TKey key, TValue value)
+    {
+        return $"Both the key [{key}] and the item [{value}] have already been added.";
+    }
+
     public static string PairAlreadyAdded<TKey, TValue>(TKey key, TValue value)
     {
         return $"A pair ([{key}], [{value}]) has already been added.";
