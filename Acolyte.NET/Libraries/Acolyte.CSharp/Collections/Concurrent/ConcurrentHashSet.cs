@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Acolyte.Assertions;
 
 namespace Acolyte.Collections.Concurrent;
@@ -10,9 +11,10 @@ namespace Acolyte.Collections.Concurrent;
 /// Represents a thread-safe set of values.
 /// </summary>
 /// <remarks>
-/// If the other operand of an operation is another <see cref="ConcurrentHashSet{T}" />, the operation copies it before
-/// it takes the lock of this set. The operation enumerates any other sequence under the lock. Such a sequence must not
-/// wait for a thread that uses this set.
+/// If the other operand of an operation is another <see cref="ConcurrentHashSet{T}" />, the operation reads both sets at
+/// one moment. Two threads can combine two sets in both directions. A callback of <see cref="RemoveWhere" /> already
+/// holds the lock of its set, so it must not combine this set with another one.
+/// The operation enumerates any other sequence under the lock. Such a sequence must not wait for a thread that uses this set.
 /// </remarks>
 /// <typeparam name="T">The type of elements in the set.</typeparam>
 public sealed class ConcurrentHashSet<T> :
@@ -219,10 +221,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void ExceptWith(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing);
+        try
         {
             _set.ExceptWith(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -235,10 +241,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void IntersectWith(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing);
+        try
         {
             _set.IntersectWith(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -252,10 +262,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSubsetOf(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem, requiredSurplus: 1);
+        try
         {
             return _set.IsProperSubsetOf(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -269,10 +283,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSupersetOf(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing);
+        try
         {
             return _set.IsProperSupersetOf(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -286,10 +304,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsSubsetOf(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing, requiredSurplus: 0);
+        try
         {
             return _set.IsSubsetOf(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -303,10 +325,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsSupersetOf(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem);
+        try
         {
             return _set.IsSupersetOf(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -320,10 +346,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool Overlaps(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.Nothing);
+        try
         {
             return _set.Overlaps(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -337,10 +367,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool SetEquals(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.OneItem, requiredSurplus: 0);
+        try
         {
             return _set.SetEquals(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -353,10 +387,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void SymmetricExceptWith(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.AllItems);
+        try
         {
             _set.SymmetricExceptWith(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -369,10 +407,14 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void UnionWith(IEnumerable<T> other)
     {
-        IEnumerable<T> source = CopyOtherSet(other);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(other, EmptySetNeeds.AllItems);
+        try
         {
             _set.UnionWith(source);
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -390,13 +432,17 @@ public sealed class ConcurrentHashSet<T> :
     {
         values.ThrowIfNull();
 
-        IEnumerable<T> source = CopyOtherSet(values);
-        lock (_lock)
+        IEnumerable<T> source = LockAndRead(values, EmptySetNeeds.AllItems);
+        try
         {
             foreach (T value in source)
             {
                 _set.Add(value);
             }
+        }
+        finally
+        {
+            Monitor.Exit(_lock);
         }
     }
 
@@ -444,13 +490,58 @@ public sealed class ConcurrentHashSet<T> :
         }
     }
 
-    // Two sets that read each other must not hold both locks at the same time.
-    // The lock is reentrant, so an operation on the set itself needs no copy.
-    private IEnumerable<T> CopyOtherSet(IEnumerable<T> other)
+    // Takes the lock of this set and returns the items of the other one. The caller releases the lock.
+    // The copy of another concurrent set belongs to one moment of both sets, because this method holds both locks for it.
+    // If the other lock is busy, it gives up its own lock and waits. So two sets that read each other cannot block each other.
+    // A comparison is false if the other set does not have the required surplus of items, so this case needs no copy.
+    private IEnumerable<T> LockAndRead(IEnumerable<T> other, EmptySetNeeds needs, int requiredSurplus = int.MinValue)
     {
-        return other is ConcurrentHashSet<T> set && !ReferenceEquals(set, this)
-            ? set.ToArray()
-            : other;
+        if (other is not ConcurrentHashSet<T> set || ReferenceEquals(set, this))
+        {
+            Monitor.Enter(_lock);
+            return other;
+        }
+
+        while (true)
+        {
+            Monitor.Enter(_lock);
+            if (_set.Count == 0 && needs == EmptySetNeeds.Nothing) return [];
+
+            if (Monitor.TryEnter(set._lock))
+            {
+                try
+                {
+                    if (set._set.Count - _set.Count < requiredSurplus) return [];
+
+                    return _set.Count == 0 && needs == EmptySetNeeds.OneItem
+                        ? set._set.Take(1).ToArray()
+                        : set._set.ToArray();
+                }
+                catch
+                {
+                    Monitor.Exit(_lock);
+                    throw;
+                }
+                finally
+                {
+                    Monitor.Exit(set._lock);
+                }
+            }
+
+            Monitor.Exit(_lock);
+            lock (set._lock)
+            {
+                // The other set is free again, so try both locks from the start.
+            }
+        }
+    }
+
+    // The part of the other set that decides the result for an empty set.
+    private enum EmptySetNeeds
+    {
+        AllItems,
+        OneItem,
+        Nothing
     }
 
     #endregion
