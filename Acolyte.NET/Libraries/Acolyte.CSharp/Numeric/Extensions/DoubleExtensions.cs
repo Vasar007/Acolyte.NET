@@ -26,7 +26,7 @@ public static class DoubleExtensions
     /// </summary>
     /// <param name="value">The first number.</param>
     /// <param name="otherValue">The second number.</param>
-    /// <returns><see langword="true"/> if the absolute difference is strictly below that tolerance.</returns>
+    /// <returns><see langword="true"/> if the absolute difference is strictly below that tolerance or both values are the same infinity.</returns>
     public static bool IsEqual(this double value, double otherValue)
     {
         return IsEqual(value, otherValue, tolerance: 1E-9D);

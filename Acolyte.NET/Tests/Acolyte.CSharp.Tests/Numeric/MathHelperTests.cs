@@ -118,6 +118,7 @@ public sealed class MathHelperTests
 
     [Theory]
     [InlineData(double.PositiveInfinity, double.PositiveInfinity, 1, true)]
+    [InlineData(double.NegativeInfinity, double.NegativeInfinity, 1, true)]
     [InlineData(double.NegativeInfinity, double.PositiveInfinity, 1, false)]
     [InlineData(double.PositiveInfinity, double.PositiveInfinity, 0, false)]
     [InlineData(double.NaN, double.NaN, 1, false)]
