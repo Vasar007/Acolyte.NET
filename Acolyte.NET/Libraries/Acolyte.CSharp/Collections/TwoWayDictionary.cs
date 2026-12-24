@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Acolyte.Assertions;
 
 namespace Acolyte.Collections;
 
@@ -134,7 +135,7 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     /// <param name="key">The new key.</param>
     /// <param name="value">The new value.</param>
     /// <exception cref="ArgumentNullException">
-    /// An index rejects a <see langword="null" /> key or value.
+    /// <paramref name="key" /> or <paramref name="value" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// Both the key and the value already occur in the dictionary.
@@ -144,6 +145,9 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     /// </exception>
     public virtual void Add(TKey key, TValue value)
     {
+        key.ThrowIfNullValue();
+        value.ThrowIfNullValue();
+
         try
         {
             FwdDictionary.Add(key, value);

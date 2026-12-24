@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using Acolyte.Collections.Concurrent;
 using Xunit;
 
@@ -47,12 +48,78 @@ public sealed class ConcurrentDictionaryLookupTests
     }
 
     [Fact]
-    public void IsAddedNotGotten_ExistingNullValue_CountsAsAdded()
+    public void IsAddedNotGotten_ExistingNullValue_IsNotAdded()
     {
         _dictionary[Key] = null;
 
-        Assert.True(_dictionary.IsAddedNotGotten(Key, _ => Value, out string? value));
+        Assert.False(_dictionary.IsAddedNotGotten(Key, _ => Value, out string? value));
         Assert.Null(value);
+    }
+
+    [Fact]
+    public void IsAddedNotGotten_FactoryReadsTheResultVariable_StoresItsValue()
+    {
+        string? item = Value;
+
+        Assert.True(_dictionary.IsAddedNotGotten(Key, _ => item, out item));
+        Assert.Same(Value, item);
+        Assert.Same(Value, _dictionary[Key]);
+    }
+
+    [Fact]
+    public void IsAddedNotGotten_KeyDisappearsAfterALostInsertion_StoresTheSameValue()
+    {
+        // Arrange. The comparer removes the entry of the other writer after the lost insertion found it.
+        int calls = 0;
+        var comparer = new CallbackComparer();
+        var dictionary = new ConcurrentDictionary<string, string?>(comparer);
+        string? Create(string key)
+        {
+            ++calls;
+            Assert.True(dictionary.TryAdd(key, "winner"));
+            comparer.OnEquals = dictionary.Clear;
+            return Value;
+        }
+
+        // Act.
+        bool isAdded = dictionary.IsAddedNotGotten(Key, Create, out string? value);
+
+        // Assert.
+        Assert.True(isAdded);
+        Assert.Same(Value, value);
+        Assert.Same(Value, dictionary[Key]);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public void IsAddedNotGotten_AnotherWriterStoresTheSharedValue_HasOneOwner()
+    {
+        bool isAdded = _dictionary.IsAddedNotGotten(
+            Key,
+            key =>
+            {
+                Assert.True(_dictionary.TryAdd(key, Value));
+                return Value;
+            },
+            out string? value
+        );
+
+        Assert.False(isAdded);
+        Assert.Same(Value, value);
+    }
+
+    [Fact]
+    public void GetOrAdd_NullFactoryAndExistingKey_IsRejected()
+    {
+        _dictionary[Key] = Value;
+
+        Assert.Throws<ArgumentNullException>(
+            "valueFactory",
+            () => ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 1, (Func<string, int, string?>) null!)
+        );
+        Assert.Throws<ArgumentNullException>(
+            "valueFactory", () => _dictionary.GetOrAdd(Key, 1, 2, (Func<string, int, int, string?>) null!)
+        );
     }
 
     [Fact]
@@ -94,14 +161,21 @@ public sealed class ConcurrentDictionaryLookupTests
         Assert.Equal("new23", _dictionary.GetOrAdd("new", 4, 5, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
     }
 
-    [Fact]
-    public void GetOrAdd_NullFactory_FailsOnlyForAMissingKey()
+    private sealed class CallbackComparer : IEqualityComparer<string>
     {
-        _dictionary[Key] = Value;
+        public Action? OnEquals { get; set; }
 
-        Assert.Equal(Value, ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 1, (Func<string, int, string?>) null!));
-        Assert.Throws<NullReferenceException>(
-            () => ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, "missing", 1, (Func<string, int, string?>) null!)
-        );
+        public bool Equals(string? x, string? y)
+        {
+            var callback = OnEquals;
+            OnEquals = null;
+            callback?.Invoke();
+            return x == y;
+        }
+
+        public int GetHashCode(string obj)
+        {
+            return obj.Length;
+        }
     }
 }

@@ -77,6 +77,37 @@ public sealed class TwoWayDictionaryTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Add_NullValue_NamesTheValueForNewAndExistingKeys(bool isConcurrent)
+    {
+        // Arrange.
+        var dictionary = isConcurrent
+            ? new ConcurrentTwoWayDictionary<string, string>()
+            : new TwoWayDictionary<string, string>();
+        dictionary.Add(Key, Value);
+
+        // Act & Assert.
+        Assert.Throws<ArgumentNullException>("value", () => dictionary.Add(Key, null!));
+        Assert.Throws<ArgumentNullException>("value", () => dictionary.Add("new", null!));
+        Assert.Throws<ArgumentNullException>("key", () => dictionary.Add(null!, "new"));
+        Assert.Equal([Key], dictionary.GetKeys());
+    }
+
+    [Fact]
+    public void GetOrAdd_NullFactoryAndExistingItem_IsRejected()
+    {
+        var dictionary = new ConcurrentTwoWayDictionary<string, string> { { Key, Value } };
+
+        Assert.Throws<ArgumentNullException>(
+            "valueFactory", () => dictionary.GetOrAddValue(Key, null!, TwoWayDictionaryAddFlags.None)
+        );
+        Assert.Throws<ArgumentNullException>(
+            "keyFactory", () => dictionary.GetOrAddKey(Value, null!, TwoWayDictionaryAddFlags.None)
+        );
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
     [InlineData(true, false)]
