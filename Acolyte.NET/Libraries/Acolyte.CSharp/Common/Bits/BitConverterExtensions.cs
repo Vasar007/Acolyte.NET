@@ -1,4 +1,6 @@
-﻿namespace Acolyte.Common.Bits;
+﻿using System.Buffers.Binary;
+
+namespace Acolyte.Common.Bits;
 
 /// <summary>
 /// Contains extension methods to work with bits.
@@ -12,7 +14,7 @@ public static class BitConverterExtensions
     /// <returns>The number with its bytes in reverse order and the bits within each byte intact.</returns>
     public static ushort ReverseBytes(this ushort value)
     {
-        return (ushort) ((value & 0xFFU) << 8 | (value & 0xFF00U) >> 8);
+        return BinaryPrimitives.ReverseEndianness(value);
     }
 
     /// <summary>
@@ -22,8 +24,7 @@ public static class BitConverterExtensions
     /// <returns>The number with its bytes in reverse order and the bits within each byte intact.</returns>
     public static uint ReverseBytes(this uint value)
     {
-        return (value & 0x000000FFU) << 24 | (value & 0x0000FF00U) << 8 |
-               (value & 0x00FF0000U) >> 8 | (value & 0xFF000000U) >> 24;
+        return BinaryPrimitives.ReverseEndianness(value);
     }
 
     /// <summary>
@@ -33,10 +34,7 @@ public static class BitConverterExtensions
     /// <returns>The number with its bytes in reverse order and the bits within each byte intact.</returns>
     public static ulong ReverseBytes(this ulong value)
     {
-        return (value & 0x00000000000000FFUL) << 56 | (value & 0x000000000000FF00UL) << 40 |
-               (value & 0x0000000000FF0000UL) << 24 | (value & 0x00000000FF000000UL) << 8 |
-               (value & 0x000000FF00000000UL) >> 8 | (value & 0x0000FF0000000000UL) >> 24 |
-               (value & 0x00FF000000000000UL) >> 40 | (value & 0xFF00000000000000UL) >> 56;
+        return BinaryPrimitives.ReverseEndianness(value);
     }
 
     /// <summary>
@@ -46,14 +44,7 @@ public static class BitConverterExtensions
     /// <returns>The number with all bit positions in reverse order, including leading zeros.</returns>
     public static ushort ReverseBits(this ushort value)
     {
-        ushort y = 0;
-        for (int i = 0; i < 16; ++i)
-        {
-            y <<= 1;
-            y |= (ushort) (value & 1);
-            value >>= 1;
-        }
-        return y;
+        return (ushort) (((uint) value).ReverseBits() >> 16);
     }
 
     /// <summary>
@@ -63,14 +54,11 @@ public static class BitConverterExtensions
     /// <returns>The number with all bit positions in reverse order, including leading zeros.</returns>
     public static uint ReverseBits(this uint value)
     {
-        uint y = 0;
-        for (int i = 0; i < 32; ++i)
-        {
-            y <<= 1;
-            y |= value & 1;
-            value >>= 1;
-        }
-        return y;
+        // Reverse the bytes, then swap the halves, the pairs and the single bits in each byte.
+        value = BinaryPrimitives.ReverseEndianness(value);
+        value = (value >> 4) & 0x0F0F0F0FU | (value & 0x0F0F0F0FU) << 4;
+        value = (value >> 2) & 0x33333333U | (value & 0x33333333U) << 2;
+        return (value >> 1) & 0x55555555U | (value & 0x55555555U) << 1;
     }
 
     /// <summary>
@@ -80,13 +68,9 @@ public static class BitConverterExtensions
     /// <returns>The number with all bit positions in reverse order, including leading zeros.</returns>
     public static ulong ReverseBits(this ulong value)
     {
-        ulong y = 0;
-        for (int i = 0; i < 64; ++i)
-        {
-            y <<= 1;
-            y |= value & 1;
-            value >>= 1;
-        }
-        return y;
+        value = BinaryPrimitives.ReverseEndianness(value);
+        value = (value >> 4) & 0x0F0F0F0F0F0F0F0FUL | (value & 0x0F0F0F0F0F0F0F0FUL) << 4;
+        value = (value >> 2) & 0x3333333333333333UL | (value & 0x3333333333333333UL) << 2;
+        return (value >> 1) & 0x5555555555555555UL | (value & 0x5555555555555555UL) << 1;
     }
 }

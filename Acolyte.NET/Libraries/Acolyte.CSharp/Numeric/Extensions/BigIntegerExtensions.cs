@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Globalization;
 using System.Numerics;
 using System.Text;
 
@@ -21,31 +21,10 @@ public static class BigIntegerExtensions
     /// </returns>
     public static string ToBinaryString(this BigInteger bigint)
     {
-        var bytes = bigint.ToByteArray();
-        var idx = bytes.Length - 1;
-
-        // Create a StringBuilder having appropriate capacity.
-        var base2 = new StringBuilder(bytes.Length * 8);
-
-        // Convert first byte to binary.
-        var binary = Convert.ToString(bytes[idx], 2);
-
-        // Ensure leading zero exists if value is positive.
-        if (binary[0] != '0' && bigint.Sign == 1)
-        {
-            base2.Append('0');
-        }
-
-        // Append binary string to StringBuilder.
-        base2.Append(binary);
-
-        // Convert remaining bytes adding leading zeros.
-        for (idx--; idx >= 0; idx--)
-        {
-            base2.Append(Convert.ToString(bytes[idx], 2).PadLeft(8, '0'));
-        }
-
-        return base2.ToString();
+        // The standard format omits the repeated sign bits of a negative value. This text has whole bytes.
+        return bigint.Sign < 0
+            ? bigint.ToString(FormattableString.Invariant($"B{bigint.GetByteCount() * 8}"), CultureInfo.InvariantCulture)
+            : bigint.ToString("B", CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -149,7 +128,6 @@ public static class BigIntegerExtensions
     /// <returns></returns>
     public static BigInteger PositiveReverse(this BigInteger input, int width)
     {
-        var result = new List<byte>();
         var bytes = input.ToByteArray();
         var work = new byte[width];
 
@@ -159,10 +137,9 @@ public static class BigIntegerExtensions
 
         for (int i = 0; i < work.Length; i++)
         {
-            result.Add((byte) ~work[i]);
+            work[i] = (byte) ~work[i];
         }
 
-        result.Add(0); // positive BigInteger
-        return new BigInteger(result.ToArray());
+        return new BigInteger(work, isUnsigned: true);
     }
 }
