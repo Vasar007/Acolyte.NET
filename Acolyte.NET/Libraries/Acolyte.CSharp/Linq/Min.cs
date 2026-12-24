@@ -27,14 +27,14 @@ public static partial class EnumerableExtensions
     /// <returns>
     /// The minimum value in the sequence.
     /// If <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
-    /// is reference type, <see langword="null" /> values will be return.
+    /// can be <see langword="null" />, the result is <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" /> is
-    /// value type.
+    /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
+    /// cannot be <see langword="null" />.
     /// </exception>
     public static TSource? Min<TSource>(this IEnumerable<TSource> source,
         IComparer<TSource>? comparer)
@@ -98,15 +98,15 @@ public static partial class EnumerableExtensions
     /// <returns>
     /// The minimum by key element in the sequence.
     /// If <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
-    /// is reference type, <see langword="null" /> values will be return.
+    /// can be <see langword="null" />, the result is <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />. -or-
     /// <paramref name="keySelector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" /> is
-    /// value type.
+    /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
+    /// cannot be <see langword="null" />.
     /// </exception>
     public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
@@ -160,15 +160,15 @@ public static partial class EnumerableExtensions
     /// <returns>
     /// The minimum by key element in the sequence.
     /// If <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
-    /// is reference type, <see langword="null" /> values will be return.
+    /// can be <see langword="null" />, the result is <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />. -or-
     /// <paramref name="keySelector" /> is <see langword="null" />. -or-
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" /> is
-    /// value type.
+    /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
+    /// cannot be <see langword="null" />.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// No object in <paramref name="source" /> implements the <see cref="IComparable" /> or

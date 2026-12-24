@@ -79,6 +79,7 @@ Register resources before disposal begins. A late registration of a non-null res
 `scope.DisposeSafe()` still means synchronous disposal. For asynchronous cleanup with tracing,
 use `await ((IAsyncDisposable)scope).DisposeSafe()`. If an explicit call such as
 `lazy.DisposeSafe<DisposableScope>()` becomes ambiguous, use `lazy.DisposeSafe()` for synchronous cleanup.
+If nullable analysis then reports `CS8620`, declare the variable as `Lazy<DisposableScope?>`.
 
 ## Upgrade to version 4
 
