@@ -11,6 +11,7 @@ public class SetOperationBenchmarks
 {
     private ConcurrentHashSet<int> _set = null!;
     private ConcurrentHashSet<int> _other = null!;
+    private readonly ConcurrentHashSet<int> _empty = new();
     private int[] _items = null!;
 
     [Params(16, 1_024)]
@@ -22,7 +23,7 @@ public class SetOperationBenchmarks
         _items = Enumerable.Range(0, Count).ToArray();
         _set = new ConcurrentHashSet<int>(_items);
         _other = new ConcurrentHashSet<int>(_items);
-        if (!EqualSets() || !EqualArray() || UnionSets() != Count)
+        if (!EqualSets() || !EqualArray() || EmptyOverlaps() || UnionSets() != Count)
         {
             throw new InvalidOperationException("Unexpected set result.");
         }
@@ -33,6 +34,9 @@ public class SetOperationBenchmarks
 
     [Benchmark]
     public bool EqualArray() => _set.SetEquals(_items);
+
+    [Benchmark]
+    public bool EmptyOverlaps() => _empty.Overlaps(_other);
 
     [Benchmark]
     public int UnionSets()

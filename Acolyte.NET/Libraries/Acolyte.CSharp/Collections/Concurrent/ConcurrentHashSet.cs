@@ -219,6 +219,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void ExceptWith(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out _)) return;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -235,6 +237,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public void IntersectWith(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out _)) return;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -252,6 +256,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSubsetOf(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out bool isOtherEmpty)) return !isOtherEmpty;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -269,6 +275,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsProperSupersetOf(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out _)) return false;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -286,6 +294,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool IsSubsetOf(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out _)) return true;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -320,6 +330,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool Overlaps(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out _)) return false;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -337,6 +349,8 @@ public sealed class ConcurrentHashSet<T> :
     /// </exception>
     public bool SetEquals(IEnumerable<T> other)
     {
+        if (IsEmptyBeside(other, out bool isOtherEmpty)) return isOtherEmpty;
+
         IEnumerable<T> source = CopyOtherSet(other);
         lock (_lock)
         {
@@ -442,6 +456,16 @@ public sealed class ConcurrentHashSet<T> :
             // HashSet allows to pass null values.
             return _set.Contains(item!);
         }
+    }
+
+    // If this set is empty, the items of the other one do not matter, so a copy has no use.
+    private bool IsEmptyBeside(IEnumerable<T> other, out bool isOtherEmpty)
+    {
+        isOtherEmpty = false;
+        if (other is not ConcurrentHashSet<T> set || ReferenceEquals(set, this) || Count > 0) return false;
+
+        isOtherEmpty = set.Count == 0;
+        return true;
     }
 
     // Two sets that read each other must not hold both locks at the same time.
