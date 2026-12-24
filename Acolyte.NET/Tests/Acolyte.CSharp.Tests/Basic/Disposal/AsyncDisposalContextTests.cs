@@ -92,24 +92,33 @@ public sealed class AsyncDisposalContextTests
     }
 
     [Fact]
-    public async Task DisposeSafe_EarlierNames_DisposeTheSameResources()
+    public async Task DisposeSafe_EarlierNames_DisposeEachResource()
     {
         // Arrange.
-        int disposals = 0;
-        var resource = new AsyncDisposableAction(() =>
+        var disposed = new List<string>();
+        AsyncDisposableAction Create(string name)
         {
-            ++disposals;
-            return Task.CompletedTask;
-        });
-        var lazy = new Lazy<AsyncDisposableAction?>(() => resource);
+            return new AsyncDisposableAction(() =>
+            {
+                disposed.Add(name);
+                return Task.CompletedTask;
+            });
+        }
+
+        var lazy = new Lazy<AsyncDisposableAction?>(() => Create("lazy"));
+        var resettable = new ResetableLazy<AsyncDisposableAction?>(() => Create("resettable"));
         _ = lazy.Value;
+        _ = resettable.Value;
 
         // Act. AsyncDisposableAction implements both interfaces, so the earlier names need the class name.
+        await AsyncDisposableExtensions.DisposeSafe(Create("single"));
         await AsyncDisposableExtensions.DisposeSafe(lazy);
+        await AsyncDisposableExtensions.DisposeSafe(resettable);
+        await AsyncDisposableExtensions.DisposeSafe(new IAsyncDisposable?[] { null, Create("sequence") });
         await AsyncDisposableExtensions.DisposeSafe((IAsyncDisposable?) null);
 
         // Assert.
-        Assert.Equal(1, disposals);
+        Assert.Equal(["single", "lazy", "resettable", "sequence"], disposed);
     }
 
     [Fact]

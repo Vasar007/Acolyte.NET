@@ -156,5 +156,7 @@ public sealed class DataSizeTests
         Assert.False(large < sameAsLarge || large > sameAsLarge);
         Assert.Equal([default, small, large], new[] { large, default, small }.Order());
         Assert.Equal(0, large.CompareTo(sameAsLarge));
+        Assert.True(new DataSize(1L << 32).CompareTo(default) > 0);
+        Assert.True(small.CompareTo(new DataSize(long.MaxValue)) < 0);
     }
 }
