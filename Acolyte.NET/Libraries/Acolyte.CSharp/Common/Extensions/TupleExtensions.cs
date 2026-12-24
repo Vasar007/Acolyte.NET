@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Acolyte.Assertions;
 
 namespace Acolyte.Common;
@@ -75,7 +74,10 @@ public static class TupleExtensions
     /// </exception>
     public static IEnumerable<T> ToEnumerable<T>(this Tuple<T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        tuple.ThrowIfNull();
+
+        yield return tuple.Item1;
+        yield return tuple.Item2;
     }
 
     /// <summary>
@@ -109,7 +111,11 @@ public static class TupleExtensions
     /// </exception>
     public static IEnumerable<T> ToEnumerable<T>(this Tuple<T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        tuple.ThrowIfNull();
+
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
     }
 
     /// <summary>
@@ -146,7 +152,12 @@ public static class TupleExtensions
     /// </exception>
     public static IEnumerable<T> ToEnumerable<T>(this Tuple<T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        tuple.ThrowIfNull();
+
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
     }
 
     /// <summary>
@@ -185,7 +196,13 @@ public static class TupleExtensions
     /// </exception>
     public static IEnumerable<T> ToEnumerable<T>(this Tuple<T, T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        tuple.ThrowIfNull();
+
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
+        yield return tuple.Item5;
     }
 
     /// <summary>
@@ -226,7 +243,14 @@ public static class TupleExtensions
     /// </exception>
     public static IEnumerable<T> ToEnumerable<T>(this Tuple<T, T, T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        tuple.ThrowIfNull();
+
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
+        yield return tuple.Item5;
+        yield return tuple.Item6;
     }
 
     /// <summary>
@@ -269,6 +293,14 @@ public static class TupleExtensions
     /// </exception>
     public static IEnumerable<T> ToEnumerable<T>(this Tuple<T, T, T, T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        tuple.ThrowIfNull();
+
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
+        yield return tuple.Item5;
+        yield return tuple.Item6;
+        yield return tuple.Item7;
     }
 }

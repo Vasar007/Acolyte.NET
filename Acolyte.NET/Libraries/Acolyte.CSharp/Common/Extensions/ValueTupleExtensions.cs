@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Acolyte.Common;
 
@@ -41,7 +40,8 @@ public static class ValueTupleExtensions
     /// <returns>The elements in declaration order.</returns>
     public static IEnumerable<T> ToEnumerable<T>(this ValueTuple<T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        yield return tuple.Item1;
+        yield return tuple.Item2;
     }
 
     /// <summary>
@@ -69,7 +69,9 @@ public static class ValueTupleExtensions
     /// <returns>The elements in declaration order.</returns>
     public static IEnumerable<T> ToEnumerable<T>(this ValueTuple<T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
     }
 
     /// <summary>
@@ -98,7 +100,10 @@ public static class ValueTupleExtensions
     /// <returns>The elements in declaration order.</returns>
     public static IEnumerable<T> ToEnumerable<T>(this ValueTuple<T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
     }
 
     /// <summary>
@@ -129,7 +134,11 @@ public static class ValueTupleExtensions
     /// <returns>The elements in declaration order.</returns>
     public static IEnumerable<T> ToEnumerable<T>(this ValueTuple<T, T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
+        yield return tuple.Item5;
     }
 
     /// <summary>
@@ -162,7 +171,12 @@ public static class ValueTupleExtensions
     /// <returns>The elements in declaration order.</returns>
     public static IEnumerable<T> ToEnumerable<T>(this ValueTuple<T, T, T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
+        yield return tuple.Item5;
+        yield return tuple.Item6;
     }
 
     /// <summary>
@@ -197,6 +211,12 @@ public static class ValueTupleExtensions
     /// <returns>The elements in declaration order.</returns>
     public static IEnumerable<T> ToEnumerable<T>(this ValueTuple<T, T, T, T, T, T, T> tuple)
     {
-        return tuple.ToObjectEnumerable().Cast<T>();
+        yield return tuple.Item1;
+        yield return tuple.Item2;
+        yield return tuple.Item3;
+        yield return tuple.Item4;
+        yield return tuple.Item5;
+        yield return tuple.Item6;
+        yield return tuple.Item7;
     }
 }
