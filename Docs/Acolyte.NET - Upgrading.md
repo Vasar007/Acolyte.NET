@@ -3,11 +3,82 @@
 Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
+- [C# results in 4.3](#c-results-in-43)
+- [C# names in 4.3](#c-names-in-43)
 - [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
 - [Resource scopes in 4.1](#resource-scopes-in-41)
 - [Upgrade to version 4](#upgrade-to-version-4)
 - [Upgrade to version 3](#upgrade-to-version-3)
+
+## C# results in 4.3
+
+The public API keeps all its members. These calls give another result, because the earlier one was wrong or unclear.
+
+| Call | Before | Since 4.3 |
+| --- | --- | --- |
+| `XDocumentParser` with `float`, `double` or `decimal` | The culture of the computer. `1.5` was 15 with German settings | The format of the XML standard. `1,5` throws `FormatException` |
+| `XDocumentParser` with another type | The culture of the computer | The invariant culture |
+| `MathHelper.NumberOfDigits` | 0 for 0 and 1, 1 for 10, 2 for 100 | 1, 2 and 3 |
+| `MathHelper.Percent` for `long` | Approximate for large values | Exact |
+| `MathHelper.Percent` for very large `float` and `double` | Infinity | The percentage |
+| `MathHelper.ToDecimalSafe` at the limits | `OverflowException` | The limit |
+| `MathHelper.IsPowerOf2` for `int.MinValue` and `long.MinValue` | `true` | `false` |
+| `IsEqual` for two equal infinities | `false` | `true` for a positive tolerance |
+| `DateTimeExtensions.Max` | A date without its kind | The larger date with its kind |
+| `value.To<int>()` for null | `NullReferenceException` | `InvalidCastException` |
+| `IsAddedNotGotten` for an existing null, or if two calls create the same object | `true` for each call | `true` only for the call that stored the value |
+| `TryGetKey`, `TryGetValue`, `GetOrAdd`, `GetOrAddKey` and `GetOrAddValue` with a null function, `ConcurrentHashSet.AddRange` with a null sequence | No exception or `NullReferenceException` | `ArgumentNullException` |
+| `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
+| Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
+| `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |
+| `PositiveReverse` | The highest byte of some numbers was missing | All bytes. A width that is too small throws `ArgumentException` |
+| `RangeFactory.StartsWith` with a zero count at the smallest value | `ArgumentOutOfRangeException` | An empty range |
+| `ToSingleString` for items with empty text | The text for an empty collection | The empty text |
+| Flag helpers for a small signed enum with the sign bit | The sign bit was no flag | The sign bit is a flag |
+| `TrimMilliseconds`, `GetDateTimeWithoutMilliseconds`, `RoundUp` and `RoundDown` in the hour that occurs twice in autumn | One hour too late in UTC | The same pass of the hour |
+| `InverseComparer` for a comparer that returns `int.MinValue`, and `Max` or `MaxBy` with such a comparer | Not reversed, so the smallest item | Reversed, so the largest item |
+| `GetDescription` and `GetEnumValueAttributes` for an enum member with the name of an inherited method, such as `Equals` or `CompareTo` | The name and no attributes | The description and the attributes |
+| `EnumeratePublicInstanceProperties` for a type with an indexer, such as `List<T>` | `TargetParameterCountException` | The values of the other properties |
+| `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
+| A removal from a two-way dictionary with a failing comparer | One half of the pair stayed | Both halves stay |
+| `TwoWayDictionary.Add` with a value comparer that throws something else than `ArgumentException` | The key stayed without its value | The key is gone too |
+| `ToSingleString`, `MinMax` with a selector and the parallel loops for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
+| `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
+
+If you add one to `NumberOfDigits`, remove the correction.
+If you need the stored order of such a list, pass `list.ToArray()`.
+For a localized XML value, read the text and parse it: `double.Parse(XDocumentParser.GetElementValue(element), culture)`.
+
+The parallel loops now wait for the callbacks that already run.
+
+- If the source fails, the returned task fails after the last running callback. A call with a synchronous source no longer throws this exception itself.
+- The failure of the source comes first, then the failures of the callbacks, then a cancellation.
+  A `Safe` loop never throws the failure of a callback.
+- After a cancellation, the loops stop reading the source. With an already canceled token, a loop over an empty source is now canceled too.
+  The `Safe` loops still read the source, because they return one result for each item.
+- For an asynchronous source, a null argument now throws from the call and not from the returned task.
+
+These fixes need no change of your code:
+
+- Two threads can join two `ConcurrentHashSet` objects in both directions without a deadlock.
+  Do not join sets in a callback of `RemoveWhere`, because the callback already holds the lock of its set.
+- An abandoned object of a class derived from `FinalizingAsyncDisposable` releases its unmanaged resources once.
+- `DisposeAndClearSafe` disposes the value of each entry that it removed. It leaves a value alone if another thread took it.
+- `UnregisterHandler` also removes a registered handler that is only equal to the argument.
+- Asynchronous disposal of one resource no longer returns to the thread of the caller.
+
+If nobody threw the exception of a failed task, the result of `WrapResultOrExceptionAsync` holds it without a stack trace.
+
+## C# names in 4.3
+
+For a type with both disposal interfaces, use the new [`DisposeSafeAsync`][disposal].
+`DataSize` gets comparison operators and implements `IComparable<DataSize>`. New members can stop a build in two cases:
+
+- Your own extension method `DisposeSafeAsync` for `IAsyncDisposable` conflicts with the new one (CS0121). Call yours by its class name.
+- In a `switch`, a branch for `IComparable<DataSize>` now covers a later branch for `DataSize` (CS8510). Move the branch for `DataSize` up.
+
+A compiled program keeps its own `DisposeSafeAsync`. A compiled `switch` can select the branch for `IComparable<DataSize>` after the update.
 
 ## F# functions in 4.3
 
@@ -142,5 +213,6 @@ Version 3 requires .NET 10. For .NET Standard, keep the 2.x packages.
 - Remove any reliance on legacy formatter serialization for exceptions.
 
 [releases]: https://github.com/Vasar007/Acolyte.NET/releases
+[disposal]: Acolyte.NET%20-%20Disposal.md
 [names]: Acolyte.NET%20-%20Guards.md#report-an-argument-name
 [types]: ../Acolyte.NET/Libraries/Acolyte.CSharp/Assertions/Extensions/TypeThrowExtensions.cs

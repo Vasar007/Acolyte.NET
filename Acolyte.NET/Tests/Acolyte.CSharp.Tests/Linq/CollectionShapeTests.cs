@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using Acolyte.Common;
 using Acolyte.Linq;
 using Xunit;
@@ -40,6 +41,20 @@ public sealed class CollectionShapeTests
         Assert.Equal(0, EnumerableExtensions.IndexOf(source, 3));
         Assert.Equal((1, 20), MinMaxOf(longSource));
         Assert.Equal(1, longSource.Enumerations);
+    }
+
+    [Fact]
+    public async Task ListWithItsOwnOrder_LoopsAndText_FollowTheEnumerator()
+    {
+        var source = new ReversedList { 1, 2, 3 };
+        IEnumerable<int> items = source;
+
+        int[] results = await items.ParallelForEachAwaitAsync(item => Task.FromResult(item));
+        var outcomes = await items.SafeParallelForEachAwaitAsync(item => Task.FromResult(item));
+
+        Assert.Equal([3, 2, 1], results);
+        Assert.Equal([3, 2, 1], outcomes.Select(outcome => outcome.Ok));
+        Assert.Equal("'3', '2', '1'", items.ToSingleString());
     }
 
     [Fact]

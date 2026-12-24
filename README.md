@@ -33,12 +33,14 @@ of a nonempty sequence of integers in one call.
 - [Use C# argument guards][guards]
 - [Random durations][random]
 - [Data sizes][sizes]
+- [Dispose resources][disposal]
 - [White space][white-space]
 - [Parent directory names][parent]
 - [Map and bind F# tasks][tasks]
 - [Empty F# sequences][empty]
 - [Nullable values and F# options][options]
-- [Upgrade to version 3 or 4][upgrade]
+- [Trimmed and Native AOT applications][trimming]
+- [Upgrade to a new version][upgrade]
 - [Build and test the source][build]
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
@@ -65,6 +67,8 @@ of a nonempty sequence of integers in one call.
 [guards]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Guards.md
 [random]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Random%20durations.md
 [sizes]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Data%20sizes.md
+[disposal]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Disposal.md
+[trimming]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Trimming.md
 [white-space]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20White%20space.md
 [parent]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Parent%20directory%20names.md
 [tasks]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Task%20results.md

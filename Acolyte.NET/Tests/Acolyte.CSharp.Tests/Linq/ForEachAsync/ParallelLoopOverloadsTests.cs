@@ -37,6 +37,10 @@ public sealed class ParallelLoopOverloadsTests
         AllOverloads.Where(overload => !overload.Contains("Safe"))
     );
 
+    public static TheoryData<string> AsyncOverloads { get; } = new(
+        AllOverloads.Where(overload => overload.StartsWith(typeof(AsyncEnumerableExtensions).FullName!, StringComparison.Ordinal))
+    );
+
     public static TheoryData<string> SafeOverloads { get; } = new(
         AllOverloads.Where(overload => overload.Contains("Safe"))
     );
@@ -234,6 +238,23 @@ public sealed class ParallelLoopOverloadsTests
         Assert.Throws<ArgumentNullException>(callback, () => Loop.InvokeWithNull(overload, argumentIndex: 1));
     }
 
+    [Theory]
+    [MemberData(nameof(AsyncOverloads))]
+    public async Task Overload_TokenIsCanceledDuringAPendingRead_CancelsTheRead(string overload)
+    {
+        // Arrange. Only the loop can pass its token to this source.
+        using var cancellation = new CancellationTokenSource();
+        var loop = new Loop(overload, failedIndex: null) { IsPending = true };
+
+        // Act.
+        var task = loop.RunAsync(cancellation.Token);
+        cancellation.Cancel();
+
+        // Assert.
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task.WaitAsync(LongWait));
+        Assert.Empty(loop.Calls);
+    }
+
     [Fact]
     public async Task ParallelForEachAsync_SourceCannotStart_FailsTheReturnedTask()
     {
@@ -310,6 +331,8 @@ public sealed class ParallelLoopOverloadsTests
 
         public Action<int>? OnRead { get; set; }
 
+        public bool IsPending { get; init; }
+
         public int Reads { get; private set; }
 
         public bool IsSourceDisposed { get; private set; }
@@ -362,6 +385,8 @@ public sealed class ParallelLoopOverloadsTests
         private object CreateSource(Type type, CancellationToken token)
         {
             if (type == typeof(IEnumerable<int>)) return GetItems();
+
+            if (IsPending) return WaitForeverAsync();
 
             return OnRead is null ? GetItemsAsync(token) : GetItemsWithoutTokenAsync();
         }
@@ -416,6 +441,12 @@ public sealed class ParallelLoopOverloadsTests
             {
                 IsSourceDisposed = true;
             }
+        }
+
+        private static async IAsyncEnumerable<int> WaitForeverAsync([EnumeratorCancellation] CancellationToken token = default)
+        {
+            await Task.Delay(Timeout.Infinite, token);
+            yield break;
         }
 
         private async IAsyncEnumerable<int> GetItemsWithoutTokenAsync()

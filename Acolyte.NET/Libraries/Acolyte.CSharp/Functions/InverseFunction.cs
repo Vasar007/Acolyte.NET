@@ -12,7 +12,7 @@ public static class InverseFunction
     /// <summary>
     /// Gets the negation delegate. Use <see cref="ForInt32"/> in new code.
     /// </summary>
-    [Obsolete("Use \"Acolyte.Functions.InverseFunction.ForIntt32\" instead. This property will be removed in next major version.", error: false)]
+    [Obsolete("Use \"Acolyte.Functions.InverseFunction.ForInt32\" instead. This property will be removed in next major version.", error: false)]
     public static Func<int, int> Int32 { get; } = x => -x;
 
     /// <summary>
