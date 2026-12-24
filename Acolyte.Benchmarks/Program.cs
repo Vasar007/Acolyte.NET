@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using Acolyte.Assertions;
 using Acolyte.Benchmarks.Assertions;
@@ -18,10 +19,14 @@ if (args is ["--first", var shape, var method])
         default: throw new ArgumentException("Unknown enum.", nameof(shape));
     }
 
-    return;
+    return 0;
 }
 
-BenchmarkSwitcher.FromAssembly(Assembly.GetExecutingAssembly()).Run(args);
+// A failed setup or an empty selection must fail the build.
+var summaries = BenchmarkSwitcher.FromAssembly(Assembly.GetExecutingAssembly()).Run(args).ToArray();
+return summaries.Length > 0 && summaries.All(summary => summary.Reports.Length > 0 && summary.Reports.All(report => report.Success))
+    ? 0
+    : 1;
 
 static void First<T>(string method) where T : struct, Enum
 {

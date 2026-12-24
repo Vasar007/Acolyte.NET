@@ -21,6 +21,7 @@ jobs:
         configuration: [Debug, Release]
     env:
       CONFIGURATION: ${{ matrix.configuration }}
+      COVERAGE: ${{ matrix.os == 'ubuntu-latest' && matrix.configuration == 'Debug' && '--collect "XPlat Code Coverage" --results-directory coverage' || '' }}
       DOTNET_NOLOGO: true
       ContinuousIntegrationBuild: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
@@ -40,9 +41,31 @@ jobs:
       - name: Build
         run: dotnet build Acolyte.NET/Acolyte.NET.sln -c $env:CONFIGURATION --no-restore -warnaserror
       - name: Test C#
-        run: dotnet test Acolyte.NET/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c $env:CONFIGURATION --no-build
+        run: dotnet test Acolyte.NET/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c $env:CONFIGURATION --no-build ${{ env.COVERAGE }}
       - name: Test F#
-        run: dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c $env:CONFIGURATION --no-build
+        run: dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c $env:CONFIGURATION --no-build ${{ env.COVERAGE }}
+      - name: Summarize the line coverage
+        if: env.COVERAGE != ''
+        shell: bash
+        run: |
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          lines = {}
+          reports = list(Path("coverage").glob("*/coverage.cobertura.xml"))
+          assert len(reports) == 2, "Expected one report for each test project."
+          for report in reports:
+              for package in ET.parse(report).iter("package"):
+                  for source in package.iter("class"):
+                      for line in source.iter("line"):
+                          key = source.get("filename").rsplit("Libraries/")[-1], line.get("number")
+                          found = lines.setdefault(package.get("name"), {})
+                          found[key] = found.get(key, False) or line.get("hits") != "0"
+          print("| Assembly | Lines | Covered |\n| --- | ---: | ---: |")
+          for name, found in sorted(lines.items()):
+              print(f"| {name} | {len(found):,} | {sum(found.values()) / len(found):.1%} |")
+          PY
       - name: Check whitespace
         if: matrix.os == 'windows-latest' && matrix.configuration == 'Release'
         run: dotnet format whitespace Acolyte.NET/Acolyte.NET.sln --no-restore --verify-no-changes
@@ -52,10 +75,10 @@ jobs:
       - name: Build the benchmarks
         if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
         run: dotnet build Acolyte.Benchmarks -c Release -p:NuGetAuditMode=all -warnaserror
-      - name: Pack
+      - name: Pack and compare the public API with the last release
         if: matrix.configuration == 'Release'
         run: dotnet pack Acolyte.NET/Acolyte.NET.sln -c Release --no-build -o artifacts -warnaserror
-      - name: Run the example with the local packages
+      - name: Run the example and the clients with the local packages
         if: matrix.configuration == 'Release'
         run: |
           $package = Get-Item artifacts/Acolyte.NET.*.nupkg
@@ -72,6 +95,17 @@ jobs:
             if ($local.Hash -ne $restored.Hash) { throw "The example did not use the local $id package." }
           }
           '' | dotnet run --project $example -c Release --no-build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($client in 'CSharp', 'FSharp') {
+            dotnet run --project "Acolyte.Examples/PackageClients/$client" -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          if ($IsLinux) {
+            dotnet publish Acolyte.Examples/PackageClients/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            ./trimmed/Acolyte.PackageClient.CSharp
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - uses: ./.github/actions/nuget-tools
         if: matrix.configuration == 'Release'
       - name: Verify portable symbols and Source Link
@@ -104,3 +138,20 @@ jobs:
             artifacts/*.nupkg
             artifacts/*.snupkg
           if-no-files-found: error
+
+  benchmarks:
+    name: Run each benchmark once
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # The setups check the results. This run measures nothing.
+      - run: dotnet run --project Acolyte.Benchmarks -c Release -- --filter "*" --job Dry
