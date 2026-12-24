@@ -13,10 +13,12 @@ public static class DoubleExtensions
     /// <param name="value">The first number.</param>
     /// <param name="otherValue">The second number.</param>
     /// <param name="tolerance">The exclusive upper bound on the absolute difference.</param>
-    /// <returns><see langword="true"/> if the absolute difference is below the tolerance.</returns>
+    /// <returns><see langword="true"/> if the absolute difference is below the tolerance. Equal infinities match for a positive tolerance.</returns>
     public static bool IsEqual(this double value, double otherValue, double tolerance)
     {
-        return Math.Abs(value - otherValue) < tolerance;
+        // The difference of two infinities is NaN.
+        return Math.Abs(value - otherValue) < tolerance
+            || (double.IsInfinity(value) && value == otherValue && tolerance > 0);
     }
 
     /// <summary>
