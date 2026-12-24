@@ -110,7 +110,7 @@ public static class MathHelper
         if (value < 0)
         {
             throw new NotImplementedException(
-                "Cannot calculate number of digits for negative value '{value.ToString()}'."
+                $"Cannot calculate number of digits for negative value '{value.ToString()}'."
             );
         }
 
