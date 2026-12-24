@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using Acolyte.Collections.Concurrent;
 using Xunit;
 
@@ -53,6 +54,41 @@ public sealed class ConcurrentDictionaryLookupTests
 
         Assert.False(_dictionary.IsAddedNotGotten(Key, _ => Value, out string? value));
         Assert.Null(value);
+    }
+
+    [Fact]
+    public void IsAddedNotGotten_FactoryReadsTheResultVariable_StoresItsValue()
+    {
+        string? item = Value;
+
+        Assert.True(_dictionary.IsAddedNotGotten(Key, _ => item, out item));
+        Assert.Same(Value, item);
+        Assert.Same(Value, _dictionary[Key]);
+    }
+
+    [Fact]
+    public void IsAddedNotGotten_KeyDisappearsAfterALostInsertion_StoresTheSameValue()
+    {
+        // Arrange. The comparer removes the entry of the other writer after the lost insertion found it.
+        int calls = 0;
+        var comparer = new CallbackComparer();
+        var dictionary = new ConcurrentDictionary<string, string?>(comparer);
+        string? Create(string key)
+        {
+            ++calls;
+            Assert.True(dictionary.TryAdd(key, "winner"));
+            comparer.OnEquals = dictionary.Clear;
+            return Value;
+        }
+
+        // Act.
+        bool isAdded = dictionary.IsAddedNotGotten(Key, Create, out string? value);
+
+        // Assert.
+        Assert.True(isAdded);
+        Assert.Same(Value, value);
+        Assert.Same(Value, dictionary[Key]);
+        Assert.Equal(1, calls);
     }
 
     [Fact]
@@ -125,4 +161,21 @@ public sealed class ConcurrentDictionaryLookupTests
         Assert.Equal("new23", _dictionary.GetOrAdd("new", 4, 5, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
     }
 
+    private sealed class CallbackComparer : IEqualityComparer<string>
+    {
+        public Action? OnEquals { get; set; }
+
+        public bool Equals(string? x, string? y)
+        {
+            var callback = OnEquals;
+            OnEquals = null;
+            callback?.Invoke();
+            return x == y;
+        }
+
+        public int GetHashCode(string obj)
+        {
+            return obj.Length;
+        }
+    }
 }

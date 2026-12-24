@@ -110,6 +110,7 @@ public static class ConcurrentDictionaryExtensions
     /// </summary>
     /// <remarks>
     /// Concurrent callers can run their factories for the same key. Only one of them stores its value.
+    /// If another caller removes the key, a second one can store its value too.
     /// The method does not dispose the other values, because a factory can return a shared object.
     /// A stored value can be <see langword="null" /> if the factory returned it.
     /// </remarks>
@@ -144,6 +145,7 @@ public static class ConcurrentDictionaryExtensions
     /// </summary>
     /// <remarks>
     /// Concurrent callers can run their factories for the same key. Only one of them stores its value.
+    /// If another caller removes the key, a second one can store its value too.
     /// The method does not dispose the other values, because a factory can return a shared object.
     /// A stored value can be <see langword="null" /> if the factory returned it.
     /// </remarks>
@@ -173,7 +175,12 @@ public static class ConcurrentDictionaryExtensions
         dictionary.ThrowIfNull();
         addValueFactory.ThrowIfNull();
 
-        if (dictionary.TryGetValue(key, out value)) return false;
+        // The factory can read the variable that the caller passes as value, so do not write to it before the factory runs.
+        if (dictionary.TryGetValue(key, out TValue? existing))
+        {
+            value = existing;
+            return false;
+        }
 
         TValue? newValue = addValueFactory(key);
         if (newValue is null && !allowNullValues)

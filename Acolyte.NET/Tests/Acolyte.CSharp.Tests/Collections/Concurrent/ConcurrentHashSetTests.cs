@@ -182,4 +182,12 @@ public sealed class ConcurrentHashSetTests
         // Assert.
         Assert.True(isAvailable, "The operation held the lock of its set while it waited for the other set.");
     }
+
+    [Fact]
+    public void AddRange_Null_IsRejected()
+    {
+        var set = new ConcurrentHashSet<int>();
+
+        Assert.Throws<ArgumentNullException>("values", () => set.AddRange(null!));
+    }
 }
