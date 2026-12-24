@@ -183,6 +183,63 @@ public sealed class ConcurrentHashSetTests
         Assert.True(isAvailable, "The operation held the lock of its set while it waited for the other set.");
     }
 
+    [Theory]
+    [MemberData(nameof(ChangeNames))]
+    public void Change_BothSetsBecomeEmptyBeforeIt_AddsNoRemovedItem(string name)
+    {
+        // Arrange.
+        var set = new ConcurrentHashSet<int> { 1 };
+        var other = new ConcurrentHashSet<int> { 1 };
+
+        // Act. The change starts during the removal, so it waits for this set.
+        RemoveFromBothDuring(set, other, () => Changes[name](set, other));
+
+        // Assert.
+        Assert.Empty(set.ToArray());
+    }
+
+    [Theory]
+    [MemberData(nameof(ComparisonNames))]
+    public void Comparison_BothSetsBecomeEmptyBeforeIt_ComparesEmptySets(string name)
+    {
+        // Arrange.
+        var set = new ConcurrentHashSet<int> { 1 };
+        var other = new ConcurrentHashSet<int> { 1 };
+        bool? result = null;
+
+        // Act.
+        RemoveFromBothDuring(set, other, () => result = Comparisons[name](set, other));
+
+        // Assert.
+        Assert.Equal(Comparisons[name](new HashSet<int>(), []), result);
+    }
+
+    [Fact]
+    public void Operation_OfAnEmptySet_DoesNotWaitForAWriteToTheOtherSet()
+    {
+        // Arrange. The other set asks for its next item only after the operations.
+        var empty = new ConcurrentHashSet<int>();
+        var loading = new ConcurrentHashSet<int>();
+        bool isFinished = false;
+        IEnumerable<int> GetItems()
+        {
+            var operations = Task.Run(() =>
+            {
+                empty.ExceptWith(loading);
+                empty.IntersectWith(loading);
+                return empty.Overlaps(loading) || empty.IsProperSupersetOf(loading) || !empty.IsSubsetOf(loading);
+            });
+            isFinished = operations.Wait(ReadLimit) && !operations.Result;
+            yield return 1;
+        }
+
+        // Act.
+        loading.AddRange(GetItems());
+
+        // Assert.
+        Assert.True(isFinished);
+    }
+
     [Fact]
     public void Operation_OfAnEmptySet_DoesNotCopyTheOtherSet()
     {
@@ -224,5 +281,18 @@ public sealed class ConcurrentHashSetTests
         var set = new ConcurrentHashSet<int>();
 
         Assert.Throws<ArgumentNullException>("values", () => set.AddRange(null!));
+    }
+
+    private static void RemoveFromBothDuring(ConcurrentHashSet<int> set, ConcurrentHashSet<int> other, Action operation)
+    {
+        ConcurrentWrite.Run(
+            start => set.RemoveWhere(_ =>
+            {
+                start();
+                other.Clear();
+                return true;
+            }),
+            operation
+        );
     }
 }
