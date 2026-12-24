@@ -99,11 +99,13 @@ public static class EnumExtensions
          where TAttribute : Attribute
     {
         Type type = enumValue.GetType();
-        IReadOnlyList<MemberInfo> members = type.GetMember(enumValue.ToString());
 
-        if (members.Count == 0) return Array.Empty<TAttribute>();
+        // Look only at the constants. An inherited method such as "Equals" can have the same name.
+        FieldInfo? member = type.GetField(
+            enumValue.ToString(), BindingFlags.Public | BindingFlags.Static
+        );
 
-        MemberInfo member = members[0];
+        if (member is null) return Array.Empty<TAttribute>();
 
         return member.GetCustomAttributes(typeof(TAttribute), inherit: false)
             .Cast<TAttribute>()
