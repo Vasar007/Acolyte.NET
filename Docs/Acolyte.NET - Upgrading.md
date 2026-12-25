@@ -29,6 +29,7 @@ The public API keeps all its members. These calls give another result, because t
 | `value.To<int>()` for null | `NullReferenceException` | `InvalidCastException` |
 | `IsAddedNotGotten` for an existing null, or if two calls create the same object | `true` for each call | `true` only for the call that stored the value |
 | `TryGetKey`, `TryGetValue`, `GetOrAdd`, `GetOrAddKey` and `GetOrAddValue` with a null function, `ConcurrentHashSet.AddRange` with a null sequence | No exception or `NullReferenceException` | `ArgumentNullException` |
+| `IndexOf`, `DistinctBy`, `IsAddedNotGotten`, `GetOrAdd` and the methods of `TimeBasedConcurrentDictionary` with several null arguments | The exception named a later argument | The exception names the first one |
 | `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
 | Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
 | `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |

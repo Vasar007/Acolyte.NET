@@ -123,6 +123,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     public TValue GetOrAddValue(TKey key, Func<TKey, TValue> valueFactory,
         TwoWayDictionaryAddFlags flags)
     {
+        key.ThrowIfNullValue();
         valueFactory.ThrowIfNull();
 
         return GetOrAdd(
@@ -160,6 +161,7 @@ public class ConcurrentTwoWayDictionary<TKey, TValue> : TwoWayDictionary<TKey, T
     public TKey GetOrAddKey(TValue value, Func<TValue, TKey> keyFactory,
         TwoWayDictionaryAddFlags flags)
     {
+        value.ThrowIfNullValue();
         keyFactory.ThrowIfNull();
 
         return GetOrAdd(
