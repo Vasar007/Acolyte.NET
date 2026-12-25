@@ -64,7 +64,7 @@ public sealed class ParallelLoopTestGenerator : IIncrementalGenerator
         // Each loop runs over integers. A callback with a result returns text.
         var types = new[] { SpecialType.System_Int32, SpecialType.System_String }
             .Take(definition.TypeParameters.Length)
-            .Select(ITypeSymbol(type) => compilation.GetSpecialType(type))
+            .Select(type => (ITypeSymbol) compilation.GetSpecialType(type))
             .ToArray();
         if (types.Length != definition.TypeParameters.Length || definition.Parameters.Length != 3) return null;
 
