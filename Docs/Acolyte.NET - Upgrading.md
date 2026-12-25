@@ -31,6 +31,7 @@ The public API keeps all its members. These calls give another result, because t
 | `IsAddedNotGotten` for an existing null, or if two calls create the same object | `true` for each call | `true` only for the call that stored the value |
 | `TryGetKey`, `TryGetValue`, `GetOrAdd`, `GetOrAddKey` and `GetOrAddValue` with a null function, `ConcurrentHashSet.AddRange` with a null sequence | No exception or `NullReferenceException` | `ArgumentNullException` |
 | `IndexOf`, `DistinctBy`, `IsAddedNotGotten`, `GetOrAdd`, the parallel loops, the constructors of `FormatString` and `ExpendableFormatString` and the methods of `TimeBasedConcurrentDictionary` with several null arguments | The exception named a later argument | The exception names the first one |
+| `GetOrAddKey` of a concurrent two-way dictionary with a null value | The exception named `key` | The exception names `value` |
 | `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
 | Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
 | `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |
@@ -43,9 +44,9 @@ The public API keeps all its members. These calls give another result, because t
 | `GetDescription` and `GetEnumValueAttributes` for an enum member with the name of an inherited method, such as `Equals` or `CompareTo` | The name and no attributes | The description and the attributes |
 | `EnumeratePublicInstanceProperties` for a type with an indexer, such as `List<T>` | `TargetParameterCountException` | The values of the other properties |
 | `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
-| A removal from a two-way dictionary with a failing comparer | One half of the pair stayed | Both halves stay |
-| `TwoWayDictionary.Add` with a value comparer that throws something else than `ArgumentException` | The key stayed without its value | The key is gone too |
-| `ToSingleString`, `MinMax` with a numeric selector and the parallel loops without an index for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
+| A removal from a two-way dictionary with a comparer that fails once | One half of the pair stayed | Both halves stay |
+| `TwoWayDictionary.Add` with a value comparer that fails once with something else than `ArgumentException` | The key stayed without its value | The key is gone too |
+| `ToSingleString`, `MinMax` with a selector for `int`, `long`, `float`, `double` or `decimal` and without a comparer, and the parallel loops without an index for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
 | `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
 
 If you add one to `NumberOfDigits`, remove the correction.
@@ -95,7 +96,10 @@ These results differ after the change:
 
 - `MinBy` and `MaxBy` of .NET skip null keys. The library passes them to the comparer. The default comparer treats null as the smallest key.
 - For a list or an array, `LastOrDefault` of .NET calls the predicate from the end and stops at the first match. The library calls it for each item from the start.
+- `LastOrDefault` of .NET can also skip the projections of earlier items. For example, `lines.Select(int.Parse).LastOrDefault(-1)` parses only the last line of an array.
+  If each item needs a check, call `ToList()` first.
 - For the same seed, `NextInt64` of .NET gives other numbers. With equal bounds, it returns the bound instead of an exception.
+- For some seeds, `NextSingle` of .NET also gives other numbers. To keep the old sequence, use `random.NextSingle(0f, 1f)`.
 
 The ranges for `decimal`, `float`, `double` and `TimeSpan` are extensions of `Random`. Use them as `Random.Shared.NextDecimal(1, 5)`.
 

@@ -76,7 +76,8 @@ public class TwoWayDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TVa
     /// <remarks>
     /// The constructor uses both dictionaries directly. The caller must supply matching entries.
     /// Both dictionaries must accept each change. If one of them refuses a change or throws, for example because it is read-only,
-    /// only one half of a pair can stay. A failing comparer of a <see cref="Dictionary{TKey, TValue}" /> does not have this effect.
+    /// only one half of a pair can stay. If a comparer of a <see cref="Dictionary{TKey, TValue}" /> fails, the class corrects the other half.
+    /// The correction calls the comparer again, so it needs a comparer that works at this moment.
     /// </remarks>
     /// <param name="fwdDictionary">The mapping from keys to values.</param>
     /// <param name="revDictionary">The inverse mapping from values to keys.</param>
