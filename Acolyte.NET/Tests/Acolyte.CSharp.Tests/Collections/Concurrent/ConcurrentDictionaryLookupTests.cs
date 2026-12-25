@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using Acolyte.Collections.Concurrent;
+using Acolyte.Tests.Helpers.Stubs.Collections;
 using Xunit;
 
 namespace Acolyte.Tests.Collections.Concurrent;
 
 public sealed class ConcurrentDictionaryLookupTests
 {
+    private const string Factory = "valueFactory";
+    private const string NewKey = "new";
     private const string Key = "key";
     private const string Value = "value";
     private readonly ConcurrentDictionary<string, string?> _dictionary = new();
@@ -77,7 +79,7 @@ public sealed class ConcurrentDictionaryLookupTests
         {
             ++calls;
             Assert.True(dictionary.TryAdd(key, "winner"));
-            comparer.OnEquals = dictionary.Clear;
+            comparer.OnNextEquals = dictionary.Clear;
             return Value;
         }
 
@@ -114,11 +116,11 @@ public sealed class ConcurrentDictionaryLookupTests
         _dictionary[Key] = Value;
 
         Assert.Throws<ArgumentNullException>(
-            "valueFactory",
+            Factory,
             () => ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 1, (Func<string, int, string?>) null!)
         );
         Assert.Throws<ArgumentNullException>(
-            "valueFactory", () => _dictionary.GetOrAdd(Key, 1, 2, (Func<string, int, int, string?>) null!)
+            Factory, () => _dictionary.GetOrAdd(Key, 1, 2, (Func<string, int, int, string?>) null!)
         );
     }
 
@@ -157,25 +159,7 @@ public sealed class ConcurrentDictionaryLookupTests
     {
         Assert.Equal("key1", ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 1, (key, arg) => $"{key}{arg}"));
         Assert.Equal("key1", ConcurrentDictionaryExtensions.GetOrAdd(_dictionary, Key, 2, (key, arg) => $"{key}{arg}"));
-        Assert.Equal("new23", _dictionary.GetOrAdd("new", 2, 3, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
-        Assert.Equal("new23", _dictionary.GetOrAdd("new", 4, 5, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
-    }
-
-    private sealed class CallbackComparer : IEqualityComparer<string>
-    {
-        public Action? OnEquals { get; set; }
-
-        public bool Equals(string? x, string? y)
-        {
-            var callback = OnEquals;
-            OnEquals = null;
-            callback?.Invoke();
-            return x == y;
-        }
-
-        public int GetHashCode(string obj)
-        {
-            return obj.Length;
-        }
+        Assert.Equal("new23", _dictionary.GetOrAdd(NewKey, 2, 3, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
+        Assert.Equal("new23", _dictionary.GetOrAdd(NewKey, 4, 5, (key, arg1, arg2) => $"{key}{arg1}{arg2}"));
     }
 }

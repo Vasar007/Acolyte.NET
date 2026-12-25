@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using Acolyte.Exceptions.Handlers;
+using Acolyte.Tests.Helpers.Stubs.Exceptions;
 using Xunit;
 
 namespace Acolyte.Tests.Exceptions.Handlers;
@@ -41,9 +42,9 @@ public sealed class AppDomainUnhandledExceptionManagerTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference Register(string registeredName, string removedName)
     {
-        var handler = new Handler(registeredName);
+        var handler = new NamedHandler(registeredName);
         AppDomainUnhandledExceptionManager.RegisterHandler(handler);
-        AppDomainUnhandledExceptionManager.UnregisterHandler(new Handler(removedName));
+        AppDomainUnhandledExceptionManager.UnregisterHandler(new NamedHandler(removedName));
         return new WeakReference(handler);
     }
 
@@ -52,12 +53,5 @@ public sealed class AppDomainUnhandledExceptionManagerTests
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
-    }
-
-    private sealed record Handler(string Name) : IUnhandledExceptionHandler
-    {
-        public void HandleUnhandledException(object sender, UnhandledExceptionEventArgs e)
-        {
-        }
     }
 }

@@ -9,6 +9,9 @@ namespace Acolyte.Tests.Numeric;
 
 public sealed class DataSizeTests
 {
+    private const int BytesInKilobyte = 1000;
+    private const int BytesInKibibyte = 1024;
+
     public DataSizeTests()
     {
     }
@@ -31,8 +34,8 @@ public sealed class DataSizeTests
     [Fact]
     public void ToUnit_DecimalAndBinaryBoundaries_HaveDifferentScales()
     {
-        var kilo = new DataSize(1000);
-        var kibi = new DataSize(1024);
+        var kilo = new DataSize(BytesInKilobyte);
+        var kibi = new DataSize(BytesInKibibyte);
         Assert.Equal(1m, kilo.ToUnit(DataSizeUnit.Kilobyte));
         Assert.Equal(0.9765625m, kilo.ToUnit(DataSizeUnit.Kibibyte));
         Assert.Equal(1.024m, kibi.ToUnit(DataSizeUnit.Kilobyte));
@@ -52,12 +55,12 @@ public sealed class DataSizeTests
             }
             else if (unit <= DataSizeUnit.Exabyte)
             {
-                decimalBytes *= 1000;
+                decimalBytes *= BytesInKilobyte;
                 Assert.Equal(decimalBytes, DataSize.From(1, unit).Bytes);
             }
             else
             {
-                binaryBytes *= 1024;
+                binaryBytes *= BytesInKibibyte;
                 Assert.Equal(binaryBytes, DataSize.From(1, unit).Bytes);
             }
         }
@@ -146,7 +149,7 @@ public sealed class DataSizeTests
     {
         var small = new DataSize(999);
         var large = DataSize.From(1, DataSizeUnit.Kilobyte);
-        var sameAsLarge = new DataSize(1000);
+        var sameAsLarge = new DataSize(BytesInKilobyte);
 
         Assert.True(small < large);
         Assert.True(small <= large);

@@ -11,6 +11,7 @@ namespace Acolyte.Benchmarks.Enumerations;
 [MemoryDiagnoser]
 public class EnumValueBenchmarks
 {
+    private const string Text = "Do it first";
     private readonly Access _value = Access.Read | Access.Delete;
     private readonly Access _single = Access.Delete;
     private readonly DayOfWeek _day = DayOfWeek.Friday;
@@ -21,7 +22,7 @@ public class EnumValueBenchmarks
     {
         if (!Values().SequenceEqual(Enum.GetValues<DayOfWeek>()) || !Defined() || !SingleFlag() || !AnyFlag() ||
             !SplitFlags().SequenceEqual([Access.Read, Access.Delete]) || AllFlags() != (Access)31 ||
-            Maximum() != DayOfWeek.Saturday || Description() != "Do it first" || !AnyBit() || !AnyIntegerBit())
+            Maximum() != DayOfWeek.Saturday || Description() != Text || !AnyBit() || !AnyIntegerBit())
         {
             throw new InvalidOperationException("Unexpected enumeration result.");
         }
@@ -65,7 +66,7 @@ public class EnumValueBenchmarks
     {
         Low,
 
-        [Description("Do it first")]
+        [Description(Text)]
         High,
     }
 }

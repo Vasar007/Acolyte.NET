@@ -14,6 +14,9 @@ namespace Acolyte.Tests.Linq;
 
 public sealed class MinMaxWithSelectorTests
 {
+    private const string Source = "source";
+    private const string Selector = "selector";
+
     public MinMaxWithSelectorTests()
     {
     }
@@ -30,7 +33,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<int>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<int>.Instance)
         );
     }
 
@@ -42,7 +45,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -54,7 +57,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<int?>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<int?>.Instance)
         );
     }
 
@@ -66,7 +69,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -303,7 +306,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<long>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<long>.Instance)
         );
     }
 
@@ -315,7 +318,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -327,7 +330,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<long?>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<long?>.Instance)
         );
     }
 
@@ -339,7 +342,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -578,7 +581,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<float>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<float>.Instance)
         );
     }
 
@@ -590,7 +593,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -602,7 +605,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<float?>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<float?>.Instance)
         );
     }
 
@@ -614,7 +617,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -853,7 +856,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<double>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<double>.Instance)
         );
     }
 
@@ -865,7 +868,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -877,7 +880,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<double?>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<double?>.Instance)
         );
     }
 
@@ -889,7 +892,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -1128,7 +1131,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<decimal>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<decimal>.Instance)
         );
     }
 
@@ -1140,7 +1143,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -1152,7 +1155,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(DiscardFunction<decimal?>.Instance)
+            Source, () => nullValue!.MinMax(DiscardFunction<decimal?>.Instance)
         );
     }
 
@@ -1164,7 +1167,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -1406,7 +1409,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(discardKeySelector)
+            Source, () => nullValue!.MinMax(discardKeySelector)
         );
     }
 
@@ -1419,7 +1422,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(discardKeySelector)
+            Source, () => nullValue!.MinMax(discardKeySelector)
         );
     }
 
@@ -1431,7 +1434,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -1443,7 +1446,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!)
+            Selector, () => emptyCollection.MinMax(selector: null!)
         );
     }
 
@@ -1457,7 +1460,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(discardKeySelector, comparer)
+            Source, () => nullValue!.MinMax(discardKeySelector, comparer)
         );
         comparer.VerifyNoCalls();
     }
@@ -1472,7 +1475,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "source", () => nullValue!.MinMax(discardKeySelector, comparer)
+            Source, () => nullValue!.MinMax(discardKeySelector, comparer)
         );
         comparer.VerifyNoCalls();
     }
@@ -1486,7 +1489,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!, comparer)
+            Selector, () => emptyCollection.MinMax(selector: null!, comparer)
         );
         comparer.VerifyNoCalls();
     }
@@ -1500,7 +1503,7 @@ public sealed class MinMaxWithSelectorTests
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>(
-            "selector", () => emptyCollection.MinMax(selector: null!, comparer)
+            Selector, () => emptyCollection.MinMax(selector: null!, comparer)
         );
         comparer.VerifyNoCalls();
     }

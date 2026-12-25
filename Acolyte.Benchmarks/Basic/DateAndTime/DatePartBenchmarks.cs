@@ -7,8 +7,10 @@ namespace Acolyte.Benchmarks.Basic.DateAndTime;
 [MemoryDiagnoser]
 public class DatePartBenchmarks
 {
-    private DateTime _first = new(2024, 2, 29, 10, 20, 30, 400, DateTimeKind.Utc);
-    private DateTime _second = new(2024, 2, 29, 10, 20, 30, 700, DateTimeKind.Utc);
+    private static readonly DateTime Second = new(2024, 2, 29, 10, 20, 30, DateTimeKind.Utc);
+
+    private DateTime _first = Second.AddMilliseconds(400);
+    private DateTime _second = Second.AddMilliseconds(700);
 
     [GlobalSetup]
     public void Setup()

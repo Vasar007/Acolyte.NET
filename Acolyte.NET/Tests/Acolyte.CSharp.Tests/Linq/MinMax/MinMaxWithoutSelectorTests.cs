@@ -13,6 +13,8 @@ namespace Acolyte.Tests.Linq;
 
 public sealed class MinMaxWithoutSelectorTests
 {
+    private const string Source = "source";
+
     public MinMaxWithoutSelectorTests()
     {
     }
@@ -28,7 +30,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<int>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -38,7 +40,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<int?>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     #endregion
@@ -240,7 +242,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<long>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -250,7 +252,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<long?>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     #endregion
@@ -454,7 +456,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<float>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -464,7 +466,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<float?>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     #endregion
@@ -668,7 +670,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<double>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -678,7 +680,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<double?>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     #endregion
@@ -882,7 +884,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<decimal>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -892,7 +894,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<decimal?>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     #endregion
@@ -1099,7 +1101,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<DummyStruct>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -1109,7 +1111,7 @@ public sealed class MinMaxWithoutSelectorTests
         const IEnumerable<DummyClass>? nullValue = null;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax());
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax());
     }
 
     [Fact]
@@ -1120,7 +1122,7 @@ public sealed class MinMaxWithoutSelectorTests
         var comparer = MockComparer<DummyStruct>.Default;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax(comparer));
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax(comparer));
         comparer.VerifyNoCalls();
     }
 
@@ -1132,7 +1134,7 @@ public sealed class MinMaxWithoutSelectorTests
         var comparer = MockComparer<DummyClass>.Default;
 
         // Act & Assert.
-        Assert.Throws<ArgumentNullException>("source", () => nullValue!.MinMax(comparer));
+        Assert.Throws<ArgumentNullException>(Source, () => nullValue!.MinMax(comparer));
         comparer.VerifyNoCalls();
     }
 

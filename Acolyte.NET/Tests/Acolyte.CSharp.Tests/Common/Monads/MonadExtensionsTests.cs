@@ -6,6 +6,9 @@ namespace Acolyte.Tests.Common.Monads;
 
 public sealed class MonadExtensionsTests
 {
+    private const string Text = "text";
+    private const string NoText = "none";
+    private const string Function = "func";
     private const int Fallback = 9;
 
     public MonadExtensionsTests()
@@ -17,8 +20,8 @@ public sealed class MonadExtensionsTests
     {
         int? number = 3;
 
-        Assert.Equal(4, "text".With(text => text.Length));
-        Assert.Equal(4, "text".With(text => text.Length, Fallback));
+        Assert.Equal(4, Text.With(text => text.Length));
+        Assert.Equal(4, Text.With(text => text.Length, Fallback));
         Assert.Equal(4, number.With(value => value + 1));
         Assert.Equal(4, number.With(value => value + 1, Fallback));
     }
@@ -42,10 +45,10 @@ public sealed class MonadExtensionsTests
         Assert.Equal(3, 3.ApplyIf(false, value => value * 2));
         Assert.Equal(6, 3.ApplyIf(value => value == 3, value => value * 2));
         Assert.Equal(3, 3.ApplyIf(value => value != 3, value => value * 2));
-        Assert.Equal("3", 3.ApplyIf(true, value => value.ToString(), "none"));
-        Assert.Equal("none", 3.ApplyIf(false, value => value.ToString(), "none"));
-        Assert.Equal("3", 3.ApplyIf(value => value == 3, value => value.ToString(), "none"));
-        Assert.Equal("none", 3.ApplyIf(value => value != 3, value => value.ToString(), "none"));
+        Assert.Equal("3", 3.ApplyIf(true, value => value.ToString(), NoText));
+        Assert.Equal(NoText, 3.ApplyIf(false, value => value.ToString(), NoText));
+        Assert.Equal("3", 3.ApplyIf(value => value == 3, value => value.ToString(), NoText));
+        Assert.Equal(NoText, 3.ApplyIf(value => value != 3, value => value.ToString(), NoText));
     }
 
     [Fact]
@@ -55,15 +58,15 @@ public sealed class MonadExtensionsTests
         string? missing = null;
         int? missingNumber = null;
 
-        Assert.Throws<ArgumentNullException>("func", () => missing.With((Func<string, int>) null!));
-        Assert.Throws<ArgumentNullException>("func", () => missing.With((Func<string, int>) null!, Fallback));
-        Assert.Throws<ArgumentNullException>("func", () => missingNumber.With((Func<int, int>) null!));
-        Assert.Throws<ArgumentNullException>("func", () => missingNumber.With((Func<int, int>) null!, Fallback));
-        Assert.Throws<ArgumentNullException>("func", () => 3.ApplyIf(false, (Func<int, int>) null!));
-        Assert.Throws<ArgumentNullException>("func", () => 3.ApplyIf(_ => false, (Func<int, int>) null!));
-        Assert.Throws<ArgumentNullException>("func", () => 3.ApplyIf(false, (Func<int, string>) null!, "none"));
+        Assert.Throws<ArgumentNullException>(Function, () => missing.With((Func<string, int>) null!));
+        Assert.Throws<ArgumentNullException>(Function, () => missing.With((Func<string, int>) null!, Fallback));
+        Assert.Throws<ArgumentNullException>(Function, () => missingNumber.With((Func<int, int>) null!));
+        Assert.Throws<ArgumentNullException>(Function, () => missingNumber.With((Func<int, int>) null!, Fallback));
+        Assert.Throws<ArgumentNullException>(Function, () => 3.ApplyIf(false, (Func<int, int>) null!));
+        Assert.Throws<ArgumentNullException>(Function, () => 3.ApplyIf(_ => false, (Func<int, int>) null!));
+        Assert.Throws<ArgumentNullException>(Function, () => 3.ApplyIf(false, (Func<int, string>) null!, NoText));
         Assert.Throws<ArgumentNullException>(
-            "condition", () => 3.ApplyIf((Func<int, bool>) null!, value => value.ToString(), "none")
+            "condition", () => 3.ApplyIf((Func<int, bool>) null!, value => value.ToString(), NoText)
         );
     }
 

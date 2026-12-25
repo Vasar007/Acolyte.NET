@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Acolyte.Basic.Disposal;
 using Acolyte.Collections.Concurrent;
+using Acolyte.Tests.Helpers.Stubs.Collections;
 using Xunit;
 
 namespace Acolyte.Tests.Collections.Concurrent;
@@ -48,7 +49,7 @@ public sealed class ConcurrentDictionaryDisposalTests
         using var second = new DisposableAction(() => ++secondCalls);
         var comparer = new CallbackComparer();
         var dictionary = new ConcurrentDictionary<string, DisposableAction>(comparer) { [Key] = first };
-        comparer.OnNextCall = () => dictionary[Key] = second;
+        comparer.OnNextHash = () => dictionary[Key] = second;
 
         // Act. The removal is the first step that hashes the key.
         dictionary.DisposeAndClearSafe();
@@ -67,7 +68,7 @@ public sealed class ConcurrentDictionaryDisposalTests
         using var value = new DisposableAction(() => ++calls);
         var comparer = new CallbackComparer();
         var dictionary = new ConcurrentDictionary<string, DisposableAction>(comparer) { [Key] = value };
-        comparer.OnNextCall = () => Assert.True(dictionary.TryRemove(Key, out _));
+        comparer.OnNextHash = () => Assert.True(dictionary.TryRemove(Key, out _));
 
         // Act.
         dictionary.DisposeAndClearSafe();
@@ -84,7 +85,7 @@ public sealed class ConcurrentDictionaryDisposalTests
         var comparer = new CallbackComparer();
         var dictionary = new ConcurrentDictionary<string, Handle>(comparer) { [Key] = new Handle(7, calls) };
         Handle.Undefined = 0;
-        comparer.OnNextCall = () => Assert.True(dictionary.TryRemove(Key, out _));
+        comparer.OnNextHash = () => Assert.True(dictionary.TryRemove(Key, out _));
 
         // Act.
         dictionary.DisposeAndClearSafe();
@@ -111,24 +112,6 @@ public sealed class ConcurrentDictionaryDisposalTests
         {
             if (_calls is null) ++Undefined;
             _calls?.Add(_id);
-        }
-    }
-
-    private sealed class CallbackComparer : IEqualityComparer<string>
-    {
-        public Action? OnNextCall { get; set; }
-
-        public bool Equals(string? x, string? y)
-        {
-            return x == y;
-        }
-
-        public int GetHashCode(string obj)
-        {
-            Action? callback = OnNextCall;
-            OnNextCall = null;
-            callback?.Invoke();
-            return obj.Length;
         }
     }
 }

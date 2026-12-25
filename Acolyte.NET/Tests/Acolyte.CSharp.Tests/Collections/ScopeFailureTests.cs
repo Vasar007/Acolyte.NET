@@ -1,8 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Acolyte.Basic.Disposal;
 using Acolyte.Collections;
 using Acolyte.Tests.Helpers.Collections.Concurrent;
+using Acolyte.Tests.Helpers.Stubs.Disposal;
 using Xunit;
 
 namespace Acolyte.Tests.Collections;
@@ -51,34 +51,5 @@ public sealed class ScopeFailureTests
 
         Assert.Equal(1, calls);
         Assert.Equal(1, failure.Attempts);
-    }
-
-    private sealed class BrokenResource : IDisposable, IAsyncDisposable
-    {
-        public int Attempts { get; private set; }
-        public int FormatCalls { get; private set; }
-
-        public void Dispose()
-        {
-            ++Attempts;
-            throw new FormatException();
-        }
-
-        public ValueTask DisposeAsync()
-        {
-            ++Attempts;
-            return ValueTask.FromException(new BrokenMessageException());
-        }
-
-        public override string ToString()
-        {
-            ++FormatCalls;
-            throw new ObjectDisposedException(nameof(BrokenResource));
-        }
-    }
-
-    private sealed class BrokenMessageException : Exception
-    {
-        public override string Message => throw new InvalidOperationException();
     }
 }

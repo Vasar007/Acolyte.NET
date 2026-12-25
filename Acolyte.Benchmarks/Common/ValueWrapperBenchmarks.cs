@@ -11,10 +11,12 @@ namespace Acolyte.Benchmarks.Common;
 [MemoryDiagnoser]
 public class ValueWrapperBenchmarks
 {
+    private const string Reason = "reason";
+    private const int Fallback = 5;
     private readonly Result<int, string> _result = Result.Ok(1);
     private readonly Result<int, string> _sameResult = Result.Ok(1);
-    private readonly Reasonable<int> _reasonable = 1.Because("reason");
-    private readonly Reasonable<int> _sameReasonable = 1.Because("reason");
+    private readonly Reasonable<int> _reasonable = 1.Because(Reason);
+    private readonly Reasonable<int> _sameReasonable = 1.Because(Reason);
     private readonly string? _missing = null;
     private readonly int _number = 2;
     private readonly DayOfWeek _day = DayOfWeek.Friday;
@@ -23,8 +25,8 @@ public class ValueWrapperBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        if (!EqualResults() || !EqualReasonables() || DefaultReasonable() || MissingWithDefault() != 5 ||
-            Applied() != 4 || TupleItems() != 6 || CastEnum() != 5)
+        if (!EqualResults() || !EqualReasonables() || DefaultReasonable() || MissingWithDefault() != Fallback ||
+            Applied() != 4 || TupleItems() != 6 || CastEnum() != (int)DayOfWeek.Friday)
         {
             throw new InvalidOperationException("Unexpected wrapper result.");
         }
@@ -40,7 +42,7 @@ public class ValueWrapperBenchmarks
     public bool DefaultReasonable() => _reasonable.IsDefault;
 
     [Benchmark]
-    public int MissingWithDefault() => _missing.With(static text => text.Length, 5);
+    public int MissingWithDefault() => _missing.With(static text => text.Length, Fallback);
 
     [Benchmark]
     public int Applied() => _number.ApplyIf(static value => value == 2, static value => value * 2);

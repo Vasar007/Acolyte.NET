@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Acolyte.Common;
 using Acolyte.Linq;
+using Acolyte.Tests.Helpers.Stubs.Collections;
 using Xunit;
 
 namespace Acolyte.Tests.Linq;
@@ -14,6 +15,8 @@ namespace Acolyte.Tests.Linq;
 /// </summary>
 public sealed class CollectionShapeTests
 {
+    private const int LongLength = 20;
+
     public CollectionShapeTests()
     {
     }
@@ -36,10 +39,10 @@ public sealed class CollectionShapeTests
     public void IndexOf_ListWithItsOwnOrder_FollowsTheEnumerator()
     {
         var source = new ReversedList { 1, 2, 3 };
-        var longSource = new ReversedList(Enumerable.Range(1, 20));
+        var longSource = new ReversedList(Enumerable.Range(1, LongLength));
 
         Assert.Equal(0, EnumerableExtensions.IndexOf(source, 3));
-        Assert.Equal((1, 20), MinMaxOf(longSource));
+        Assert.Equal((1, LongLength), MinMaxOf(longSource));
         Assert.Equal(1, longSource.Enumerations);
     }
 
@@ -95,11 +98,11 @@ public sealed class CollectionShapeTests
     [Fact]
     public void MinMax_Selector_RunsOncePerItem()
     {
-        int[] items = Enumerable.Range(1, 20).ToArray();
+        int[] items = Enumerable.Range(1, LongLength).ToArray();
         int calls = 0;
 
-        Assert.Equal((-20, -1), items.MinMax(item => { ++calls; return -item; }));
-        Assert.Equal((-20, -1), items.MinMax(item => { ++calls; return (int?) -item; }));
+        Assert.Equal((-LongLength, -1), items.MinMax(item => { ++calls; return -item; }));
+        Assert.Equal((-LongLength, -1), items.MinMax(item => { ++calls; return (int?) -item; }));
         Assert.Equal(2 * items.Length, calls);
     }
 
@@ -168,25 +171,5 @@ public sealed class CollectionShapeTests
         yield return new Collection<T>(items);
         yield return new Queue<T>(items);
         yield return items.Where(_ => true);
-    }
-
-    private sealed class ReversedList : List<int>, IEnumerable<int>
-    {
-        public int Enumerations { get; private set; }
-
-        public ReversedList()
-        {
-        }
-
-        public ReversedList(IEnumerable<int> items)
-            : base(items)
-        {
-        }
-
-        IEnumerator<int> IEnumerable<int>.GetEnumerator()
-        {
-            ++Enumerations;
-            for (int i = Count - 1; i >= 0; --i) yield return this[i];
-        }
     }
 }
