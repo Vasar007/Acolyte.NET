@@ -33,7 +33,7 @@ flowchart TD
 
 The build runs the C# and F# suites separately. Each Release job packs
 the libraries, compares their public API with the last release and runs the example and the
-[package clients](Acolyte.Examples/PackageClients/README.md). If the example restores a different
+[package tests](Acolyte.NET/Tests/Acolyte.PackageTests/README.md). If the example restores a different
 package, compare the local archive with the copy in the NuGet cache.
 The summary of the run shows the line coverage. A separate job runs each benchmark once to check its setup.
 

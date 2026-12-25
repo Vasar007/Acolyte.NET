@@ -2,9 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Acolyte.PackageClient.FSharp</AssemblyName>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <IsPackable>false</IsPackable>
+    <AssemblyName>Acolyte.PackageTests.FSharp</AssemblyName>
     <LangVersion>8.0</LangVersion>
   </PropertyGroup>
 

@@ -6,7 +6,7 @@ using Acolyte.Basic.Disposal;
 using Acolyte.Numeric;
 using Acolyte.Xml;
 
-namespace Acolyte.PackageClient;
+namespace Acolyte.PackageTests;
 
 /// <summary>
 /// Calls that compile with the last release. A new overload, interface or annotation can break them.
