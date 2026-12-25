@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Acolyte.Assertions;
 
@@ -16,6 +17,9 @@ public static partial class EnumerableExtensions
     /// <returns>
     /// Items from each sequence in turn, yielding those from the first sequence first.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="sequences" /> is <see langword="null" />. The check runs at the start of the enumeration.
+    /// </exception>
     public static IEnumerable<T> Collapse<T>(this IEnumerable<IEnumerable<T>> sequences)
     {
         sequences.ThrowIfNull();
