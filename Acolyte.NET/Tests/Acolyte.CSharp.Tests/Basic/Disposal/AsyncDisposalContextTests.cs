@@ -111,11 +111,13 @@ public sealed class AsyncDisposalContextTests
         _ = resettable.Value;
 
         // Act. AsyncDisposableAction implements both interfaces, so the earlier names need the class name.
+#pragma warning disable CS0618 // The earlier names work until version 5.0.
         await AsyncDisposableExtensions.DisposeSafe(Create("single"));
         await AsyncDisposableExtensions.DisposeSafe(lazy);
         await AsyncDisposableExtensions.DisposeSafe(resettable);
         await AsyncDisposableExtensions.DisposeSafe(new IAsyncDisposable?[] { null, Create("sequence") });
         await AsyncDisposableExtensions.DisposeSafe((IAsyncDisposable?) null);
+#pragma warning restore CS0618
 
         // Assert.
         Assert.Equal(["single", "lazy", "resettable", "sequence"], disposed);

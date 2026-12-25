@@ -4,6 +4,7 @@ Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
 - [C# results in 4.3](#c-results-in-43)
+- [Obsolete C# members in 4.3](#obsolete-c-members-in-43)
 - [C# names in 4.3](#c-names-in-43)
 - [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
@@ -70,6 +71,15 @@ These fixes need no change of your code:
 - Asynchronous disposal of one resource no longer returns to the thread of the caller.
 
 If nobody threw the exception of a failed task, the result of `WrapResultOrExceptionAsync` holds it without a stack trace.
+
+## Obsolete C# members in 4.3
+
+Version 5.0 removes the members in this table. Until then, a call gives the warning CS0618.
+If your project treats warnings as errors, replace the calls together with the update.
+
+| Obsolete | Replacement |
+| --- | --- |
+| `DisposeSafe` for `IAsyncDisposable`, also in `Lazy<T>`, `ResetableLazy<T>` and a sequence | `DisposeSafeAsync` |
 
 ## C# names in 4.3
 
@@ -149,7 +159,7 @@ Register resources before disposal begins. A late registration of a non-null res
 `ObjectDisposedException` instead of leaving it outside cleanup.
 
 `scope.DisposeSafe()` still means synchronous disposal. For asynchronous cleanup with tracing,
-use `await ((IAsyncDisposable)scope).DisposeSafe()`. If an explicit call such as
+use `await scope.DisposeSafeAsync()` since 4.3. If an explicit call such as
 `lazy.DisposeSafe<DisposableScope>()` becomes ambiguous, use `lazy.DisposeSafe()` for synchronous cleanup.
 If nullable analysis then reports `CS8620`, declare the variable as `Lazy<DisposableScope?>`.
 
