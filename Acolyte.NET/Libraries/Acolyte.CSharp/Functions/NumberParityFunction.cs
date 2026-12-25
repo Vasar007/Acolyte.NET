@@ -1,5 +1,4 @@
 ﻿using System;
-using Acolyte.Basic.Randomness;
 
 namespace Acolyte.Functions;
 
@@ -74,7 +73,7 @@ public static class NumberParityFunction
         where T : class
     {
         // Convert values to null if randomly created Int32 is odd.
-        int mark = StaticRandom.Next();
+        int mark = Random.Shared.Next();
         return IsEven(mark)
             ? value
             : null;
@@ -90,7 +89,7 @@ public static class NumberParityFunction
         where T : struct
     {
         // Convert values to null if randomly created Int32 is odd.
-        int mark = StaticRandom.Next();
+        int mark = Random.Shared.Next();
         return IsEven(mark)
             ? value
             : null;
@@ -108,7 +107,7 @@ public static class NumberParityFunction
         where T : struct
     {
         // Convert values to null if randomly created Int32 is odd.
-        int mark = StaticRandom.Next();
+        int mark = Random.Shared.Next();
         return IsEven(mark)
             ? value
             : null;

@@ -35,6 +35,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.Max\" instead. This method will be removed in next major version.", error: false)]
     public static TSource? Max<TSource>(this IEnumerable<TSource> source,
         IComparer<TSource>? comparer)
     {
@@ -75,6 +76,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.MaxBy\" instead. This method will be removed in next major version.", error: false)]
     public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
     {
@@ -110,6 +112,7 @@ public static partial class EnumerableExtensions
     /// The values of <paramref name="keySelector" /> implement neither <see cref="IComparable" />
     /// nor <see cref="IComparable{TKey}" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.MaxBy\" instead. This method will be removed in next major version.", error: false)]
     public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector)
     {

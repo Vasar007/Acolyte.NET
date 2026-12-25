@@ -31,6 +31,7 @@ public static partial class EnumerableExtensions
     /// <exception cref="InvalidOperationException">
     /// The input sequence contains more than one element.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.SingleOrDefault\" instead. This method will be removed in next major version.", error: false)]
     public static TSource SingleOrDefault<TSource>(this IEnumerable<TSource> source,
         TSource defaultValue)
     {
@@ -83,6 +84,7 @@ public static partial class EnumerableExtensions
     /// <exception cref="InvalidOperationException">
     /// More than one element satisfies the condition in predicate.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.SingleOrDefault\" instead. This method will be removed in next major version.", error: false)]
     public static TSource SingleOrDefault<TSource>(this IEnumerable<TSource> source,
         Func<TSource, bool> predicate, TSource defaultValue)
     {

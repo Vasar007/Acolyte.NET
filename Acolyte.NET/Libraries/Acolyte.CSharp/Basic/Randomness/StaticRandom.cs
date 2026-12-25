@@ -8,6 +8,7 @@ namespace Acolyte.Basic.Randomness;
 /// use. If you need to specify your own seeds (e.g. for reproducible sequences
 /// of numbers), use <see cref="Random" />.
 /// </summary>
+[Obsolete("Use \"System.Random.Shared\" instead. This class will be removed in next major version.", error: false)]
 public static class StaticRandom
 {
     /// <summary>

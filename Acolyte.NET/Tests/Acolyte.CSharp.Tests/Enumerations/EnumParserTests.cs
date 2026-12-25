@@ -41,8 +41,10 @@ public sealed class EnumParserTests
         Assert.Equal(Small.Second, EnumParser.ParseDefined<Small>(text, ignoreCase: true));
         Assert.Equal(Small.Second, EnumParser.ParseOrDefault<Small>(text, ignoreCase: true));
         Assert.Equal(Small.Second, EnumParser.ParseDefinedOrDefault<Small>(text, ignoreCase: true));
+#pragma warning disable CS0618 // The obsolete members work until version 5.0.
         Assert.Equal(Small.Second, EnumParser.ParseUnsafe(typeof(Small), text, ignoreCase: true));
         Assert.Throws<ArgumentException>(() => EnumParser.ParseUnsafe(typeof(Small), text));
+#pragma warning restore CS0618
     }
 
     [Fact]

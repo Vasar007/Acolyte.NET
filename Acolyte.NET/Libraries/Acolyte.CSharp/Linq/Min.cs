@@ -37,6 +37,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.Min\" instead. This method will be removed in next major version.", error: false)]
     public static TSource? Min<TSource>(this IEnumerable<TSource> source,
         IComparer<TSource>? comparer)
     {
@@ -77,6 +78,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> contains no elements and <typeparamref name="TSource" />
     /// cannot be <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.MinBy\" instead. This method will be removed in next major version.", error: false)]
     public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
     {
@@ -112,6 +114,7 @@ public static partial class EnumerableExtensions
     /// The values of <paramref name="keySelector" /> implement neither <see cref="IComparable" />
     /// nor <see cref="IComparable{TKey}" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.MinBy\" instead. This method will be removed in next major version.", error: false)]
     public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source,
         Func<TSource, TKey> keySelector)
     {

@@ -35,6 +35,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> is <see langword="null" />. -or-
     /// <paramref name="keySelector" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.DistinctBy\" instead. This method will be removed in next major version.", error: false)]
     public static IEnumerable<TSource> DistinctBy<TSource, TKey>(
         this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
          IEqualityComparer<TKey>? keyComparer)
@@ -73,6 +74,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> is <see langword="null" />. -or-
     /// <paramref name="keySelector" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.DistinctBy\" instead. This method will be removed in next major version.", error: false)]
     public static IEnumerable<TSource> DistinctBy<TSource, TKey>(
         this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
     {

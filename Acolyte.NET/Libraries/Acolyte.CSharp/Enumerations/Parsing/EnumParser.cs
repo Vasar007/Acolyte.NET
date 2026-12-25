@@ -65,6 +65,7 @@ public static class EnumParser
     /// <exception cref="ArgumentNullException">The type or text is null.</exception>
     /// <exception cref="ArgumentException">The type is not an enumeration or the text is invalid.</exception>
     /// <exception cref="OverflowException">The number does not fit the underlying type.</exception>
+    [Obsolete("Use \"System.Enum.Parse\" instead. This method will be removed in next major version.", error: false)]
     public static object ParseUnsafe(Type enumType, string enumValue)
     {
         return ParseUnsafe(enumType, enumValue, DefaultIgnoreCase);
@@ -80,6 +81,7 @@ public static class EnumParser
     /// <exception cref="ArgumentNullException">The type or text is null.</exception>
     /// <exception cref="ArgumentException">The type is not an enumeration or the text is invalid.</exception>
     /// <exception cref="OverflowException">The number does not fit the underlying type.</exception>
+    [Obsolete("Use \"System.Enum.Parse\" instead. This method will be removed in next major version.", error: false)]
     public static object ParseUnsafe(Type enumType, string enumValue, bool ignoreCase)
     {
         return Enum.Parse(enumType, enumValue, ignoreCase);
