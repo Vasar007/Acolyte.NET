@@ -42,6 +42,7 @@ of a nonempty sequence of integers in one call.
 - [Trimmed and Native AOT applications][trimming]
 - [Upgrade to a new version][upgrade]
 - [Build and test the source][build]
+- [Try shared C# build and style defaults locally](Acolyte.SolutionDefaults/README.md)
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
 

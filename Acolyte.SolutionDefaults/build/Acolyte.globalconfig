@@ -1,0 +1,9 @@
+is_global = true
+global_level = -100
+
+csharp_style_namespace_declarations = file_scoped
+csharp_using_directive_placement = outside_namespace
+csharp_prefer_braces = true
+csharp_style_expression_bodied_methods = false
+dotnet_style_predefined_type_for_locals_parameters_members = true
+dotnet_style_predefined_type_for_member_access = true
