@@ -2,12 +2,10 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Acolyte.PackageClient.CSharp</AssemblyName>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <IsPackable>false</IsPackable>
+    <AssemblyName>Acolyte.PackageTests.CSharp</AssemblyName>
     <LangVersion>$(CSharpLangVersion)</LangVersion>
     <Nullable>enable</Nullable>
-    <RootNamespace>Acolyte.PackageClient</RootNamespace>
+    <RootNamespace>Acolyte.PackageTests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

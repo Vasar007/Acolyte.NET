@@ -15,7 +15,7 @@ using Acolyte.Common.Monads;
 using Acolyte.Enumerations;
 using Acolyte.Linq;
 using Acolyte.Numeric;
-using Acolyte.PackageClient;
+using Acolyte.PackageTests;
 using Acolyte.Threading.Tasks;
 using Microsoft.FSharp.Collections;
 
