@@ -32,6 +32,7 @@ The public API keeps all its members. These calls give another result, because t
 | `TryGetKey`, `TryGetValue`, `GetOrAdd`, `GetOrAddKey` and `GetOrAddValue` with a null function, `ConcurrentHashSet.AddRange` with a null sequence | No exception or `NullReferenceException` | `ArgumentNullException` |
 | `IndexOf`, `DistinctBy`, `IsAddedNotGotten`, `GetOrAdd`, the parallel loops, the constructors of `FormatString` and `ExpendableFormatString` and the methods of `TimeBasedConcurrentDictionary` with several null arguments | The exception named a later argument | The exception names the first one |
 | `GetOrAddKey` of a concurrent two-way dictionary with a null value | The exception named `key` | The exception names `value` |
+| `MathHelper.IsNumeric` with null, and `HasAnyFlag` with a null array | The exception named `source` | The exception names `str` and `flagsToCheck` |
 | `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
 | Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
 | `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |
@@ -46,7 +47,7 @@ The public API keeps all its members. These calls give another result, because t
 | `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
 | A removal from a two-way dictionary with a comparer that fails once | One half of the pair stayed | Both halves stay |
 | `TwoWayDictionary.Add` with a value comparer that fails once with something else than `ArgumentException` | The key stayed without its value | The key is gone too |
-| `ToSingleString`, `MinMax` with a selector for `int`, `long`, `float`, `double` or `decimal` and without a comparer, and the parallel loops without an index for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
+| `ToSingleString`, the `MinMax` overloads with a selector for `int`, `long`, `float`, `double`, `decimal` or their nullable forms, and the parallel loops without an index for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
 | `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
 
 If you add one to `NumberOfDigits`, remove the correction.
