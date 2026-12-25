@@ -10,26 +10,29 @@ namespace Acolyte.Benchmarks.Basic.Randomness;
 [MemoryDiagnoser]
 public class SharedRandomBenchmarks
 {
+    private const int Limit = 100;
+    private const long LongLimit = 1_000_000_000_000;
+    private const int Workers = 8;
     private const int Calls = 4_000;
     private readonly byte[] _buffer = new byte[16];
 
     [GlobalSetup]
     public void Setup()
     {
-        if (Next() is < 0 or >= 100 || Int64() is < 0 or >= 1_000_000_000_000 || Double() is < 0 or >= 1)
+        if (Next() is < 0 or >= Limit || Int64() is < 0 or >= LongLimit || Double() is < 0 or >= 1)
         {
             throw new InvalidOperationException("Unexpected random value.");
         }
     }
 
     [Benchmark]
-    public int Next() => StaticRandom.Next(100);
+    public int Next() => StaticRandom.Next(Limit);
 
     [Benchmark]
     public double Double() => StaticRandom.NextDouble();
 
     [Benchmark]
-    public long Int64() => StaticRandom.NextInt64(1_000_000_000_000);
+    public long Int64() => StaticRandom.NextInt64(LongLimit);
 
     [Benchmark]
     public decimal Decimal() => StaticRandom.NextDecimal();
@@ -37,12 +40,12 @@ public class SharedRandomBenchmarks
     [Benchmark]
     public void Bytes() => StaticRandom.NextBytes(_buffer);
 
-    [Benchmark(OperationsPerInvoke = 8 * Calls)]
+    [Benchmark(OperationsPerInvoke = Workers * Calls)]
     public void EightWorkers()
     {
-        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, static _ =>
+        Parallel.For(0, Workers, new ParallelOptions { MaxDegreeOfParallelism = Workers }, static _ =>
         {
-            for (int i = 0; i < Calls; ++i) StaticRandom.Next(100);
+            for (int i = 0; i < Calls; ++i) StaticRandom.Next(Limit);
         });
     }
 }

@@ -7,6 +7,8 @@ namespace Acolyte.Tests.Data;
 
 public sealed class DataReaderExtensionsTests : IDisposable
 {
+    private const string StoredText = "one";
+    private const int StoredNumber = 7;
     private const string Text = "Text";
     private const string Number = "Number";
     private const string Moment = "Moment";
@@ -21,7 +23,7 @@ public sealed class DataReaderExtensionsTests : IDisposable
         _table.Columns.Add(Number, typeof(int));
         _table.Columns.Add(Moment, typeof(DateTime));
         _table.Columns.Add(Missing, typeof(int));
-        _table.Rows.Add("one", 7, new DateTime(2024, 2, 29), DBNull.Value);
+        _table.Rows.Add(StoredText, StoredNumber, new DateTime(2024, 2, 29), DBNull.Value);
         _reader = _table.CreateDataReader();
         Assert.True(_reader.Read());
     }
@@ -35,13 +37,13 @@ public sealed class DataReaderExtensionsTests : IDisposable
     [Fact]
     public void Get_StoredValues_ConvertsThem()
     {
-        Assert.Equal("one", _reader.GetClass<string>(Text));
-        Assert.Equal("one", _reader.GetClass<string>(0));
-        Assert.Equal(8, _reader.GetClass(reader => reader.GetInt32(1) + 1));
-        Assert.Equal(7, _reader.GetValue<int>(Number));
-        Assert.Equal(7, _reader.GetValue(Number, defaultValue: 1));
-        Assert.Equal(7, _reader.GetNullable<int>(Number));
-        Assert.Equal(7, _reader.GetNullable(Number, defaultValue: 1));
+        Assert.Equal(StoredText, _reader.GetClass<string>(Text));
+        Assert.Equal(StoredText, _reader.GetClass<string>(0));
+        Assert.Equal(StoredNumber + 1, _reader.GetClass(reader => reader.GetInt32(1) + 1));
+        Assert.Equal(StoredNumber, _reader.GetValue<int>(Number));
+        Assert.Equal(StoredNumber, _reader.GetValue(Number, defaultValue: 1));
+        Assert.Equal(StoredNumber, _reader.GetNullable<int>(Number));
+        Assert.Equal(StoredNumber, _reader.GetNullable(Number, defaultValue: 1));
         Assert.Equal(DateTimeKind.Utc, _reader.GetDateTime(Moment, DateTimeKind.Utc).Kind);
     }
 

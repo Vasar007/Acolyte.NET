@@ -11,6 +11,7 @@ namespace Acolyte.Benchmarks.Threading.Tasks;
 [MemoryDiagnoser]
 public class FailedTaskBenchmarks
 {
+    private const int FailureInterval = 4;
     private const int Count = 16;
     private readonly Task<int> _succeeded = Task.FromResult(1);
     private readonly Task<int> _canceled = Task.FromCanceled<int>(new CancellationToken(canceled: true));
@@ -23,13 +24,13 @@ public class FailedTaskBenchmarks
         // A real operation throws at least once before its task fails.
         _failed = FailAsync();
         await Task.WhenAny(_failed);
-        _mixed = Enumerable.Range(0, Count).Select(index => index % 4 == 0 ? _failed : _succeeded).ToArray();
+        _mixed = Enumerable.Range(0, Count).Select(index => index % FailureInterval == 0 ? _failed : _succeeded).ToArray();
 
         var failed = await Failed();
         var canceled = await Canceled();
         var mixed = await Mixed();
         if (failed.IsSuccess || failed.Error != _failed.Exception!.InnerException || (await Succeeded()).Ok != 1 ||
-            canceled.Error is not TaskCanceledException || mixed.Count(result => !result.IsSuccess) != Count / 4)
+            canceled.Error is not TaskCanceledException || mixed.Count(result => !result.IsSuccess) != Count / FailureInterval)
         {
             throw new InvalidOperationException("Unexpected task result.");
         }

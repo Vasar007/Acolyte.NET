@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Tests.Helpers.Stubs.Tasks;
 using Acolyte.Threading.Tasks.Extensions;
 using Xunit;
 
@@ -77,22 +77,5 @@ public sealed class StartNewTaskExtensionsTests
 
         foreach (var task in tasks) await Assert.ThrowsAsync<TaskCanceledException>(() => task);
         Assert.Equal(0, calls);
-    }
-
-    private sealed class CountingScheduler : TaskScheduler
-    {
-        private int _count;
-
-        public int Count => _count;
-
-        protected override void QueueTask(Task task)
-        {
-            Interlocked.Increment(ref _count);
-            ThreadPool.QueueUserWorkItem(_ => TryExecuteTask(task));
-        }
-
-        protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => false;
-
-        protected override IEnumerable<Task> GetScheduledTasks() => [];
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Acolyte.Basic.Disposal;
 using Acolyte.Basic.Laziness;
 using Acolyte.Collections;
+using Acolyte.Tests.Helpers.Stubs.Disposal;
 using Xunit;
 
 namespace Acolyte.Tests.Collections;
@@ -21,14 +22,14 @@ public sealed class DisposableScopeTests
         var calls = new List<string>();
         using var source = new DisposableScope();
         using var target = new DisposableScope();
-        var first = new Resource(() => calls.Add(shared));
-        var second = new Resource(first.OnDispose);
+        var first = new ActionResource(() => calls.Add(shared));
+        var second = new ActionResource(first.OnDispose);
         source.Capture(first);
         source.Capture(second);
         source.Capture(second);
-        source.Capture(new Resource(() => calls.Add(last)));
+        source.Capture(new ActionResource(() => calls.Add(last)));
 
-        Assert.False(source.TryRelease(new Resource(first.OnDispose)));
+        Assert.False(source.TryRelease(new ActionResource(first.OnDispose)));
         Assert.True(source.TryRelease(second));
         target.Capture(second);
         Assert.False(source.TryDispose(second));
@@ -45,8 +46,8 @@ public sealed class DisposableScopeTests
     {
         using var scope = new DisposableScope();
         int calls = 0;
-        Resource? item = null;
-        item = scope.Capture(new Resource(() =>
+        ActionResource? item = null;
+        item = scope.Capture(new ActionResource(() =>
         {
             ++calls;
             Assert.False(scope.TryRelease(item));
@@ -66,14 +67,14 @@ public sealed class DisposableScopeTests
         const int failing = 2;
         var calls = new List<int>();
         using var scope = new DisposableScope();
-        scope.Capture(new Resource(() => calls.Add(remaining)));
-        var item = scope.Capture(new Resource(() =>
+        scope.Capture(new ActionResource(() => calls.Add(remaining)));
+        var item = scope.Capture(new ActionResource(() =>
         {
             calls.Add(failing);
             throw new InvalidOperationException();
         }));
-        scope.Capture(new Resource(() => throw new FormatException()));
-        scope.Capture<Resource>(null);
+        scope.Capture(new ActionResource(() => throw new FormatException()));
+        scope.Capture<ActionResource>(null);
 
         Assert.False(scope.TryDispose(null));
         Assert.Throws<InvalidOperationException>(() => scope.TryDispose(item));
@@ -89,8 +90,8 @@ public sealed class DisposableScopeTests
     {
         using var scope = new DisposableScope();
         int calls = 0;
-        scope.Capture(new Resource(() => ++calls));
-        scope.Capture(new Resource(scope.ReleaseAll));
+        scope.Capture(new ActionResource(() => ++calls));
+        scope.Capture(new ActionResource(scope.ReleaseAll));
 
         scope.Dispose();
 
@@ -105,13 +106,13 @@ public sealed class DisposableScopeTests
         const int third = 3;
         var calls = new List<int>();
         using var scope = new DisposableScope();
-        var released = new Resource(() => calls.Add(0));
+        var released = new ActionResource(() => calls.Add(0));
         scope.Capture(released);
-        scope.Capture(new Resource(() => calls.Add(first)));
-        scope.Capture<Resource>(null);
+        scope.Capture(new ActionResource(() => calls.Add(first)));
+        scope.Capture<ActionResource>(null);
         scope.Capture(released);
-        scope.Capture(new Resource(() => calls.Add(second)));
-        scope.Capture(new Resource(() => calls.Add(third)));
+        scope.Capture(new ActionResource(() => calls.Add(second)));
+        scope.Capture(new ActionResource(() => calls.Add(third)));
         scope.Capture(released);
 
         Assert.True(scope.TryRelease(released));
@@ -127,8 +128,8 @@ public sealed class DisposableScopeTests
         using var scope = new DisposableScope { ThrowOnError = true };
         int calls = 0;
         var failure = new FormatException();
-        scope.Capture(new Resource(() => ++calls));
-        scope.Capture(new Resource(() => throw failure));
+        scope.Capture(new ActionResource(() => ++calls));
+        scope.Capture(new ActionResource(() => throw failure));
 
         Assert.Same(failure, Assert.Throws<FormatException>(scope.Dispose));
         scope.Dispose();
@@ -141,11 +142,11 @@ public sealed class DisposableScopeTests
         var scope = new DisposableScope();
         scope.Dispose();
         int calls = 0;
-        var item = new Resource(() => ++calls);
+        var item = new ActionResource(() => ++calls);
 
         Assert.Throws<ObjectDisposedException>(() => scope.Capture(item));
-        Assert.Throws<ObjectDisposedException>(() => scope.CaptureRange<Resource, Resource[]>(new[] { item }));
-        Assert.Null(scope.Capture<Resource>(null));
+        Assert.Throws<ObjectDisposedException>(() => scope.CaptureRange<ActionResource, ActionResource[]>(new[] { item }));
+        Assert.Null(scope.Capture<ActionResource>(null));
         Assert.False(scope.TryRelease(item));
         item.Dispose();
         Assert.Equal(1, calls);
@@ -158,7 +159,7 @@ public sealed class DisposableScopeTests
         DisposableScope Create()
         {
             var scope = new DisposableScope();
-            scope.Capture(new Resource(() => ++calls));
+            scope.Capture(new ActionResource(() => ++calls));
             return scope;
         }
 
@@ -173,10 +174,5 @@ public sealed class DisposableScopeTests
         new[] { Create() }.DisposeSafe();
 
         Assert.Equal(4, calls);
-    }
-
-    private sealed record Resource(Action OnDispose) : IDisposable
-    {
-        public void Dispose() => OnDispose();
     }
 }

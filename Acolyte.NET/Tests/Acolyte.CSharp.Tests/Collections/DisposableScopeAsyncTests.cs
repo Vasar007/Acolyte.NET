@@ -4,15 +4,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Acolyte.Basic.Disposal;
 using Acolyte.Collections;
+using Acolyte.Tests.Helpers.Stubs.Disposal;
 using Xunit;
 
 namespace Acolyte.Tests.Collections;
 
 public sealed class DisposableScopeAsyncTests
 {
-    private const string AsyncCall = "async";
-    private const string SyncCall = "sync";
-
     public DisposableScopeAsyncTests()
     {
     }
@@ -58,7 +56,7 @@ public sealed class DisposableScopeAsyncTests
         try
         {
             Assert.False(cleanup.IsCompleted);
-            Assert.Equal(new[] { AsyncCall, start }, calls);
+            Assert.Equal(new[] { DualResource.AsyncCall, start }, calls);
             Assert.False(scope.TryRelease(first));
             Assert.Throws<ObjectDisposedException>(() => scope.Capture(first));
             scope.ReleaseAll();
@@ -72,7 +70,7 @@ public sealed class DisposableScopeAsyncTests
         }
 
         await scope.DisposeAsync();
-        Assert.Equal(new[] { AsyncCall, start, end, firstCall }, calls);
+        Assert.Equal(new[] { DualResource.AsyncCall, start, end, firstCall }, calls);
     }
 
     [Fact]
@@ -135,7 +133,7 @@ public sealed class DisposableScopeAsyncTests
         Assert.Empty(calls);
 
         await target.DisposeAsync();
-        Assert.Equal(new[] { AsyncCall }, calls);
+        Assert.Equal(new[] { DualResource.AsyncCall }, calls);
     }
 
     [Fact]
@@ -145,17 +143,17 @@ public sealed class DisposableScopeAsyncTests
         var scope = new DisposableScope();
         scope.Capture(new AsyncResource(() =>
         {
-            calls.Add(AsyncCall);
+            calls.Add(DualResource.AsyncCall);
             return ValueTask.CompletedTask;
         }));
-        scope.Capture(new DisposableAction(() => calls.Add(SyncCall)));
+        scope.Capture(new DisposableAction(() => calls.Add(DualResource.SyncCall)));
 
         Assert.Throws<InvalidOperationException>(((IDisposable) scope).Dispose);
         Assert.Empty(calls);
 
         await scope.DisposeAsync();
         scope.Dispose();
-        Assert.Equal(new[] { SyncCall, AsyncCall }, calls);
+        Assert.Equal(new[] { DualResource.SyncCall, DualResource.AsyncCall }, calls);
     }
 
     [Fact]
@@ -237,22 +235,6 @@ public sealed class DisposableScopeAsyncTests
         scope.Capture(new DualResource(calls));
         scope.Dispose();
         await scope.DisposeAsync();
-        Assert.Equal(new[] { SyncCall }, calls);
-    }
-
-    private sealed record AsyncResource(Func<ValueTask> Cleanup) : IAsyncDisposable
-    {
-        public ValueTask DisposeAsync() => Cleanup();
-    }
-
-    private sealed record DualResource(List<string> Calls) : IDisposable, IAsyncDisposable
-    {
-        public void Dispose() => Calls.Add(SyncCall);
-
-        public ValueTask DisposeAsync()
-        {
-            Calls.Add(AsyncCall);
-            return ValueTask.CompletedTask;
-        }
+        Assert.Equal(new[] { DualResource.SyncCall }, calls);
     }
 }

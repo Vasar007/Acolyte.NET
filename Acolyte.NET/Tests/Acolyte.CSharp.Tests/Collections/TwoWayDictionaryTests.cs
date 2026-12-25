@@ -4,15 +4,19 @@ using System.Linq;
 using Acolyte.Collections;
 using Acolyte.Collections.Concurrent;
 using Acolyte.Tests.Collections.Concurrent;
+using Acolyte.Tests.Helpers.Stubs.Collections;
 using Xunit;
 
 namespace Acolyte.Tests.Collections;
 
 public sealed class TwoWayDictionaryTests
 {
+    private const string First = "first";
+    private const string Second = "second";
+    private const string Guest = "Ana";
+    private const string Room = "Room";
     private const string Key = "key";
     private const string Value = "value";
-    private const string BadValue = "bad";
 
     public TwoWayDictionaryTests()
     {
@@ -25,7 +29,7 @@ public sealed class TwoWayDictionaryTests
         var dictionary = new TwoWayDictionary<string, string>(StringComparer.Ordinal, new FailingComparer());
 
         // Act.
-        Assert.Throws<FormatException>(() => dictionary.Add(Key, BadValue));
+        Assert.Throws<FormatException>(() => dictionary.Add(Key, FailingComparer.BadValue));
 
         // Assert.
         Assert.False(dictionary.ContainsKey(Key));
@@ -54,26 +58,26 @@ public sealed class TwoWayDictionaryTests
     public void Add_KeyAndValueOfDifferentPairs_DoesNotNameAMissingPair()
     {
         // Arrange.
-        var dictionary = new TwoWayDictionary<string, int> { { "first", 1 }, { "second", 2 } };
+        var dictionary = new TwoWayDictionary<string, int> { { First, 1 }, { Second, 2 } };
 
         // Act.
-        var error = Assert.Throws<ArgumentException>(() => dictionary.Add("first", 2));
+        var error = Assert.Throws<ArgumentException>(() => dictionary.Add(First, 2));
 
         // Assert.
         Assert.Equal("Both the key [first] and the item [2] have already been added.", error.Message);
-        Assert.Equal(1, dictionary["first"]);
-        Assert.Equal("second", dictionary[2]);
+        Assert.Equal(1, dictionary[First]);
+        Assert.Equal(Second, dictionary[2]);
     }
 
     [Fact]
     public void Add_InvalidKeyAndExistingValue_NamesTheInvalidKey()
     {
         // Arrange.
-        var dictionary = new TwoWayDictionary<string, int> { { "first", 1 } };
+        var dictionary = new TwoWayDictionary<string, int> { { First, 1 } };
 
         // Act & Assert.
         Assert.Throws<ArgumentNullException>("key", () => dictionary.Add(null!, 1));
-        Assert.Equal("first", dictionary[1]);
+        Assert.Equal(First, dictionary[1]);
     }
 
     [Theory]
@@ -120,7 +124,7 @@ public sealed class TwoWayDictionaryTests
         var dictionary = isConcurrent
             ? new ConcurrentTwoWayDictionary<string, string>(keyComparer, valueComparer)
             : new TwoWayDictionary<string, string>(keyComparer, valueComparer);
-        dictionary.Add("first", "second");
+        dictionary.Add(First, Second);
         dictionary.Add(Key, Value);
         var failing = byValue ? keyComparer : valueComparer;
         Action remove = byValue ? () => dictionary.RemoveByValue("VALUE") : () => dictionary.RemoveByKey("KEY");
@@ -131,12 +135,12 @@ public sealed class TwoWayDictionaryTests
         failing.IsBroken = false;
 
         // Assert.
-        Assert.Equal(["first", Key], dictionary.GetKeys().Order());
-        Assert.Equal(["second", Value], dictionary.GetValues().Order());
+        Assert.Equal([First, Key], dictionary.GetKeys().Order());
+        Assert.Equal([Second, Value], dictionary.GetValues().Order());
         Assert.True(dictionary.TryGetKey(Value, out string? storedKey));
         Assert.Equal(Key, storedKey);
         remove();
-        Assert.Equal(["first"], dictionary.GetKeys());
+        Assert.Equal([First], dictionary.GetKeys());
         Assert.False(dictionary.ContainsValue(Value));
     }
 
@@ -209,12 +213,12 @@ public sealed class TwoWayDictionaryTests
     public void Add_IndexRejectsTheKey_KeepsTheExceptionOfTheIndex()
     {
         // Arrange.
-        var dictionary = new CustomDictionary(new NamedIndex(), new Dictionary<int, string>()) { { "first", 1 } };
+        var dictionary = new IndexedTwoWayDictionary(new NamedIndex(), new Dictionary<int, string>()) { { First, 1 } };
 
         // Act & Assert.
         var error = Assert.Throws<ArgumentException>(() => dictionary.Add(string.Empty, 1));
         Assert.StartsWith(NamedIndex.Message, error.Message);
-        Assert.Equal("first", dictionary[1]);
+        Assert.Equal(First, dictionary[1]);
         Assert.Single(dictionary);
     }
 
@@ -222,88 +226,29 @@ public sealed class TwoWayDictionaryTests
     public void RemoveByKey_ValueChangedItsHashCode_RemovesTheKey()
     {
         // Arrange.
-        var value = new MutableName { Name = "Room" };
-        var dictionary = new TwoWayDictionary<string, MutableName> { { "Ana", value } };
+        var value = new MutableName { Name = Room };
+        var dictionary = new TwoWayDictionary<string, MutableName> { { Guest, value } };
         value.Name = "Hall";
 
         // Act.
-        dictionary.RemoveByKey("Ana");
+        dictionary.RemoveByKey(Guest);
 
         // Assert.
-        Assert.False(dictionary.ContainsKey("Ana"));
+        Assert.False(dictionary.ContainsKey(Guest));
     }
 
     [Fact]
     public void RemoveByValue_KeyChangedItsHashCode_RemovesTheValue()
     {
         // Arrange.
-        var key = new MutableName { Name = "Ana" };
-        var dictionary = new TwoWayDictionary<MutableName, string> { { key, "Room" } };
+        var key = new MutableName { Name = Guest };
+        var dictionary = new TwoWayDictionary<MutableName, string> { { key, Room } };
         key.Name = "Bob";
 
         // Act.
-        dictionary.RemoveByValue("Room");
+        dictionary.RemoveByValue(Room);
 
         // Assert.
-        Assert.False(dictionary.ContainsValue("Room"));
-    }
-
-    private sealed record MutableName
-    {
-        public required string Name { get; set; }
-    }
-
-    private sealed class CustomDictionary : TwoWayDictionary<string, int>
-    {
-        public CustomDictionary(IDictionary<string, int> forward, IDictionary<int, string> reverse)
-            : base(forward, reverse)
-        {
-        }
-    }
-
-    private sealed class NamedIndex : Dictionary<string, int>, IDictionary<string, int>
-    {
-        public const string Message = "The name is empty.";
-
-        void IDictionary<string, int>.Add(string key, int value)
-        {
-            if (key.Length == 0)
-            {
-                throw new ArgumentException(Message, nameof(key));
-            }
-
-            Add(key, value);
-        }
-    }
-
-    private sealed class SwitchComparer : IEqualityComparer<string>
-    {
-        public bool IsBroken { get; set; }
-
-        public Action? OnHash { get; set; }
-
-        public bool Equals(string? x, string? y)
-        {
-            return string.Equals(x, y, StringComparison.OrdinalIgnoreCase);
-        }
-
-        public int GetHashCode(string obj)
-        {
-            OnHash?.Invoke();
-            return IsBroken ? throw new FormatException() : obj.Length;
-        }
-    }
-
-    private sealed class FailingComparer : IEqualityComparer<string>
-    {
-        public bool Equals(string? x, string? y)
-        {
-            return x == y;
-        }
-
-        public int GetHashCode(string obj)
-        {
-            return obj == BadValue ? throw new FormatException() : obj.Length;
-        }
+        Assert.False(dictionary.ContainsValue(Room));
     }
 }

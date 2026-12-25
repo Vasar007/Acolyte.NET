@@ -61,18 +61,4 @@ public sealed class EnumParserTests
     {
         Assert.Equal(Bits.One | Bits.Four, EnumParser.ParseDefined<Bits>("One, Four"));
     }
-
-    private enum Small : byte
-    {
-        First = 1,
-        Second = 2
-    }
-
-    [Flags]
-    private enum Bits
-    {
-        None = 0,
-        One = 1,
-        Four = 4
-    }
 }

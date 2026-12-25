@@ -6,6 +6,8 @@ namespace Acolyte.Tests.Linq.Expressions;
 
 public sealed class CastToTests
 {
+    private const int TooLargeForByte = 257;
+
     public CastToTests()
     {
     }
@@ -13,9 +15,9 @@ public sealed class CastToTests
     [Fact]
     public void From_ConvertibleValue_WrapsOrThrowsOnOverflow()
     {
-        Assert.Equal((byte) 1, CastTo<byte>.From(257));
+        Assert.Equal((byte) 1, CastTo<byte>.From(TooLargeForByte));
         Assert.Equal((byte) 200, CastTo<byte>.FromChecked(200));
-        Assert.Throws<OverflowException>(() => CastTo<byte>.FromChecked(257));
+        Assert.Throws<OverflowException>(() => CastTo<byte>.FromChecked(TooLargeForByte));
         Assert.Equal(DayOfWeek.Friday, CastTo<DayOfWeek>.From(5));
     }
 

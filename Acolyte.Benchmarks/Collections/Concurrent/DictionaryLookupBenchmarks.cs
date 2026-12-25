@@ -9,6 +9,7 @@ namespace Acolyte.Benchmarks.Collections.Concurrent;
 [MemoryDiagnoser]
 public class DictionaryLookupBenchmarks
 {
+    private const string NewValue = "new";
     private const int Key = 7;
     private readonly ConcurrentDictionary<int, string> _dictionary = new(
         Enumerable.Range(0, 64).ToDictionary(key => key, key => key.ToString())
@@ -19,7 +20,7 @@ public class DictionaryLookupBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        if (ExistingKey() != "7" || ExistingKeyWithArgument() != "7" || MissingKey() != "new")
+        if (ExistingKey() != "7" || ExistingKeyWithArgument() != "7" || MissingKey() != NewValue)
         {
             throw new InvalidOperationException("Unexpected dictionary result.");
         }
@@ -28,19 +29,19 @@ public class DictionaryLookupBenchmarks
     [Benchmark]
     public string? ExistingKey()
     {
-        return _dictionary.IsAddedNotGotten(Key, static _ => "new", out string? value) ? null : value;
+        return _dictionary.IsAddedNotGotten(Key, static _ => NewValue, out string? value) ? null : value;
     }
 
     // Call the library method and not the member of the dictionary.
     [Benchmark]
     public string ExistingKeyWithArgument() => ConcurrentDictionaryExtensions.GetOrAdd(
-        _dictionary, Key, _argument, static (_, _) => "new"
+        _dictionary, Key, _argument, static (_, _) => NewValue
     );
 
     [Benchmark]
     public string? MissingKey()
     {
-        bool added = _empty.IsAddedNotGotten(Key, static _ => "new", out string? value);
+        bool added = _empty.IsAddedNotGotten(Key, static _ => NewValue, out string? value);
         _empty.TryRemove(Key, out _);
         return added ? value : null;
     }
