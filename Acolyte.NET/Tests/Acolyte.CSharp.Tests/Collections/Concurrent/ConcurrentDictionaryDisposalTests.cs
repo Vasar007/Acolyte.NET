@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Acolyte.Basic.Disposal;
 using Acolyte.Collections.Concurrent;
 using Acolyte.Tests.Helpers.Stubs.Collections;
+using Acolyte.Tests.Helpers.Stubs.Disposal;
 using Xunit;
 
 namespace Acolyte.Tests.Collections.Concurrent;
@@ -93,25 +94,5 @@ public sealed class ConcurrentDictionaryDisposalTests
         // Assert.
         Assert.Empty(calls);
         Assert.Equal(0, Handle.Undefined);
-    }
-
-    private readonly struct Handle : IDisposable
-    {
-        private readonly int _id;
-        private readonly List<int>? _calls;
-
-        public static int Undefined { get; set; }
-
-        public Handle(int id, List<int>? calls)
-        {
-            _id = id;
-            _calls = calls;
-        }
-
-        public void Dispose()
-        {
-            if (_calls is null) ++Undefined;
-            _calls?.Add(_id);
-        }
     }
 }
