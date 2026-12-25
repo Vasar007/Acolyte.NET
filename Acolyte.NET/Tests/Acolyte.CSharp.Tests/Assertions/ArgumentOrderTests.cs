@@ -28,7 +28,9 @@ public sealed class ArgumentOrderTests
         IEnumerable<int> source = null!;
 
         Assert.Throws<ArgumentNullException>(Source, () => source.IndexOf((Func<int, bool>) null!));
+#pragma warning disable CS0618 // The obsolete members work until version 5.0.
         Assert.Throws<ArgumentNullException>(Source, () => EnumerableExtensions.DistinctBy(source, (Func<int, int>) null!));
+#pragma warning restore CS0618
     }
 
     [Fact]

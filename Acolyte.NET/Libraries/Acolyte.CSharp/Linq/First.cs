@@ -26,6 +26,7 @@ public static partial class EnumerableExtensions
     /// <exception cref="ArgumentNullException">
     /// <paramref name="source" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.FirstOrDefault\" instead. This method will be removed in next major version.", error: false)]
     public static TSource FirstOrDefault<TSource>(this IEnumerable<TSource> source,
         TSource defaultValue)
     {
@@ -71,6 +72,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="source" /> is <see langword="null" />. -or-
     /// <paramref name="predicate" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.FirstOrDefault\" instead. This method will be removed in next major version.", error: false)]
     public static TSource FirstOrDefault<TSource>(this IEnumerable<TSource> source,
         Func<TSource, bool> predicate, TSource defaultValue)
     {

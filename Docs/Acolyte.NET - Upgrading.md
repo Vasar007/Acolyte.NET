@@ -79,7 +79,25 @@ If your project treats warnings as errors, replace the calls together with the u
 
 | Obsolete | Replacement |
 | --- | --- |
+| `DistinctBy`, `MinBy` and `MaxBy`, `Min` and `Max` with a comparer | The methods of `System.Linq` with the same names |
+| `FirstOrDefault`, `LastOrDefault` and `SingleOrDefault` with a default value | The methods of `System.Linq` with the same names |
+| `ZipTwo`, and `ZipThree` without a selector | `Zip` of `System.Linq` |
+| `MathHelper.IsPowerOf2` | `IsPow2` of the number type, such as `int.IsPow2` |
+| `EnumParser.ParseUnsafe` | `Enum.Parse` |
+| `StaticRandom` | `Random.Shared` |
+| `NextInt64`, and `NextSingle` without bounds, of `RandomExtensionMethods` | The methods of `Random` with the same names |
 | `DisposeSafe` for `IAsyncDisposable`, also in `Lazy<T>`, `ResetableLazy<T>` and a sequence | `DisposeSafeAsync` |
+
+A file with `using System.Linq` and `using Acolyte.Linq` cannot call the methods with the same names as extensions (CS0121).
+Until version 5.0, use the class name there, such as `Enumerable.MaxBy(items, item => item.Price)`.
+
+These results differ after the change:
+
+- `MinBy` and `MaxBy` of .NET skip null keys. The library passes them to the comparer. The default comparer treats null as the smallest key.
+- For a list or an array, `LastOrDefault` of .NET calls the predicate from the end and stops at the first match. The library calls it for each item from the start.
+- For the same seed, `NextInt64` of .NET gives other numbers. With equal bounds, it returns the bound instead of an exception.
+
+The ranges for `decimal`, `float`, `double` and `TimeSpan` are extensions of `Random`. Use them as `Random.Shared.NextDecimal(1, 5)`.
 
 ## C# names in 4.3
 

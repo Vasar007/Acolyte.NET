@@ -81,6 +81,7 @@ public static class RandomExtensionMethods
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="maxValue" /> is less or equal to <paramref name="minValue" />.
     /// </exception>
+    [Obsolete("Use \"System.Random.NextInt64\" instead. This method will be removed in next major version.", error: false)]
     public static long NextInt64(this Random random, long minValue, long maxValue)
     {
         random.ThrowIfNull();
@@ -133,6 +134,7 @@ public static class RandomExtensionMethods
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="maxValue" /> is less or equal to 0.
     /// </exception>
+    [Obsolete("Use \"System.Random.NextInt64\" instead. This method will be removed in next major version.", error: false)]
     public static long NextInt64(this Random random, long maxValue)
     {
         return NextInt64(random, minValue: 0L, maxValue);
@@ -147,6 +149,7 @@ public static class RandomExtensionMethods
     /// <exception cref="ArgumentNullException">
     /// <paramref name="random" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Random.NextInt64\" instead. This method will be removed in next major version.", error: false)]
     public static long NextInt64(this Random random)
     {
         return NextInt64(random, minValue: 0L, long.MaxValue);
@@ -212,6 +215,7 @@ public static class RandomExtensionMethods
     /// <exception cref="ArgumentNullException">
     /// <paramref name="random" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Random.NextSingle\" instead. This method will be removed in next major version.", error: false)]
     public static float NextSingle(this Random random)
     {
         return NextSingle(random, 0.0F, 1.0F);
