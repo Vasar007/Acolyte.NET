@@ -74,7 +74,7 @@ If nobody threw the exception of a failed task, the result of `WrapResultOrExcep
 ## Obsolete C# members in 4.3
 
 Version 5.0 removes the members in this table. Until then, a call gives the warning CS0618.
-If your project treats warnings as errors, replace the calls before the update.
+If your project treats warnings as errors, replace the calls together with the update.
 
 | Obsolete | Replacement |
 | --- | --- |
