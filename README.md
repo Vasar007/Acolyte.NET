@@ -29,6 +29,7 @@ of a nonempty sequence of integers in one call.
 
 ## Guides
 
+- [Build and try the optional C# analyzers and editor fix locally](Acolyte.Analyzers/README.md)
 - [Run the console example][example]
 - [Use C# argument guards][guards]
 - [Random durations][random]

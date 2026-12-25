@@ -1,0 +1,9 @@
+<Project>
+  <Import Project="../Acolyte.NET/Directory.Build.props" />
+  <PropertyGroup>
+    <LangVersion>$(CSharpLangVersion)</LangVersion>
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)../Acolyte.NET/NuGet.Config</RestoreConfigFile>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+</Project>
