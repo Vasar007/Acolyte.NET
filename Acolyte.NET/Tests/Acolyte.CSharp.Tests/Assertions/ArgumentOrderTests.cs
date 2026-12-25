@@ -32,6 +32,16 @@ public sealed class ArgumentOrderTests
     }
 
     [Fact]
+    public void FormatString_NullFormatAndArguments_NamesTheFormat()
+    {
+        const string parameter = "format";
+        object[] arguments = null!;
+
+        Assert.Throws<ArgumentNullException>(parameter, () => new FormatString(null!, arguments));
+        Assert.Throws<ArgumentNullException>(parameter, () => new ExpendableFormatString(null!, arguments));
+    }
+
+    [Fact]
     public void TimeBasedDictionary_NullKeyAndNextArgument_NamesTheKey()
     {
         var dictionary = new TimeBasedConcurrentDictionary<string, Entry>(TimeSpan.FromHours(1));
