@@ -1,0 +1,20 @@
+
+public sealed class $Name$ : $BaseClass$
+{
+    protected override string CallbackName => "$CallbackName$";
+
+    protected override $Source$ CreateSource(global::System.Threading.CancellationToken token)
+    {
+        return Loop.$CreateSource$;
+    }
+
+    protected override $Result$ Start($Source$ source, global::System.Threading.CancellationToken token)
+    {
+        return $Method$(source, ($Arguments$) => $Visit$, token);
+    }
+
+    protected override $Result$ StartWithoutCallback($Source$ source)
+    {
+        return $Method$(source, ($Callback$) null!);
+    }
+}

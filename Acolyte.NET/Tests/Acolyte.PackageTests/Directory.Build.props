@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- The package tests and the example use the same version of the package. -->
+  <Import Project="..\..\..\Acolyte.Examples\Directory.Build.props" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

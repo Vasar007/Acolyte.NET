@@ -30,8 +30,8 @@ public static partial class EnumerableExtensions
     public static int IndexOf<TSource>(this IEnumerable<TSource> source,
         Func<TSource, bool> predicate)
     {
-        predicate.ThrowIfNull();
         source.ThrowIfNull();
+        predicate.ThrowIfNull();
 
         int index = -1;
         foreach (TSource item in source)

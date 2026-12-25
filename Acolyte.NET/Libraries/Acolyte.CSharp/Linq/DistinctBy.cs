@@ -40,8 +40,8 @@ public static partial class EnumerableExtensions
         this IEnumerable<TSource> source, Func<TSource, TKey> keySelector,
          IEqualityComparer<TKey>? keyComparer)
     {
-        keySelector.ThrowIfNull();
         source.ThrowIfNull();
+        keySelector.ThrowIfNull();
 
         return Enumerate();
 
