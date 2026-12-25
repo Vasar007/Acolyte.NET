@@ -53,18 +53,16 @@ public sealed class EnvironmentTests
     [Fact]
     public async Task Return_IgnoresLocalDeconstructionAndNamedTypes()
     {
-        const string source = """
-            public sealed record Point(int X, int Y);
-    public sealed class C
+        const string source = @"public sealed record Point(int X, int Y);
+public sealed class C
+{
+    private (int, int) Get() => (1, 2);
+    public Point Read()
     {
-        private (int, int) Get() => (1, 2);
-        public Point Read()
-        {
-            var (x, y) = Get();
-            return new Point(x, y);
-        }
+        var (x, y) = Get();
+        return new Point(x, y);
     }
-            """;
+}";
 
         Assert.Empty(await AnalyzerTest.RunAsync(source, new DesignAnalyzer()));
     }
