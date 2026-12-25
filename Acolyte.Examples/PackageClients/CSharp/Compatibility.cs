@@ -27,7 +27,9 @@ internal static class Compatibility
 
     public static ValueTask DisposeAsync(IAsyncDisposable resource)
     {
+#pragma warning disable CS0618 // The replacement does not exist in the last release.
         return resource.DisposeSafe();
+#pragma warning restore CS0618
     }
 
     // A new interface of DataSize can make its branch unreachable.

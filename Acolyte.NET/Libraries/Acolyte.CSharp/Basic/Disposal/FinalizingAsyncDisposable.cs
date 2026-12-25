@@ -12,6 +12,8 @@ namespace Acolyte.Basic.Disposal;
 /// A base class that implements <see cref="IDisposable" />.
 /// By implementing <see cref="FinalizingAsyncDisposable" />, you are announcing that
 /// instances of this type allocate scarce resources.<br/>
+/// If no disposal completed, the finalizer of <see cref="FinalizingDisposable" /> calls the synchronous worker method once.
+/// Do not provide finalizer in types derived from this class.<br/>
 /// See <a href="https://docs.microsoft.com/en-us/dotnet/api/system.idisposable" />.
 /// </remarks>
 public abstract class FinalizingAsyncDisposable : FinalizingDisposable, IAsyncDisposable
@@ -58,21 +60,6 @@ public abstract class FinalizingAsyncDisposable : FinalizingDisposable, IAsyncDi
     /// </remarks>
     /// <param name="disposing">Are we disposing? Otherwise we're finalizing.</param>
     protected abstract ValueTask DisposeAsync(bool disposing);
-
-    /// <summary>
-    /// Finalizer.
-    /// </summary>
-    /// <remarks>
-    /// This finalizer has no work of its own.
-    /// The finalizer of <see cref="FinalizingDisposable" /> calls the synchronous worker method once
-    /// if no disposal completed.
-    /// Do not provide finalizer in types derived from this class.
-    /// </remarks>
-    ~FinalizingAsyncDisposable()
-    {
-        // The finalizer of the base class always runs next and calls Dispose(disposing: false).
-        // A call here would release the unmanaged resources twice.
-    }
 
     #endregion
 }
