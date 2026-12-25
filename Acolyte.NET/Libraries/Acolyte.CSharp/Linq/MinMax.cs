@@ -383,7 +383,8 @@ public static partial class EnumerableExtensions
     /// <param name="selector">A transform function to apply to each element.</param>
     /// <returns>The minimum and maximum values in the sequence.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements.
@@ -411,7 +412,8 @@ public static partial class EnumerableExtensions
     /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     public static (int? minValue, int? maxValue) MinMax<TSource>(
         this IEnumerable<TSource> source,
@@ -437,7 +439,8 @@ public static partial class EnumerableExtensions
     /// <param name="selector">A transform function to apply to each element.</param>
     /// <returns>The minimum and maximum values in the sequence.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements.
@@ -465,7 +468,8 @@ public static partial class EnumerableExtensions
     /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     public static (long? minValue, long? maxValue) MinMax<TSource>(
         this IEnumerable<TSource> source,
@@ -491,7 +495,8 @@ public static partial class EnumerableExtensions
     /// <param name="selector">A transform function to apply to each element.</param>
     /// <returns>The minimum and maximum values in the sequence.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements.
@@ -526,7 +531,8 @@ public static partial class EnumerableExtensions
     /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <remarks>
     /// Normally NaN &lt; anything is false, as is anything &lt; NaN
@@ -559,7 +565,8 @@ public static partial class EnumerableExtensions
     /// <param name="selector">A transform function to apply to each element.</param>
     /// <returns>The minimum and maximum values in the sequence.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements.
@@ -594,7 +601,8 @@ public static partial class EnumerableExtensions
     /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <remarks>
     /// Normally NaN &lt; anything is false, as is anything &lt; NaN
@@ -627,7 +635,8 @@ public static partial class EnumerableExtensions
     /// <param name="selector">A transform function to apply to each element.</param>
     /// <returns>The minimum and maximum values in the sequence.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements.
@@ -655,7 +664,8 @@ public static partial class EnumerableExtensions
     /// If there are no values except <see langword="null" />, both are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     public static (decimal? minValue, decimal? maxValue) MinMax<TSource>(
         this IEnumerable<TSource> source,
@@ -694,7 +704,8 @@ public static partial class EnumerableExtensions
     /// can be <see langword="null" />, both values are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements and <typeparamref name="TResult" />
@@ -731,7 +742,8 @@ public static partial class EnumerableExtensions
     /// can be <see langword="null" />, both values are <see langword="null" />.
     /// </returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="source" /> is <see langword="null" />.
+    /// <paramref name="source" /> is <see langword="null" />. -or-
+    /// <paramref name="selector" /> is <see langword="null" />.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="source" /> contains no elements and <typeparamref name="TResult" />
