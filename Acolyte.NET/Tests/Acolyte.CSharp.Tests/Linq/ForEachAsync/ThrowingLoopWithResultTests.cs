@@ -21,9 +21,10 @@ public abstract class ThrowingLoopWithResultTests<TSource> : ThrowingLoopTests<T
     [InlineData(ParallelLoopRecorder.ItemCount)]
     public async Task Loop_AllItemsSucceed_KeepsTheOrderOfTheResults(int count)
     {
+        using var cancellation = new CancellationTokenSource();
         Loop = new ParallelLoopRecorder { Count = count };
 
-        string[] results = await Start(CreateSource(CancellationToken.None), CancellationToken.None);
+        string[] results = await Start(CreateSource(cancellation.Token), cancellation.Token);
 
         Assert.Equal(Loop.ExpectedResults, results);
     }

@@ -18,7 +18,9 @@ public abstract class SafeLoopWithResultTests<TSource> : SafeLoopTests<TSource, 
     [Fact]
     public async Task Loop_AllItemsSucceed_KeepsTheOrderOfTheResults()
     {
-        var outcomes = await Start(CreateSource(CancellationToken.None), CancellationToken.None);
+        using var cancellation = new CancellationTokenSource();
+
+        var outcomes = await Start(CreateSource(cancellation.Token), cancellation.Token);
 
         Assert.Equal(Loop.ExpectedResults, outcomes.Select(outcome => outcome.Ok!));
     }
