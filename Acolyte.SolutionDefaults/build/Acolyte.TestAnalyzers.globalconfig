@@ -1,0 +1,7 @@
+is_global = true
+global_level = -99
+
+dotnet_diagnostic.ACO3001.severity = suggestion
+dotnet_diagnostic.ACO3002.severity = suggestion
+dotnet_diagnostic.ACO3003.severity = suggestion
+dotnet_diagnostic.ACO3004.severity = suggestion

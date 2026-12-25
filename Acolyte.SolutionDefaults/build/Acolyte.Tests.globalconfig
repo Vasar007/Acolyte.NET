@@ -1,0 +1,5 @@
+is_global = true
+global_level = -99
+
+dotnet_style_predefined_type_for_locals_parameters_members = false
+dotnet_style_predefined_type_for_member_access = false
