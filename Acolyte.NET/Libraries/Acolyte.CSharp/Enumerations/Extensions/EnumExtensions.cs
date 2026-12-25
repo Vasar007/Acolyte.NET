@@ -6,7 +6,6 @@ using System.Numerics;
 using System.Reflection;
 using Acolyte.Assertions;
 using Acolyte.Linq;
-using Acolyte.Numeric;
 
 namespace Acolyte.Enumerations;
 

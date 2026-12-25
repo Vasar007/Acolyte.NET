@@ -74,7 +74,7 @@ If nobody threw the exception of a failed task, the result of `WrapResultOrExcep
 ## Obsolete C# members in 4.3
 
 Version 5.0 removes the members in this table. Until then, a call gives the warning CS0618.
-If your project treats warnings as errors, replace the calls before the update.
+If your project treats warnings as errors, replace the calls together with the update.
 
 | Obsolete | Replacement |
 | --- | --- |
@@ -86,12 +86,13 @@ If your project treats warnings as errors, replace the calls before the update.
 | `StaticRandom` | `Random.Shared` |
 | `NextInt64`, and `NextSingle` without bounds, of `RandomExtensionMethods` | The methods of `Random` with the same names |
 
-A file with `using System.Linq` and `using Acolyte.Linq` cannot call the first two groups as extensions (CS0121).
+A file with `using System.Linq` and `using Acolyte.Linq` cannot call the methods with the same names as extensions (CS0121).
 Until version 5.0, use the class name there, such as `Enumerable.MaxBy(items, item => item.Price)`.
 
 These results differ after the change:
 
-- `MinBy` and `MaxBy` of .NET skip null keys. The library treats null as the smallest key.
+- `MinBy` and `MaxBy` of .NET skip null keys. The library passes them to the comparer. The default comparer treats null as the smallest key.
+- For a list or an array, `LastOrDefault` of .NET calls the predicate from the end and stops at the first match. The library calls it for each item from the start.
 - For the same seed, `NextInt64` of .NET gives other numbers. With equal bounds, it returns the bound instead of an exception.
 
 The ranges for `decimal`, `float`, `double` and `TimeSpan` are extensions of `Random`. Use them as `Random.Shared.NextDecimal(1, 5)`.

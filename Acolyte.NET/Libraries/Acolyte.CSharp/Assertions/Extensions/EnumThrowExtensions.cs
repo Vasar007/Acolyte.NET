@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Acolyte.Enumerations;
-using Acolyte.Numeric;
 
 namespace Acolyte.Assertions;
 
