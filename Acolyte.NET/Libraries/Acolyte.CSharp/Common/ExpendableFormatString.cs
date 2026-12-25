@@ -41,7 +41,7 @@ public sealed class ExpendableFormatString
     public ExpendableFormatString(
         string format,
         params object[] initialArgs)
-        : this(format, initialArgs.ThrowIfNull().AsEnumerable())
+        : this(format.ThrowIfNull(), initialArgs.ThrowIfNull().AsEnumerable())
     {
     }
 

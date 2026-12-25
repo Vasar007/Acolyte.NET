@@ -51,7 +51,7 @@ public sealed class FormatString : IEquatable<FormatString>
     public FormatString(
         string format,
         params object[] args)
-        : this(format, args.ThrowIfNull().AsEnumerable())
+        : this(format.ThrowIfNull(), args.ThrowIfNull().AsEnumerable())
     {
     }
 
