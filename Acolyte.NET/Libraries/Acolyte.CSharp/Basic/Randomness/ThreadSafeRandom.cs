@@ -15,7 +15,7 @@ public sealed class ThreadSafeRandom : Random
 
     /// <inheritdoc cref="Random()" />
     public ThreadSafeRandom()
-        : this(StaticRandom.Next())
+        : this(Shared.Next())
     {
     }
 

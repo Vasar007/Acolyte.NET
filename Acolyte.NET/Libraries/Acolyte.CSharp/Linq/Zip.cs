@@ -26,6 +26,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="first" /> is <see langword="null" />. -or-
     /// <paramref name="second" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.Zip\" instead. This method will be removed in next major version.", error: false)]
     public static IEnumerable<(TFirst, TSecond)> ZipTwo<TFirst, TSecond>(
         this IEnumerable<TFirst> first, IEnumerable<TSecond> second)
     {
@@ -105,6 +106,7 @@ public static partial class EnumerableExtensions
     /// <paramref name="second" /> is <see langword="null" />. -or-
     /// <paramref name="third" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"System.Linq.Enumerable.Zip\" instead. This method will be removed in next major version.", error: false)]
     public static IEnumerable<(TFirst, TSecond, TThird)> ZipThree<TFirst, TSecond, TThird>(
         this IEnumerable<TFirst> first, IEnumerable<TSecond> second, IEnumerable<TThird> third)
     {

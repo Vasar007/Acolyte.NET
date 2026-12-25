@@ -33,7 +33,7 @@ internal static class EnumMembers<TEnum>
     {
         // The runtime compiles this code again for each enumeration type, so it does not use LINQ.
         private static readonly TEnum[] _values = Array.FindAll(
-            Enum.GetValues<TEnum>(), static value => MathHelper.IsPowerOf2(GetBits(value))
+            Enum.GetValues<TEnum>(), static value => ulong.IsPow2(GetBits(value))
         );
 
         public static IReadOnlyList<TEnum> Values { get; } = Array.AsReadOnly(_values);

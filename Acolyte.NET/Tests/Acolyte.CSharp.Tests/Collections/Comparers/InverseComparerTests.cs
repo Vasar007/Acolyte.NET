@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿#pragma warning disable CS0618 // The obsolete members work until version 5.0.
+
+using System.Collections.Generic;
 using Acolyte.Collections.Comparers;
 using Xunit;
 using EnumerableExtensions = Acolyte.Linq.EnumerableExtensions;

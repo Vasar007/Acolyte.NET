@@ -66,7 +66,7 @@ public static partial class ThrowsExtensions
                 {
                     HasZero = true;
                 }
-                else if (MathHelper.IsPowerOf2(bits))
+                else if (ulong.IsPow2(bits))
                 {
                     SingleBits |= bits;
                 }

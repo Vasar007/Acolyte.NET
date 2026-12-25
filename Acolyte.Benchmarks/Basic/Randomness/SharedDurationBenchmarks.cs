@@ -22,7 +22,7 @@ public class SharedDurationBenchmarks
     }
 
     [Benchmark]
-    public TimeSpan SharedDelay() => StaticRandom.NextTimeSpan(_limit);
+    public TimeSpan SharedDelay() => Random.Shared.NextTimeSpan(_limit);
 
     [Benchmark]
     public TimeSpan LockedDelay() => _locked.NextTimeSpan(_limit);

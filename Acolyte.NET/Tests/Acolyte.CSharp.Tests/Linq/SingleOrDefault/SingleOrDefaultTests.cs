@@ -1,4 +1,6 @@
-﻿using System;
+﻿#pragma warning disable CS0618 // The obsolete members work until version 5.0.
+
+using System;
 using System.Collections.Generic;
 using Acolyte.Common;
 using Acolyte.Linq;

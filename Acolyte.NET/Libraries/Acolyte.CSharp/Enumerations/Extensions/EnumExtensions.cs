@@ -54,7 +54,7 @@ public static class EnumExtensions
         if (EnumHelper.GetUniqueFlagValues<TEnum>().Count == 0) return false;
 
         ulong bits = EnumMembers<TEnum>.GetBits(value);
-        return MathHelper.IsPowerOf2(bits) && (bits & EnumMembers<TEnum>.Flags.Bits) != 0;
+        return ulong.IsPow2(bits) && (bits & EnumMembers<TEnum>.Flags.Bits) != 0;
     }
 
     /// <summary>

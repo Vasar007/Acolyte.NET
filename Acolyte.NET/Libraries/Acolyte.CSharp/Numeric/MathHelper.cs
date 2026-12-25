@@ -177,47 +177,55 @@ public static class MathHelper
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
+    [Obsolete("Use \"sbyte.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(sbyte value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
+    [Obsolete("Use \"short.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(short value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
+    [Obsolete("Use \"int.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(int value) => int.IsPow2(value);
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two. A negative value gives <see langword="false"/>.</returns>
+    [Obsolete("Use \"long.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(long value) => long.IsPow2(value);
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
+    [Obsolete("Use \"byte.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(byte value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
+    [Obsolete("Use \"ushort.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(ushort value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
+    [Obsolete("Use \"uint.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(uint value) => value != 0 && ((value - 1) & value) == 0;
     /// <summary>
     /// Tests whether an integer is a power of two.
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> for a power of two.</returns>
+    [Obsolete("Use \"ulong.IsPow2\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsPowerOf2(ulong value) => value != 0 && ((value - 1) & value) == 0;
 }

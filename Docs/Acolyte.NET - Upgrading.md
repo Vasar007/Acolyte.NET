@@ -4,6 +4,7 @@ Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
 - [C# results in 4.3](#c-results-in-43)
+- [Obsolete C# members in 4.3](#obsolete-c-members-in-43)
 - [C# names in 4.3](#c-names-in-43)
 - [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
@@ -69,6 +70,31 @@ These fixes need no change of your code:
 - Asynchronous disposal of one resource no longer returns to the thread of the caller.
 
 If nobody threw the exception of a failed task, the result of `WrapResultOrExceptionAsync` holds it without a stack trace.
+
+## Obsolete C# members in 4.3
+
+Version 5.0 removes the members in this table. Until then, a call gives the warning CS0618.
+If your project treats warnings as errors, replace the calls before the update.
+
+| Obsolete | Replacement |
+| --- | --- |
+| `DistinctBy`, `MinBy` and `MaxBy`, `Min` and `Max` with a comparer | The methods of `System.Linq` with the same names |
+| `FirstOrDefault`, `LastOrDefault` and `SingleOrDefault` with a default value | The methods of `System.Linq` with the same names |
+| `ZipTwo`, and `ZipThree` without a selector | `Zip` of `System.Linq` |
+| `MathHelper.IsPowerOf2` | `IsPow2` of the number type, such as `int.IsPow2` |
+| `EnumParser.ParseUnsafe` | `Enum.Parse` |
+| `StaticRandom` | `Random.Shared` |
+| `NextInt64`, and `NextSingle` without bounds, of `RandomExtensionMethods` | The methods of `Random` with the same names |
+
+A file with `using System.Linq` and `using Acolyte.Linq` cannot call the first two groups as extensions (CS0121).
+Until version 5.0, use the class name there, such as `Enumerable.MaxBy(items, item => item.Price)`.
+
+These results differ after the change:
+
+- `MinBy` and `MaxBy` of .NET skip null keys. The library treats null as the smallest key.
+- For the same seed, `NextInt64` of .NET gives other numbers. With equal bounds, it returns the bound instead of an exception.
+
+The ranges for `decimal`, `float`, `double` and `TimeSpan` are extensions of `Random`. Use them as `Random.Shared.NextDecimal(1, 5)`.
 
 ## C# names in 4.3
 
