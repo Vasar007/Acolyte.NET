@@ -86,6 +86,7 @@ If your project treats warnings as errors, replace the calls together with the u
 | `EnumParser.ParseUnsafe` | `Enum.Parse` |
 | `StaticRandom` | `Random.Shared` |
 | `NextInt64`, and `NextSingle` without bounds, of `RandomExtensionMethods` | The methods of `Random` with the same names |
+| `DisposeSafe` for `IAsyncDisposable`, also in `Lazy<T>`, `ResetableLazy<T>` and a sequence | `DisposeSafeAsync` |
 
 A file with `using System.Linq` and `using Acolyte.Linq` cannot call the methods with the same names as extensions (CS0121).
 Until version 5.0, use the class name there, such as `Enumerable.MaxBy(items, item => item.Price)`.
@@ -176,7 +177,7 @@ Register resources before disposal begins. A late registration of a non-null res
 `ObjectDisposedException` instead of leaving it outside cleanup.
 
 `scope.DisposeSafe()` still means synchronous disposal. For asynchronous cleanup with tracing,
-use `await ((IAsyncDisposable)scope).DisposeSafe()`. If an explicit call such as
+use `await scope.DisposeSafeAsync()` since 4.3. If an explicit call such as
 `lazy.DisposeSafe<DisposableScope>()` becomes ambiguous, use `lazy.DisposeSafe()` for synchronous cleanup.
 If nullable analysis then reports `CS8620`, declare the variable as `Lazy<DisposableScope?>`.
 
