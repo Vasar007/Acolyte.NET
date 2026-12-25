@@ -5,6 +5,11 @@ namespace Acolyte.Common.Bits;
 /// <summary>
 /// Contains extension methods to work with bits.
 /// </summary>
+/// <remarks>
+/// <c>ReverseBytes</c> calls <see cref="BinaryPrimitives.ReverseEndianness(uint)" /> of .NET.
+/// It stays because an extension is shorter in a chain of calls, such as <c>value.ReverseBytes().ReverseBits()</c>.
+/// .NET reverses the order of the bits only with the instructions of some ARM processors.
+/// </remarks>
 public static class BitConverterExtensions
 {
     /// <summary>

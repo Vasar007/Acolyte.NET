@@ -44,7 +44,7 @@ The public API keeps all its members. These calls give another result, because t
 | `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
 | A removal from a two-way dictionary with a failing comparer | One half of the pair stayed | Both halves stay |
 | `TwoWayDictionary.Add` with a value comparer that throws something else than `ArgumentException` | The key stayed without its value | The key is gone too |
-| `ToSingleString`, `MinMax` with a selector and the parallel loops for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
+| `ToSingleString`, `MinMax` with a numeric selector and the parallel loops without an index for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
 | `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
 
 If you add one to `NumberOfDigits`, remove the correction.
