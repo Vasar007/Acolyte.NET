@@ -1,0 +1,7 @@
+
+    [global::Xunit.Fact]
+    public global::System.Threading.Tasks.Task Loop_TokenIsCanceledDuringAPendingRead_CancelsTheRead()
+    {
+        return CheckPendingReadAsync();
+    }
+}
