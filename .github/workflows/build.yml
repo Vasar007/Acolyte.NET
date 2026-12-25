@@ -82,7 +82,7 @@ jobs:
       - name: Pack and compare the public API with the last release
         if: matrix.configuration == 'Release'
         run: dotnet pack Acolyte.NET/Acolyte.NET.sln -c Release --no-build -o artifacts -warnaserror
-      - name: Run the example and the clients with the local packages
+      - name: Run the example and the package tests with the local packages
         if: matrix.configuration == 'Release'
         run: |
           $package = Get-Item artifacts/Acolyte.NET.*.nupkg
@@ -100,15 +100,15 @@ jobs:
           }
           '' | dotnet run --project $example -c Release --no-build
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($client in 'CSharp', 'FSharp') {
-            dotnet run --project "Acolyte.Examples/PackageClients/$client" -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+          foreach ($test in 'CSharp', 'FSharp') {
+            dotnet run --project "Acolyte.NET/Tests/Acolyte.PackageTests/$test" -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           if ($IsLinux) {
             # FSharp.Core gives trim warnings of its own.
-            dotnet publish Acolyte.Examples/PackageClients/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+            dotnet publish Acolyte.NET/Tests/Acolyte.PackageTests/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            ./trimmed/Acolyte.PackageClient.CSharp
+            ./trimmed/Acolyte.PackageTests.CSharp
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
       - uses: ./.github/actions/nuget-tools

@@ -82,9 +82,11 @@ public static class AsyncDisposableExtensions
 
     // These names are ambiguous for a type with both disposal interfaces. They stay for existing callers.
     /// <inheritdoc cref="DisposeSafeAsync(IAsyncDisposable)" />
+    [Obsolete("Use \"Acolyte.Basic.Disposal.AsyncDisposableExtensions.DisposeSafeAsync\" instead. This method will be removed in next major version.", error: false)]
     public static ValueTask DisposeSafe(this IAsyncDisposable? self) => DisposeSafeAsync(self);
 
     /// <inheritdoc cref="DisposeSafeAsync{T}(Lazy{T})" />
+    [Obsolete("Use \"Acolyte.Basic.Disposal.AsyncDisposableExtensions.DisposeSafeAsync\" instead. This method will be removed in next major version.", error: false)]
     public static ValueTask DisposeSafe<T>(this Lazy<T?>? self)
         where T : IAsyncDisposable
     {
@@ -92,6 +94,7 @@ public static class AsyncDisposableExtensions
     }
 
     /// <inheritdoc cref="DisposeSafeAsync{T}(ResetableLazy{T})" />
+    [Obsolete("Use \"Acolyte.Basic.Disposal.AsyncDisposableExtensions.DisposeSafeAsync\" instead. This method will be removed in next major version.", error: false)]
     public static ValueTask DisposeSafe<T>(this ResetableLazy<T?>? self)
         where T : IAsyncDisposable
     {
@@ -99,5 +102,6 @@ public static class AsyncDisposableExtensions
     }
 
     /// <inheritdoc cref="DisposeSafeAsync(IEnumerable{IAsyncDisposable})" />
+    [Obsolete("Use \"Acolyte.Basic.Disposal.AsyncDisposableExtensions.DisposeSafeAsync\" instead. This method will be removed in next major version.", error: false)]
     public static ValueTask DisposeSafe(this IEnumerable<IAsyncDisposable?>? self) => DisposeSafeAsync(self);
 }

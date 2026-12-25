@@ -47,6 +47,21 @@ public sealed class CollectionShapeTests
     }
 
     [Fact]
+    public void MinMax_ListWithItsOwnOrder_SelectsNumbersInTheOrderOfTheEnumerator()
+    {
+        var source = new ReversedList { 1, 2, 3 };
+        var numbers = new List<int>();
+        var texts = new List<int>();
+
+        source.MinMax(item => { numbers.Add(item); return item; });
+        source.MinMax(item => { texts.Add(item); return item.ToString(); });
+
+        // Only the numeric selectors follow the enumerator.
+        Assert.Equal([3, 2, 1], numbers);
+        Assert.Equal([1, 2, 3], texts);
+    }
+
+    [Fact]
     public async Task ListWithItsOwnOrder_LoopsAndText_FollowTheEnumerator()
     {
         var source = new ReversedList { 1, 2, 3 };

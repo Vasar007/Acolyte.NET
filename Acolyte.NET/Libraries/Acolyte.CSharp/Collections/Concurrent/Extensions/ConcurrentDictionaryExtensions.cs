@@ -173,6 +173,7 @@ public static class ConcurrentDictionaryExtensions
         where TValue : class?
     {
         dictionary.ThrowIfNull();
+        key.ThrowIfNullValue();
         addValueFactory.ThrowIfNull();
 
         // The factory can read the variable that the caller passes as value, so do not write to it before the factory runs.
@@ -255,6 +256,7 @@ public static class ConcurrentDictionaryExtensions
         where TKey : notnull
     {
         dictionary.ThrowIfNull();
+        key.ThrowIfNullValue();
         valueFactory.ThrowIfNull();
 
         return dictionary.GetOrAdd(
@@ -289,6 +291,7 @@ public static class ConcurrentDictionaryExtensions
         where TKey : notnull
     {
         dictionary.ThrowIfNull();
+        key.ThrowIfNullValue();
         valueFactory.ThrowIfNull();
 
         return dictionary.GetOrAdd(

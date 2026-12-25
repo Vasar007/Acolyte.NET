@@ -89,6 +89,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
 
         set
         {
+            key.ThrowIfNullValue();
             CleanupExpiredObjects();
             lock (_mutationLock)
             {
@@ -193,6 +194,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
 
         set
         {
+            key.ThrowIfNull();
             CleanupExpiredObjects();
             lock (_mutationLock)
             {
@@ -388,6 +390,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     public TValue AddOrUpdate([DisallowNull] TKey key, TValue addValue,
         Func<TKey, TValue, TValue> updateValueFactory)
     {
+        key.ThrowIfNullValue();
         return AddOrUpdateCore(key, addValue.ThrowIfNullValue(), null, updateValueFactory);
     }
 
@@ -395,6 +398,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     public TValue AddOrUpdate([DisallowNull] TKey key, Func<TKey, TValue> addValueFactory,
         Func<TKey, TValue, TValue> updateValueFactory)
     {
+        key.ThrowIfNullValue();
         addValueFactory.ThrowIfNull();
         return AddOrUpdateCore(key, default!, addValueFactory, updateValueFactory);
     }
@@ -402,9 +406,8 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     private TValue AddOrUpdateCore(TKey key, TValue addValue,
         Func<TKey, TValue>? addValueFactory, Func<TKey, TValue, TValue> updateValueFactory)
     {
-        CleanupExpiredObjects();
-        key.ThrowIfNullValue();
         updateValueFactory.ThrowIfNull();
+        CleanupExpiredObjects();
 
         return ApplyUpdate(
             key,
@@ -443,16 +446,17 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
         Func<TKey, TArg, TValue> addValueFactory,
         Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument)
     {
+        key.ThrowIfNullValue();
         addValueFactory.ThrowIfNull();
         updateValueFactory.ThrowIfNull();
         CleanupExpiredObjects();
-        key.ThrowIfNullValue();
         return ApplyUpdate(key, addValueFactory, updateValueFactory, factoryArgument);
     }
 
     /// <inheritdoc />
     public TValue GetOrAdd([DisallowNull] TKey key, TValue value)
     {
+        key.ThrowIfNullValue();
         CleanupExpiredObjects();
         return _dictionary.GetOrAdd(key, value.ThrowIfNullValue());
     }
@@ -460,8 +464,9 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     /// <inheritdoc />
     public TValue GetOrAdd([DisallowNull] TKey key, Func<TKey, TValue> valueFactory)
     {
-        CleanupExpiredObjects();
+        key.ThrowIfNullValue();
         valueFactory.ThrowIfNull();
+        CleanupExpiredObjects();
         return _dictionary.GetOrAdd(key, static (k, factory) => RequireFactoryResult(factory(k)), valueFactory);
     }
 
@@ -469,8 +474,9 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     public TValue GetOrAdd<TArg>([DisallowNull] TKey key, Func<TKey, TArg, TValue> valueFactory,
         TArg factoryArgument)
     {
-        CleanupExpiredObjects();
+        key.ThrowIfNullValue();
         valueFactory.ThrowIfNull();
+        CleanupExpiredObjects();
         return _dictionary.GetOrAdd(
             key,
             static (k, state) => RequireFactoryResult(state.Factory(k, state.Argument)),
@@ -483,6 +489,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     /// <inheritdoc />
     public bool TryAdd([DisallowNull] TKey key, TValue value)
     {
+        key.ThrowIfNullValue();
         CleanupExpiredObjects();
         return _dictionary.TryAdd(key, value.ThrowIfNullValue());
     }
@@ -502,6 +509,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     /// <inheritdoc />
     public bool TryUpdate([DisallowNull] TKey key, TValue newValue, TValue comparisonValue)
     {
+        key.ThrowIfNullValue();
         CleanupExpiredObjects();
         return TryUpdateCore(key, newValue.ThrowIfNullValue(), comparisonValue, fromFactory: false);
     }
@@ -601,6 +609,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     /// <inheritdoc />
     void IDictionary<TKey, TValue>.Add([DisallowNull] TKey key, TValue value)
     {
+        key.ThrowIfNullValue();
         CleanupExpiredObjects();
         ((IDictionary<TKey, TValue>) _dictionary).Add(key, value.ThrowIfNullValue());
     }
@@ -618,6 +627,7 @@ public class TimeBasedConcurrentDictionary<TKey, TValue> :
     /// <inheritdoc />
     void IDictionary.Add([DisallowNull] object key, object? value)
     {
+        key.ThrowIfNull();
         CleanupExpiredObjects();
         ((IDictionary) _dictionary).Add(key, value.ThrowIfNull());
     }

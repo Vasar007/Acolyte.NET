@@ -9,6 +9,7 @@ The packages use the icons in `Media/`.
 
 - `Acolyte.NET/Acolyte.NET.sln` contains the libraries under `Libraries/` and the tests under `Tests/`.
 - `Acolyte.Examples/Acolyte.Examples.sln` contains the console app. It consumes NuGet packages.
+- `Acolyte.NET/Tests/Acolyte.PackageTests` checks the built packages. The solution does not contain these programs.
 - The C# tests use xUnit and Moq. The F# tests use xUnit and Unquote. Both use the shared test helpers in `Acolyte.Tests.Common`.
 
 ## Build and test

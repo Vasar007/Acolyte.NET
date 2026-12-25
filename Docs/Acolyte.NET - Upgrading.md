@@ -4,6 +4,7 @@ Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
 - [C# results in 4.3](#c-results-in-43)
+- [Obsolete C# members in 4.3](#obsolete-c-members-in-43)
 - [C# names in 4.3](#c-names-in-43)
 - [F# functions in 4.3](#f-functions-in-43)
 - [Random bounds in 4.2](#random-bounds-in-42)
@@ -29,6 +30,7 @@ The public API keeps all its members. These calls give another result, because t
 | `value.To<int>()` for null | `NullReferenceException` | `InvalidCastException` |
 | `IsAddedNotGotten` for an existing null, or if two calls create the same object | `true` for each call | `true` only for the call that stored the value |
 | `TryGetKey`, `TryGetValue`, `GetOrAdd`, `GetOrAddKey` and `GetOrAddValue` with a null function, `ConcurrentHashSet.AddRange` with a null sequence | No exception or `NullReferenceException` | `ArgumentNullException` |
+| `IndexOf`, `DistinctBy`, `IsAddedNotGotten`, `GetOrAdd`, the parallel loops, the constructors of `FormatString` and `ExpendableFormatString` and the methods of `TimeBasedConcurrentDictionary` with several null arguments | The exception named a later argument | The exception names the first one |
 | `Add` of a two-way dictionary with a null key or value | Sometimes a message about an existing pair | `ArgumentNullException` with the name of the argument |
 | Checked casts of `Int128`, `Half` and types with checked operators | A wrong number | `OverflowException` |
 | `CastTo` for an impossible cast | `TypeInitializationException` | `InvalidOperationException` |
@@ -43,7 +45,7 @@ The public API keeps all its members. These calls give another result, because t
 | `CancelIfFaulted` for a failed pooled value task, such as a channel read | The original exception, and no cancellation | `TaskFaultedException`, and the token source is canceled |
 | A removal from a two-way dictionary with a failing comparer | One half of the pair stayed | Both halves stay |
 | `TwoWayDictionary.Add` with a value comparer that throws something else than `ArgumentException` | The key stayed without its value | The key is gone too |
-| `ToSingleString`, `MinMax` with a selector and the parallel loops for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
+| `ToSingleString`, `MinMax` with a numeric selector and the parallel loops without an index for a class that inherits `List<T>` and has its own enumerator | The order of the stored items | The order of the enumerator, as in `foreach` |
 | `EnumHelper.GetValues` and `GetUniqueFlagValues` | A new list for each call | One shared read-only list |
 
 If you add one to `NumberOfDigits`, remove the correction.
@@ -69,6 +71,15 @@ These fixes need no change of your code:
 - Asynchronous disposal of one resource no longer returns to the thread of the caller.
 
 If nobody threw the exception of a failed task, the result of `WrapResultOrExceptionAsync` holds it without a stack trace.
+
+## Obsolete C# members in 4.3
+
+Version 5.0 removes the members in this table. Until then, a call gives the warning CS0618.
+If your project treats warnings as errors, replace the calls together with the update.
+
+| Obsolete | Replacement |
+| --- | --- |
+| `DisposeSafe` for `IAsyncDisposable`, also in `Lazy<T>`, `ResetableLazy<T>` and a sequence | `DisposeSafeAsync` |
 
 ## C# names in 4.3
 
@@ -148,7 +159,7 @@ Register resources before disposal begins. A late registration of a non-null res
 `ObjectDisposedException` instead of leaving it outside cleanup.
 
 `scope.DisposeSafe()` still means synchronous disposal. For asynchronous cleanup with tracing,
-use `await ((IAsyncDisposable)scope).DisposeSafe()`. If an explicit call such as
+use `await scope.DisposeSafeAsync()` since 4.3. If an explicit call such as
 `lazy.DisposeSafe<DisposableScope>()` becomes ambiguous, use `lazy.DisposeSafe()` for synchronous cleanup.
 If nullable analysis then reports `CS8620`, declare the variable as `Lazy<DisposableScope?>`.
 
