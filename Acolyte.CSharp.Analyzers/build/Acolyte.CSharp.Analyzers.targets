@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <AcolyteThirdPartyAnalyzersEnabled Condition="'$(AcolyteThirdPartyAnalyzersEnabled)' == ''">true</AcolyteThirdPartyAnalyzersEnabled>
+    <AcolytePublicApiEnabled Condition="'$(AcolytePublicApiEnabled)' == '' and (Exists('PublicAPI.Shipped.txt') or Exists('PublicAPI.Unshipped.txt'))">true</AcolytePublicApiEnabled>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(AcolyteThirdPartyAnalyzersEnabled)' == 'true'">
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.Meziantou.globalconfig"
+                       Condition="'$(DiscoverGlobalAnalyzerConfigFiles)' != 'false'" />
+    <AdditionalFiles Include="BannedSymbols.txt" Exclude="@(AdditionalFiles)" Condition="Exists('BannedSymbols.txt')" />
+    <AdditionalFiles Include="PublicAPI.*.txt" Exclude="@(AdditionalFiles)"
+                     Condition="'$(AcolytePublicApiEnabled)' == 'true'" />
+  </ItemGroup>
+
+  <!-- NuGet selects one version per dependency. A direct reference belongs to the consumer. -->
+  <Target Name="SelectAcolyteAnalyzerDependencies" AfterTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <_AcolyteSkip Include="Meziantou.Analyzer;Microsoft.CodeAnalysis.BannedApiAnalyzers;Microsoft.CodeAnalysis.PublicApiAnalyzers"
+                     Condition="'$(MSBuildProjectExtension)' != '.csproj' or '$(AcolyteThirdPartyAnalyzersEnabled)' != 'true'" />
+      <_AcolyteSkip Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Condition="'$(AcolytePublicApiEnabled)' != 'true'" />
+      <_AcolyteSkip Remove="@(PackageReference)" />
+      <_AcolyteDependency Include="@(_AcolyteSkip)" NuGetPackageId="%(_AcolyteSkip.Identity)" />
+      <Analyzer Remove="@(_AcolyteDependency)" MatchOnMetadata="NuGetPackageId" MatchOnMetadataOptions="CaseInsensitive" />
+    </ItemGroup>
+  </Target>
+</Project>

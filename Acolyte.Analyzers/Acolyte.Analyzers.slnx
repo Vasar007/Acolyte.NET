@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="Acolyte.Analyzers/Acolyte.Analyzers.csproj" />
-  <Project Path="Acolyte.Analyzers.CodeFixes/Acolyte.Analyzers.CodeFixes.csproj" />
-  <Project Path="Acolyte.Analyzers.Tests/Acolyte.Analyzers.Tests.csproj" />
-</Solution>

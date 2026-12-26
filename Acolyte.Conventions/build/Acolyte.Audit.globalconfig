@@ -1,0 +1,29 @@
+is_global = true
+global_level = -80
+
+# Include legacy design checks and code metrics outside the SDK All preset.
+dotnet_diagnostic.CA1017.severity = warning
+dotnet_diagnostic.CA1045.severity = warning
+dotnet_diagnostic.CA1005.severity = warning
+dotnet_diagnostic.CA1014.severity = warning
+dotnet_diagnostic.CA1060.severity = warning
+dotnet_diagnostic.CA1021.severity = warning
+dotnet_diagnostic.CA1501.severity = warning
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.CA1505.severity = warning
+dotnet_diagnostic.CA1506.severity = warning
+dotnet_diagnostic.CA1509.severity = warning
+
+# Report suggestions in CI when the optional C# diagnostics package is present.
+dotnet_diagnostic.ACO1001.severity = warning
+dotnet_diagnostic.ACO1002.severity = warning
+dotnet_diagnostic.ACO1003.severity = warning
+dotnet_diagnostic.ACO1004.severity = warning
+dotnet_diagnostic.ACO2001.severity = warning
+dotnet_diagnostic.ACO2002.severity = warning
+dotnet_diagnostic.ACO2003.severity = warning
+dotnet_diagnostic.ACO2004.severity = warning
+dotnet_diagnostic.ACO2005.severity = warning
+dotnet_diagnostic.ACO2006.severity = warning
+dotnet_diagnostic.ACO2007.severity = warning
+dotnet_diagnostic.ACO2008.severity = warning

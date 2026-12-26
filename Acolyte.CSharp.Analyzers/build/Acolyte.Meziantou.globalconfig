@@ -1,0 +1,20 @@
+is_global = true
+global_level = -90
+
+# Leave await policy to CA2007. Commas and sealing overlap only in some cases.
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.MA0007.severity = suggestion
+dotnet_diagnostic.MA0053.severity = suggestion
+
+# File layout, event handlers and completed tasks require context.
+dotnet_diagnostic.MA0047.severity = suggestion
+dotnet_diagnostic.MA0048.severity = suggestion
+dotnet_diagnostic.MA0049.severity = warning
+dotnet_diagnostic.MA0134.severity = suggestion
+dotnet_diagnostic.MA0141.severity = suggestion
+dotnet_diagnostic.MA0142.severity = suggestion
+dotnet_diagnostic.MA0155.severity = suggestion
+
+# Preserve cancellation and time providers across calls.
+dotnet_diagnostic.MA0040.severity = warning
+dotnet_diagnostic.MA0166.severity = warning

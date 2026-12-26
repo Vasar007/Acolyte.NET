@@ -27,4 +27,4 @@ jobs:
           dotnet-version: 10.0.x
       - name: Test rules, editor changes and package consumers
         shell: pwsh
-        run: ./Acolyte.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
+        run: ./Acolyte.CSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}

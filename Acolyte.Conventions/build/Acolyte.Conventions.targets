@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup Condition="'$(AcolyteConventionsEnabled)' != 'false'">
+    <AcolyteProfile Condition="'$(AcolyteProfile)' == '' and '$(IsTestProject)' == 'true'">Test</AcolyteProfile>
+    <AcolyteProfile Condition="'$(AcolyteProfile)' == '' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">Application</AcolyteProfile>
+    <AcolyteProfile Condition="'$(AcolyteProfile)' == ''">Library</AcolyteProfile>
+    <AcolyteAudit Condition="'$(AcolyteProfile)' == 'Audit'">true</AcolyteAudit>
+  </PropertyGroup>
+
+  <Import Project="../build/Acolyte.PackageValidation.targets" Condition="'$(AcolyteConventionsEnabled)' != 'false'" />
+  <Import Project="../build/Acolyte.CSharp.targets" Condition="'$(AcolyteConventionsEnabled)' != 'false' and '$(MSBuildProjectExtension)' == '.csproj' and '$(IsCrossTargetingBuild)' != 'true'" />
+  <Import Project="../build/Acolyte.FSharp.targets" Condition="'$(AcolyteConventionsEnabled)' != 'false' and '$(MSBuildProjectExtension)' == '.fsproj' and '$(IsCrossTargetingBuild)' != 'true'" />
+
+  <Target Name="AcolyteCheckProfile" BeforeTargets="PrepareForBuild" Condition="'$(AcolyteConventionsEnabled)' != 'false'">
+    <Error Condition="'$(AcolyteProfile)' != 'Library' and '$(AcolyteProfile)' != 'Application' and '$(AcolyteProfile)' != 'Test' and '$(AcolyteProfile)' != 'Audit'"
+           Text="Unknown AcolyteProfile '$(AcolyteProfile)'. Choose Library, Application, Test or Audit." />
+  </Target>
+</Project>
