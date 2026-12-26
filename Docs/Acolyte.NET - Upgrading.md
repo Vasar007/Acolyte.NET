@@ -85,7 +85,9 @@ If your project treats warnings as errors, replace the calls together with the u
 | `FirstOrDefault`, `LastOrDefault` and `SingleOrDefault` with a default value | The methods of `System.Linq` with the same names |
 | `ZipTwo`, and `ZipThree` without a selector | `Zip` of `System.Linq` |
 | `MathHelper.IsPowerOf2` | `IsPow2` of the number type, such as `int.IsPow2` |
+| `NumberParityFunction.IsEven` | `IsEvenInteger` of the number type, such as `int.IsEvenInteger` |
 | `EnumParser.ParseUnsafe` | `Enum.Parse` |
+| `GetOrAdd(key, argument, factory)` for `ConcurrentDictionary` | `GetOrAdd(key, factory, argument)` of .NET |
 | `StaticRandom` | `Random.Shared` |
 | `NextInt64`, and `NextSingle` without bounds, of `RandomExtensionMethods` | The methods of `Random` with the same names |
 | `DisposeSafe` for `IAsyncDisposable`, also in `Lazy<T>`, `ResetableLazy<T>` and a sequence | `DisposeSafeAsync` |

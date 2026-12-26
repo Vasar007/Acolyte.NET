@@ -250,6 +250,7 @@ public static class ConcurrentDictionaryExtensions
     /// <exception cref="ArgumentNullException">
     /// <paramref name="dictionary" />, <paramref name="key" /> or <paramref name="valueFactory" /> is <see langword="null" />.
     /// </exception>
+    [Obsolete("Use \"dictionary.GetOrAdd(key, valueFactory, arg)\" of .NET instead. This method will be removed in next major version.", error: false)]
     public static TValue GetOrAdd<TKey, TArg, TValue>(
         this ConcurrentDictionary<TKey, TValue> dictionary, TKey key, TArg arg,
         Func<TKey, TArg, TValue> valueFactory)

@@ -14,6 +14,7 @@ public static class NumberParityFunction
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> if the number is even.</returns>
+    [Obsolete("Use \"int.IsEvenInteger\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsEven(int value)
     {
         return (value & 1) == 0;
@@ -27,7 +28,7 @@ public static class NumberParityFunction
     public static int? ReturnNullIfOdd(int value)
     {
         // Convert all odd values to null.
-        return IsEven(value)
+        return int.IsEvenInteger(value)
             ? value
             : null;
     }
@@ -41,6 +42,7 @@ public static class NumberParityFunction
     /// </summary>
     /// <param name="value">The integer to test.</param>
     /// <returns><see langword="true"/> if the number is even.</returns>
+    [Obsolete("Use \"long.IsEvenInteger\" instead. This method will be removed in next major version.", error: false)]
     public static bool IsEven(long value)
     {
         return (value & 1) == 0;
@@ -54,7 +56,7 @@ public static class NumberParityFunction
     public static long? ReturnNullIfOdd(long value)
     {
         // Convert all odd values to null.
-        return IsEven(value)
+        return long.IsEvenInteger(value)
             ? value
             : null;
     }
@@ -74,7 +76,7 @@ public static class NumberParityFunction
     {
         // Convert values to null if randomly created Int32 is odd.
         int mark = Random.Shared.Next();
-        return IsEven(mark)
+        return int.IsEvenInteger(mark)
             ? value
             : null;
     }
@@ -90,7 +92,7 @@ public static class NumberParityFunction
     {
         // Convert values to null if randomly created Int32 is odd.
         int mark = Random.Shared.Next();
-        return IsEven(mark)
+        return int.IsEvenInteger(mark)
             ? value
             : null;
     }
@@ -108,7 +110,7 @@ public static class NumberParityFunction
     {
         // Convert values to null if randomly created Int32 is odd.
         int mark = Random.Shared.Next();
-        return IsEven(mark)
+        return int.IsEvenInteger(mark)
             ? value
             : null;
     }

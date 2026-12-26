@@ -133,7 +133,7 @@ public sealed class AsyncEnumerable_SafeParallelForEachAwaitAsyncTests
     {
         // Arrange.
         IAsyncEnumerable<int> emptyCollection = AsyncEnumerable.Empty<int>();
-        Func<int, bool> transform = item => NumberParityFunction.IsEven(item);
+        Func<int, bool> transform = item => int.IsEvenInteger(item);
         IReadOnlyList<bool> expectedCollection = await emptyCollection
             .Select(transform)
             .ToListAsync();
@@ -157,7 +157,7 @@ public sealed class AsyncEnumerable_SafeParallelForEachAwaitAsyncTests
         // Arrange.
         IAsyncEnumerable<int> emptyCollection = AsyncEnumerable.Empty<int>();
         Func<int, int, bool> transform =
-            (item, index) => NumberParityFunction.IsEven(item + index);
+            (item, index) => int.IsEvenInteger(item + index);
         IReadOnlyList<bool> expectedCollection = await emptyCollection
             .Select(transform)
             .ToListAsync();
@@ -238,7 +238,7 @@ public sealed class AsyncEnumerable_SafeParallelForEachAwaitAsyncTests
     {
         // Arrange.
         IAsyncEnumerable<int> predefinedCollection = AsyncEnumerable.Range(1, 3);
-        Func<int, bool> transform = item => NumberParityFunction.IsEven(item);
+        Func<int, bool> transform = item => int.IsEvenInteger(item);
         IReadOnlyList<bool> expectedCollection = await predefinedCollection
             .Select(transform)
             .ToListAsync();
@@ -262,7 +262,7 @@ public sealed class AsyncEnumerable_SafeParallelForEachAwaitAsyncTests
         // Arrange.
         IAsyncEnumerable<int> predefinedCollection = AsyncEnumerable.Range(1, 3);
         Func<int, int, bool> transform =
-            (item, index) => NumberParityFunction.IsEven(item + index);
+            (item, index) => int.IsEvenInteger(item + index);
         IReadOnlyList<bool> expectedCollection = await predefinedCollection
             .Select(transform)
             .ToListAsync();

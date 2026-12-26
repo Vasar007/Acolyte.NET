@@ -57,7 +57,7 @@ public sealed partial class DistinctByTests
     {
         // Arrange.
         IEnumerable<int> emptyCollection = EnumerableHelper.Empty<int>();
-        Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
+        Func<int, bool> keySelector = item => int.IsEvenInteger(item);
 
         // Act.
         var actualResult = emptyCollection.DistinctBy(keySelector);
@@ -123,7 +123,7 @@ public sealed partial class DistinctByTests
         // Arrange.
         var source = new[] { 3, 5, 4, 2 };
         var expected = new[] { source[0], source[2] };
-        var query = source.DistinctBy(NumberParityFunction.IsEven);
+        var query = source.DistinctBy(int.IsEvenInteger);
 
         // Act.
         bool hasItems = Enumerable.Any(query);
@@ -142,7 +142,7 @@ public sealed partial class DistinctByTests
         // Arrange.
         IReadOnlyList<int> collection = new[] { 1, 2, 3, 4, 4 };
         var explosive = ExplosiveEnumerable.CreateNotExplosive(collection);
-        Func<int, bool> keySelector = item => NumberParityFunction.IsEven(item);
+        Func<int, bool> keySelector = item => int.IsEvenInteger(item);
         var expectedResult = new[] { collection[0], collection[1] };
 
         // Act.
