@@ -11,6 +11,12 @@ open FSharp.Compiler.SyntaxTrivia
 open FSharp.Compiler.Text
 open Acolyte.Common.Analyzers
 
+module private Messages =
+    let testAssemblyAccess (name: string) = $"Review internal access for test assembly '{name}'"
+    let useUri (name: string) = $"Consider using Uri for '{name}'"
+    let testVariable = "Give this test variable a descriptive name"
+    let longComment = "Review this comment block and keep useful explanations"
+
 let input = fsi.CommandLineArgs[1]
 
 let settings =
@@ -50,18 +56,18 @@ let checkFriends () =
             | Some (_, (:? string as identity)) ->
                 let name = (identity.Split(',')[0]).Trim()
                 if RulePolicy.IsTestAssembly(name, names) then
-                    report RulePolicy.TestAssemblyId attribute.Range $"Review internal access for test assembly '{name}'"
+                    report DiagnosticIds.TestAssemblyAccess attribute.Range (Messages.testAssemblyAccess name)
             | _ -> ()
 
 let checkLink name (fieldType: FSharpType) location =
     if RulePolicy.IsLinkName name then
         let actual = fieldType.StripAbbreviations()
         if actual.HasTypeDefinition && actual.TypeDefinition.TryFullName = Some "System.String" then
-            report RulePolicy.LinkId location $"Consider using Uri for '{name}'"
+            report DiagnosticIds.UseUri location (Messages.useUri name)
 
 let checkVariable (value: FSharpMemberOrFunctionOrValue) =
     if RulePolicy.IsTestVariable value.DisplayName then
-        report RulePolicy.TestVariableId value.DeclarationLocation "Give this test variable a descriptive name"
+        report DiagnosticIds.TestVariable value.DeclarationLocation Messages.testVariable
 
 let hasTimeProvider =
     project.ProjectContext.GetReferencedAssemblies()
@@ -75,7 +81,7 @@ let rec checkExpression inTest (expr: FSharpExpr) =
     | Call(_, memberInfo, _, _, _) when hasTimeProvider && memberInfo.CompiledName = "get_UtcNow" ->
         match memberInfo.DeclaringEntity |> Option.bind (fun entity -> entity.TryFullName) with
         | Some owner when RulePolicy.IsUtcClock(owner, memberInfo.CompiledName.Substring(4)) ->
-            report RulePolicy.ClockId expr.Range "Consider using TimeProvider.GetUtcNow() for testable time"
+            report DiagnosticIds.UseTimeProvider expr.Range DiagnosticText.UseTimeProvider
         | _ -> ()
     | Let((variable, _, _), _) when inTest -> checkVariable variable
     | _ -> ()
@@ -128,7 +134,7 @@ let checkComments path =
                     count <- if location.StartLine = previous + 1 then count + 1 else 1
                     previous <- location.StartLine
                     if RulePolicy.IsLongComment count && not (RulePolicy.IsLongComment(count - 1)) then
-                        report RulePolicy.CommentId location "Review this comment block and keep useful explanations"
+                        report DiagnosticIds.LongComment location Messages.longComment
             | _ -> ()
     | _ -> ()
 
@@ -137,4 +143,4 @@ for file in project.AssemblyContents.ImplementationFiles do
     if not (file.FileName.EndsWith(".AssemblyInfo.fs", StringComparison.OrdinalIgnoreCase) ||
             file.FileName.EndsWith(".AssemblyAttributes.fs", StringComparison.OrdinalIgnoreCase)) then
         for declaration in file.Declarations do checkDeclaration declaration
-        if severity RulePolicy.CommentId <> "none" then checkComments file.FileName
+        if severity DiagnosticIds.LongComment <> "none" then checkComments file.FileName

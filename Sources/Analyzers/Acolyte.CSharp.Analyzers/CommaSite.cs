@@ -1,4 +1,4 @@
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -6,8 +6,6 @@ namespace Acolyte.CSharp.Analyzers;
 
 internal static class CommaSite
 {
-    internal const string Id = "ACO1001";
-
     internal static SyntaxNode? LastItem(SyntaxNode node)
     {
         if (node.ContainsDiagnostics || node.ContainsDirectives)

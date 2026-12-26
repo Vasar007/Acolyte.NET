@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -11,17 +11,8 @@ namespace Acolyte.CSharp.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestAccessAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Access = Rule.Create(
-        RulePolicy.TestAssemblyId,
-        "Keep implementation details private",
-        "Review internal access for test assembly '{0}' and prefer testing the public contract",
-        "Design",
-        enabled: true,
-        customTags: [WellKnownDiagnosticTags.CompilationEnd]
-    );
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(Access);
+        ImmutableArray.Create(Rule.TestAssemblyAccess);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -56,7 +47,7 @@ public sealed class TestAccessAnalyzer : DiagnosticAnalyzer
             }
 
             var location = attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation();
-            context.ReportDiagnostic(Diagnostic.Create(Access, location, name));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.TestAssemblyAccess, location, name));
         }
     }
 }

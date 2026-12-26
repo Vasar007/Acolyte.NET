@@ -1,8 +1,9 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Composition;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -16,7 +17,7 @@ namespace Acolyte.CSharp.Analyzers;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(TrailingCommaFix)), Shared]
 public sealed class TrailingCommaFix : CodeFixProvider
 {
-    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(CommaSite.Id);
+    public override ImmutableArray<string> FixableDiagnosticIds { get; } = ImmutableArray.Create(DiagnosticIds.TrailingComma);
 
     public override FixAllProvider? GetFixAllProvider() => null;
 
@@ -30,7 +31,7 @@ public sealed class TrailingCommaFix : CodeFixProvider
         Diagnostic diagnostic = context.Diagnostics[0];
         var document = context.Document;
         var root = await document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        if (root is null || diagnostic.Id != CommaSite.Id || diagnostic.IsSuppressed ||
+        if (root is null || diagnostic.Id != DiagnosticIds.TrailingComma || diagnostic.IsSuppressed ||
             diagnostic.Location.SourceTree != root.SyntaxTree || context.Span.IsEmpty)
         {
             return;
@@ -44,9 +45,9 @@ public sealed class TrailingCommaFix : CodeFixProvider
         }
 
         var action = CodeAction.Create(
-            "Add a trailing comma",
+            DiagnosticText.TrailingCommaTitle,
             cancellation => InsertAsync(document, token.Span.End, cancellation),
-            CommaSite.Id
+            DiagnosticIds.TrailingComma
         );
         context.RegisterCodeFix(action, diagnostic);
     }

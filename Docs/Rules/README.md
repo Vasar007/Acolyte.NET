@@ -1,8 +1,10 @@
 # Acolyte analyzer rules
 
 Select an ID for an example, a correction and the configuration for that rule.
-The table shows the standalone package defaults. A project can enable more
+The tables show the standalone package defaults. A project can enable more
 rules with [Acolyte.Conventions](../../Sources/Conventions/README.md).
+
+[C# rules](#c-rules) · [F# rules](#f-rules)
 
 ## C# rules
 
@@ -13,33 +15,33 @@ The testing rules recognize xUnit, NUnit and MSTest attributes.
 
 | ID | Language | Category | Severity | Enabled by default | Code fix | Purpose |
 | --- | --- | --- | --- | --- | --- | --- |
-| [ACO1001](ACO1001.md) | C# | Style | Info | Yes | Yes | End a multiline list with a comma. |
-| [ACO1002](ACO1002.md) | C# | Design | Info | Yes | No | Review internal access for test assemblies. |
-| [ACO1003](ACO1003.md) | C# | Style | Info | No | No | Align arguments and the closing parenthesis. |
-| [ACO1004](ACO1004.md) | C# | Style | Info | No | No | Review blocks of more than three comment lines. |
-| [ACO2001](ACO2001.md) | C# | Design | Info | No | No | Combine hash inputs with System.HashCode. |
-| [ACO2002](ACO2002.md) | C# | Design | Info | No | No | Review classes that callers need not extend. |
-| [ACO2003](ACO2003.md) | C# | Design | Info | No | No | Move named types to namespace scope. |
-| [ACO2004](ACO2004.md) | C# | Design | Info | No | No | Keep default values in the implementation. |
-| [ACO2005](ACO2005.md) | C# | Design | Info | No | No | Give public links a URI type. |
-| [ACO2006](ACO2006.md) | C# | Design | Info | No | No | Read UTC time through a time provider. |
-| [ACO2007](ACO2007.md) | C# | Design | Info | No | No | Replace public tuple results with named types. |
-| [ACO2008](ACO2008.md) | C# | Design | Info | No | No | Guard interactive console reads. |
-| [ACO3001](ACO3001.md) | C# | Testing | Info | No | No | Make fixture construction explicit. |
-| [ACO3002](ACO3002.md) | C# | Testing | Info | No | No | Replace sut with a name that describes the object. |
-| [ACO3003](ACO3003.md) | C# | Testing | Info | No | No | Replace tuple parameters in tests. |
-| [ACO3004](ACO3004.md) | C# | Testing | Info | No | No | Name a separate NUnit source type. |
+| [ACO1001](CSharp/ACO1001.md) | C# | Style | Info | Yes | Yes | End a multiline list with a comma. |
+| [ACO1002](CSharp/ACO1002.md) | C# | Design | Info | Yes | No | Review internal access for test assemblies. |
+| [ACO1003](CSharp/ACO1003.md) | C# | Style | Info | No | No | Align arguments and the closing parenthesis. |
+| [ACO1004](CSharp/ACO1004.md) | C# | Style | Info | No | No | Review blocks of more than three comment lines. |
+| [ACO2001](CSharp/ACO2001.md) | C# | Design | Info | No | No | Combine hash inputs with System.HashCode. |
+| [ACO2002](CSharp/ACO2002.md) | C# | Design | Info | No | No | Review classes that callers need not extend. |
+| [ACO2003](CSharp/ACO2003.md) | C# | Design | Info | No | No | Move named types to namespace scope. |
+| [ACO2004](CSharp/ACO2004.md) | C# | Design | Info | No | No | Keep default values in the implementation. |
+| [ACO2005](CSharp/ACO2005.md) | C# | Design | Info | No | No | Give public links a URI type. |
+| [ACO2006](CSharp/ACO2006.md) | C# | Design | Info | No | No | Read UTC time through a time provider. |
+| [ACO2007](CSharp/ACO2007.md) | C# | Design | Info | No | No | Replace public tuple results with named types. |
+| [ACO2008](CSharp/ACO2008.md) | C# | Design | Info | No | No | Guard interactive console reads. |
+| [ACO3001](CSharp/ACO3001.md) | C# | Testing | Info | No | No | Make fixture construction explicit. |
+| [ACO3002](CSharp/ACO3002.md) | C# | Testing | Info | No | No | Replace sut with a name that describes the object. |
+| [ACO3003](CSharp/ACO3003.md) | C# | Testing | Info | No | No | Replace tuple parameters in tests. |
+| [ACO3004](CSharp/ACO3004.md) | C# | Testing | Info | No | No | Name a separate NUnit source type. |
 
 ## F# rules
 
 Install [Acolyte.FSharp.Analyzers](../../Sources/Analyzers/Acolyte.FSharp.Analyzers/README.md).
 The F# compiler service checks the project during the build.
-Each shared article includes a separate F# example and project setting.
+Each F# article includes an example and a project setting.
 
 | ID | Language | Category | Severity | Enabled by default | Code fix | Purpose |
 | --- | --- | --- | --- | --- | --- | --- |
-| [ACO1002](ACO1002.md#f-example) | F# | Design | Warning | Yes | No | Review access to internals. |
-| [ACO1004](ACO1004.md#f-example) | F# | Style | Warning | Yes | No | Review long comment blocks. |
-| [ACO2005](ACO2005.md#f-example) | F# | Design | Warning | Yes | No | Give public links a URI type. |
-| [ACO2006](ACO2006.md#f-example) | F# | Design | Warning | Yes | No | Read UTC time through a time provider. |
-| [ACO3002](ACO3002.md#f-example) | F# | Testing | Warning | Yes | No | Use a descriptive test variable. |
+| [ACO1002](FSharp/ACO1002.md) | F# | Design | Warning | Yes | No | Review access to internals. |
+| [ACO1004](FSharp/ACO1004.md) | F# | Style | Warning | Yes | No | Review long comment blocks. |
+| [ACO2005](FSharp/ACO2005.md) | F# | Design | Warning | Yes | No | Give public links a URI type. |
+| [ACO2006](FSharp/ACO2006.md) | F# | Design | Warning | Yes | No | Read UTC time through a time provider. |
+| [ACO3002](FSharp/ACO3002.md) | F# | Testing | Warning | Yes | No | Use a descriptive test variable. |

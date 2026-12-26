@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
@@ -15,30 +15,8 @@ namespace Acolyte.CSharp.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StyleAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Comma = Rule.Create(
-        CommaSite.Id,
-        "Add a trailing comma",
-        "Add a trailing comma after the last item",
-        "Style",
-        enabled: true
-    );
-
-    private static readonly DiagnosticDescriptor Arguments = Rule.Create(
-        "ACO1003",
-        "Review a wrapped argument list",
-        "Place each argument on its own line and align the closing parenthesis with the line that opens the call",
-        "Style"
-    );
-
-    private static readonly DiagnosticDescriptor Comment = Rule.Create(
-        RulePolicy.CommentId,
-        "Review a long comment",
-        "Review these {0} comment lines and keep the explanation if it helps the reader",
-        "Style"
-    );
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(Comma, Arguments, Comment);
+        ImmutableArray.Create(Rule.TrailingComma, Rule.WrappedArguments, Rule.LongComment);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -58,7 +36,7 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
     {
         if (CommaSite.LastItem(context.Node) is { } last)
         {
-            context.ReportDiagnostic(Diagnostic.Create(Comma, last.GetLastToken().GetLocation()));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.TrailingComma, last.GetLastToken().GetLocation()));
         }
     }
 
@@ -102,14 +80,14 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
             if (RulePolicy.IsLongComment(count))
             {
                 var location = Location.Create(context.Tree, TextSpan.FromBounds(start, end));
-                context.ReportDiagnostic(Diagnostic.Create(Comment, location, count));
+                context.ReportDiagnostic(Diagnostic.Create(Rule.LongComment, location, count));
             }
         }
     }
 
     private static void AnalyzeArguments(SyntaxNodeAnalysisContext context)
     {
-        var list = (ArgumentListSyntax)context.Node;
+        var list = (ArgumentListSyntax) context.Node;
         if (list.Parent is not (InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax) ||
             list.ContainsDirectives || list.ContainsDiagnostics || list.Arguments.Count == 0 ||
             list.Ancestors().Any(n => n is ArgumentSyntax or AnonymousFunctionExpressionSyntax) ||
@@ -146,7 +124,7 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
 
         if (mixed || last == Line(end).LineNumber || Indent(end) != indent)
         {
-            context.ReportDiagnostic(Diagnostic.Create(Arguments, list.GetLocation()));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.WrappedArguments, list.GetLocation()));
         }
     }
 }

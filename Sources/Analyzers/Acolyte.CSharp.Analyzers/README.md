@@ -13,13 +13,15 @@ and [Acolyte rules](#rules).
 
 ## Try a local build
 
-Open `Sources/Analyzers/Acolyte.Analyzers.slnx` to work on the rules, editor action and tests.
+Open `Sources/Analyzers/Acolyte.Analyzers.slnx` to work on the rules,
+editor action and tests.
 The main solution continues to build the runtime packages separately.
 
 From the repository root with .NET SDK 10.0.405 and PowerShell 7.4 or later:
 
 ```powershell
-pwsh -NoProfile -File Sources/Analyzers/Acolyte.CSharp.Analyzers/Test-Package.ps1 -Configuration Release
+./Sources/Analyzers/Acolyte.CSharp.Analyzers/Test-Package.ps1 `
+    -Configuration Release
 dotnet pack Sources/Analyzers/Acolyte.CSharp.Analyzers.CodeFixes `
     -c Release -o artifacts/analyzers
 ```
@@ -71,5 +73,5 @@ settings take precedence over package severity settings.
 
 ## Rules
 
-See the [rule catalog](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md)
+See the [rule catalog](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md#c-rules)
 for defaults, examples, configuration and available editor fixes.

@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Linq;
 using Acolyte.Common.Analyzers;
@@ -16,53 +16,15 @@ namespace Acolyte.CSharp.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DesignAnalyzer : DiagnosticAnalyzer
 {
-    private const string Category = "Design";
-
-    private static readonly DiagnosticDescriptor UseHashCode = Rule.Create(
-        "ACO2001",
-        "Use System.HashCode in GetHashCode",
-        "Use HashCode.Combine or HashCode.Add and ToHashCode without XOR",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor SealClass = Rule.Create(
-        "ACO2002",
-        "Seal classes without extension points",
-        "Consider sealing '{0}' if callers do not need to derive from it",
-        Category,
-        customTags: [WellKnownDiagnosticTags.CompilationEnd]
-    );
-
-    private static readonly DiagnosticDescriptor AvoidNestedType = Rule.Create(
-        "ACO2003",
-        "Avoid nested types",
-        "Move '{0}' to namespace scope",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor AvoidOptionalParameter = Rule.Create(
-        "ACO2004",
-        "Prefer overloads to optional parameters",
-        "Require '{0}' or provide an overload that supplies its value",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor UseUri = Rule.Create(
-        RulePolicy.LinkId,
-        "Use Uri for public link properties",
-        "Consider using Uri for the link property '{0}'",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor TupleReturn = Rule.Create(
-        "ACO2007",
-        "Use a named result type",
-        "Consider returning a named record from '{0}' instead of a tuple",
-        Category
-    );
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(UseHashCode, SealClass, AvoidNestedType, AvoidOptionalParameter, UseUri, TupleReturn);
+        ImmutableArray.Create(
+            Rule.UseHashCode,
+            Rule.SealClass,
+            Rule.AvoidNestedType,
+            Rule.AvoidOptionalParameter,
+            Rule.UseUri,
+            Rule.TupleReturn
+        );
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -82,7 +44,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
                     if (entry.Value)
                     {
                         var type = entry.Key;
-                        end.ReportDiagnostic(Diagnostic.Create(SealClass, type.Locations[0], type.Name));
+                        end.ReportDiagnostic(Diagnostic.Create(Rule.SealClass, type.Locations[0], type.Name));
                     }
                 }
             });
@@ -95,7 +57,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeType(SymbolAnalysisContext context, ConcurrentDictionary<INamedTypeSymbol, bool> candidates)
     {
-        var type = (INamedTypeSymbol)context.Symbol;
+        var type = (INamedTypeSymbol) context.Symbol;
         if (type.IsImplicitlyDeclared || type.Name.Length == 0)
         {
             return;
@@ -103,7 +65,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
 
         if (type.ContainingType is not null)
         {
-            context.ReportDiagnostic(Diagnostic.Create(AvoidNestedType, type.Locations[0], type.Name));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.AvoidNestedType, type.Locations[0], type.Name));
         }
 
         // A derived type and its base can arrive in either order.
@@ -130,7 +92,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeReturn(SymbolAnalysisContext context)
     {
-        var method = (IMethodSymbol)context.Symbol;
+        var method = (IMethodSymbol) context.Symbol;
         if (method.MethodKind != MethodKind.Ordinary || method.DeclaredAccessibility != Accessibility.Public ||
             method.IsOverride || method.IsImplicitlyDeclared || method.PartialDefinitionPart is not null ||
             method.ReturnType is not INamedTypeSymbol result)
@@ -149,13 +111,13 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
             result.Arity > 0 && result.ContainingNamespace.ToDisplayString() == "System");
         if (tuple && !ImplementsInterfaceMember(method))
         {
-            context.ReportDiagnostic(Diagnostic.Create(TupleReturn, method.Locations[0], method.Name));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.TupleReturn, method.Locations[0], method.Name));
         }
     }
 
     private static void AnalyzeProperty(SymbolAnalysisContext context)
     {
-        var property = (IPropertySymbol)context.Symbol;
+        var property = (IPropertySymbol) context.Symbol;
         if (property is not { DeclaredAccessibility: Accessibility.Public, Type.SpecialType: SpecialType.System_String } ||
             property.IsIndexer || property.IsOverride || !RulePolicy.IsLinkName(property.Name) ||
             ImplementsInterfaceMember(property))
@@ -163,12 +125,12 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(UseUri, property.Locations[0], property.Name));
+        context.ReportDiagnostic(Diagnostic.Create(Rule.UseUri, property.Locations[0], property.Name));
     }
 
     private static void AnalyzeParameter(SyntaxNodeAnalysisContext context)
     {
-        var declaration = (ParameterSyntax)context.Node;
+        var declaration = (ParameterSyntax) context.Node;
         if (declaration.Default is null ||
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not IParameterSymbol parameter ||
             parameter.ContainingSymbol is not IMethodSymbol method ||
@@ -187,7 +149,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         }
 
         var location = declaration.Identifier.GetLocation();
-        context.ReportDiagnostic(Diagnostic.Create(AvoidOptionalParameter, location, parameter.Name));
+        context.ReportDiagnostic(Diagnostic.Create(Rule.AvoidOptionalParameter, location, parameter.Name));
     }
 
     private static bool IsCallerInformation(AttributeData attribute)
@@ -219,7 +181,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeHashCode(SyntaxNodeAnalysisContext context)
     {
-        var declaration = (MethodDeclarationSyntax)context.Node;
+        var declaration = (MethodDeclarationSyntax) context.Node;
         if (declaration.Identifier.ValueText != nameof(GetHashCode) ||
             declaration.ParameterList.Parameters.Count != 0 ||
             declaration.Body is null && declaration.ExpressionBody is null ||
@@ -272,7 +234,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         bool usesHashCode = hasCombine || (hasAdd && hasToHashCode);
         if (hasResult && (hasXor || !usesHashCode))
         {
-            context.ReportDiagnostic(Diagnostic.Create(UseHashCode, declaration.Identifier.GetLocation()));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.UseHashCode, declaration.Identifier.GetLocation()));
         }
     }
 

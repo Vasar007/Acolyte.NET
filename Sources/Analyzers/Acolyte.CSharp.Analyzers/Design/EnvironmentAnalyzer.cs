@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
@@ -13,22 +13,8 @@ namespace Acolyte.CSharp.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly DiagnosticDescriptor Clock = Rule.Create(
-        RulePolicy.ClockId,
-        "Use the operation's clock",
-        "Consider using TimeProvider.GetUtcNow() for testable time",
-        "Design"
-    );
-
-    private static readonly DiagnosticDescriptor Input = Rule.Create(
-        "ACO2008",
-        "Check for redirected input",
-        "Review Console.ReadKey when input can be redirected",
-        "Design"
-    );
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(Clock, Input);
+        ImmutableArray.Create(Rule.UseTimeProvider, Rule.RedirectedInput);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -52,7 +38,7 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
 
     private static void CheckClock(OperationAnalysisContext context, INamedTypeSymbol? offset)
     {
-        var reference = (IPropertyReferenceOperation)context.Operation;
+        var reference = (IPropertyReferenceOperation) context.Operation;
         var property = reference.Property;
         if (!property.IsStatic ||
             (property.ContainingType.SpecialType != SpecialType.System_DateTime &&
@@ -70,12 +56,12 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Clock, reference.Syntax.GetLocation()));
+        context.ReportDiagnostic(Diagnostic.Create(Rule.UseTimeProvider, reference.Syntax.GetLocation()));
     }
 
     private static void CheckInput(OperationAnalysisContext context, INamedTypeSymbol console)
     {
-        var call = (IInvocationOperation)context.Operation;
+        var call = (IInvocationOperation) context.Operation;
         if (call.TargetMethod.Name != "ReadKey" ||
             !SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, console))
         {
@@ -105,7 +91,7 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Input, call.Syntax.GetLocation()));
+        context.ReportDiagnostic(Diagnostic.Create(Rule.RedirectedInput, call.Syntax.GetLocation()));
     }
 
     private static bool Exits(IOperation operation)
