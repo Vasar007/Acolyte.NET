@@ -9,7 +9,7 @@
 
   <!-- NuGet packages -->
   <PropertyGroup>
-    <AcolyteNETPackageVersion>4.2.0</AcolyteNETPackageVersion>
+    <AcolyteNETPackageVersion>4.3.0</AcolyteNETPackageVersion>
   </PropertyGroup>
 
 </Project>
