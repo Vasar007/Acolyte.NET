@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
@@ -13,39 +13,9 @@ namespace Acolyte.CSharp.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
 {
-    private const string Category = "Testing";
-
-    private static readonly DiagnosticDescriptor Constructor = Rule.Create(
-        "ACO3001",
-        "Declare an explicit test class constructor",
-        "Declare a {0} constructor for test class '{1}'",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor VariableName = Rule.Create(
-        RulePolicy.TestVariableId,
-        "Give test variables descriptive names",
-        "Replace 'sut' with a name that describes the object's role",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor TupleRow = Rule.Create(
-        "ACO3003",
-        "Use named types for test case rows",
-        "Use a named type for test case parameter '{0}'",
-        Category
-    );
-
-    private static readonly DiagnosticDescriptor CaseSource = Rule.Create(
-        "ACO3004",
-        "Use a separate type for NUnit test case sources",
-        "Pass a separate source type to TestCaseSource using typeof",
-        Category
-    );
-
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
-        ImmutableArray.Create(Constructor, VariableName, TupleRow, CaseSource);
+        ImmutableArray.Create(Rule.TestConstructor, Rule.TestVariable, Rule.TupleRow, Rule.CaseSource);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -57,7 +27,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeType(SymbolAnalysisContext context)
     {
-        var type = (INamedTypeSymbol)context.Symbol;
+        var type = (INamedTypeSymbol) context.Symbol;
         if (type.TypeKind != TypeKind.Class || type.IsImplicitlyDeclared)
         {
             return;
@@ -95,7 +65,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
         if (!type.InstanceConstructors.Any(ctor => !ctor.IsImplicitlyDeclared && ctor.DeclaredAccessibility == access))
         {
             string modifier = type.IsAbstract ? "protected" : "public";
-            context.ReportDiagnostic(Diagnostic.Create(Constructor, type.Locations[0], modifier, type.Name));
+            context.ReportDiagnostic(Diagnostic.Create(Rule.TestConstructor, type.Locations[0], modifier, type.Name));
         }
     }
 
@@ -118,7 +88,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
         {
             if (IsTuple(parameter.Type))
             {
-                context.ReportDiagnostic(Diagnostic.Create(TupleRow, parameter.Locations[0], parameter.Name));
+                context.ReportDiagnostic(Diagnostic.Create(Rule.TupleRow, parameter.Locations[0], parameter.Name));
             }
         }
     }
@@ -142,7 +112,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
                 SymbolEqualityComparer.Default.Equals(sourceType, fixture))
             {
                 var location = reference.GetSyntax(context.CancellationToken).GetLocation();
-                context.ReportDiagnostic(Diagnostic.Create(CaseSource, location));
+                context.ReportDiagnostic(Diagnostic.Create(Rule.CaseSource, location));
             }
         }
     }
@@ -165,7 +135,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
 
                 if (RulePolicy.IsTestVariable(identifier.ValueText))
                 {
-                    context.ReportDiagnostic(Diagnostic.Create(VariableName, identifier.GetLocation()));
+                    context.ReportDiagnostic(Diagnostic.Create(Rule.TestVariable, identifier.GetLocation()));
                 }
             }
         }

@@ -7,7 +7,8 @@ for examples, severity and configuration.
 
 ## Local setup
 
-With .NET SDK 10.0.405 or a later stable .NET 10 SDK, run this command from the repository root.
+With .NET SDK 10.0.405 or a later stable .NET 10 SDK, run this command
+from the repository root.
 
 ```shell
 dotnet pack Sources/Analyzers/Acolyte.FSharp.Analyzers -c Release -o artifacts/local
@@ -19,7 +20,8 @@ file name. With central package management, put the version in
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Acolyte.FSharp.Analyzers" Version="VERSION" PrivateAssets="all" />
+  <PackageReference Include="Acolyte.FSharp.Analyzers"
+                    Version="VERSION" PrivateAssets="all" />
 </ItemGroup>
 ```
 
@@ -52,5 +54,9 @@ for another type check. The package provides no live editor fixes.
 C# and F# use the same rule IDs for shared decisions. The C# analyzer
 compiles the same policy source into its assembly so Roslyn needs no extra DLL.
 
-To test a local archive, run
-`./Sources/Analyzers/Acolyte.FSharp.Analyzers/Test-Package.ps1 -Configuration Release` with PowerShell 7.4 or later.
+To test a local archive, run this command with PowerShell 7.4 or later.
+
+```powershell
+./Sources/Analyzers/Acolyte.FSharp.Analyzers/Test-Package.ps1 `
+    -Configuration Release
+```

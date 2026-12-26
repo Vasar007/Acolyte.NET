@@ -19,6 +19,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Acolyte.CSharp.Analyzers/CommaSite.cs" Link="CommaSite.cs" />
+    <Compile Include="../Acolyte.Common.Analyzers/DiagnosticIds.cs" Link="DiagnosticIds.cs" />
+    <Compile Include="../Acolyte.Common.Analyzers/DiagnosticText.cs" Link="DiagnosticText.cs" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
     <PackageReference Include="Meziantou.Analyzer;Microsoft.CodeAnalysis.BannedApiAnalyzers;Microsoft.CodeAnalysis.PublicApiAnalyzers"

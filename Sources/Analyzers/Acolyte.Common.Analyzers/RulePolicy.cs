@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 
 namespace Acolyte.Common.Analyzers;
@@ -13,12 +13,6 @@ internal
 #endif
 static class RulePolicy
 {
-    public const string TestAssemblyId = "ACO1002";
-    public const string CommentId = "ACO1004";
-    public const string LinkId = "ACO2005";
-    public const string ClockId = "ACO2006";
-    public const string TestVariableId = "ACO3002";
-
     internal const string NUnitCaseSource = "NUnit.Framework.TestCaseSourceAttribute";
     internal const string DateTimeOffsetType = "System.DateTimeOffset";
 
