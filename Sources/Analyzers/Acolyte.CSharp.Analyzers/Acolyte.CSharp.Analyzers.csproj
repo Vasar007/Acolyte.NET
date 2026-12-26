@@ -4,7 +4,7 @@
     <IsPackable>false</IsPackable>
     <IsPublishable>false</IsPublishable>
     <PackageId>Acolyte.CSharp.Analyzers.Diagnostics</PackageId>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerTagPrefix>Acolyte.CSharp.Analyzers-v</MinVerTagPrefix>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
   </PropertyGroup>
