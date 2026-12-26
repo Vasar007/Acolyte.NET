@@ -71,9 +71,9 @@ Review changes to the pin in a pull request. Run the offline tests and compare t
 [release]: .github/workflows/release.yml
 [packages]: .github/nuget-packages.json
 [tools]: .github/actions/nuget-tools/action.yml
-[guide]: https://github.com/Vasar007/Vtilities/blob/b48c603c81bbc68f64ef1fe9383d1b0f699f6e1d/Docs/Vtilities%20-%20NuGet.md
-[inspect]: https://github.com/Vasar007/Vtilities/blob/b48c603c81bbc68f64ef1fe9383d1b0f699f6e1d/Sources/NuGet/release.py
-[symbols]: https://github.com/Vasar007/Vtilities/blob/b48c603c81bbc68f64ef1fe9383d1b0f699f6e1d/Sources/NuGet/VerifySymbols.cs
+[guide]: https://github.com/Vasar007/Vtilities/blob/5c30855ee356c396ad7c3c7fe3a4700edc39023f/Docs/Vtilities%20-%20NuGet.md
+[inspect]: https://github.com/Vasar007/Vtilities/blob/5c30855ee356c396ad7c3c7fe3a4700edc39023f/Sources/NuGet/release.py
+[symbols]: https://github.com/Vasar007/Vtilities/blob/5c30855ee356c396ad7c3c7fe3a4700edc39023f/Sources/NuGet/VerifySymbols.cs
 
 ## Debug a package
 
@@ -172,5 +172,6 @@ Each attempt that reaches the upload step saves its history in a `nuget-publish-
    Do not select **Re-run all jobs** after an upload. A rebuild can change the packages.
    For an attempt without a journal, GitHub must report the upload step as skipped or the entire job as skipped with an empty step list.
    See [journal recovery][guide].
+   If the upload step failed without a journal and its log has no `attempted:` line, it sent nothing. Fix the cause and start a new run.
 3. If contents differ or the journal cannot establish the previous state, stop and investigate.
    Never edit the journal, rebuild a partial release, move a published tag or start a new run to bypass the journal.
