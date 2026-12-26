@@ -121,7 +121,7 @@ public sealed class Enumerable_ParallelForEachAwaitAsyncTests
     {
         // Arrange.
         IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
-        Func<int, bool> transform = item => NumberParityFunction.IsEven(item);
+        Func<int, bool> transform = item => int.IsEvenInteger(item);
         IReadOnlyList<bool> expectedCollection = emptyCollection
             .Select(transform)
             .ToList();
@@ -141,7 +141,7 @@ public sealed class Enumerable_ParallelForEachAwaitAsyncTests
         // Arrange.
         IEnumerable<int> emptyCollection = Enumerable.Empty<int>();
         Func<int, int, bool> transform =
-            (item, index) => NumberParityFunction.IsEven(item + index);
+            (item, index) => int.IsEvenInteger(item + index);
         IReadOnlyList<bool> expectedCollection = emptyCollection
             .Select(transform)
             .ToList();
@@ -208,7 +208,7 @@ public sealed class Enumerable_ParallelForEachAwaitAsyncTests
     {
         // Arrange.
         IReadOnlyList<int> predefinedCollection = new[] { 1, 2, 3 };
-        Func<int, bool> transform = item => NumberParityFunction.IsEven(item);
+        Func<int, bool> transform = item => int.IsEvenInteger(item);
         IReadOnlyList<bool> expectedCollection = predefinedCollection
             .Select(transform)
             .ToList();
@@ -228,7 +228,7 @@ public sealed class Enumerable_ParallelForEachAwaitAsyncTests
         // Arrange.
         IReadOnlyList<int> predefinedCollection = new[] { 1, 2, 3 };
         Func<int, int, bool> transform =
-            (item, index) => NumberParityFunction.IsEven(item + index);
+            (item, index) => int.IsEvenInteger(item + index);
         IReadOnlyList<bool> expectedCollection = predefinedCollection
             .Select(transform)
             .ToList();
