@@ -1,4 +1,4 @@
-name: C# analyzers
+name: C# and F# analyzers
 
 on:
   pull_request:
@@ -28,3 +28,9 @@ jobs:
       - name: Test rules, editor changes and package consumers
         shell: pwsh
         run: ./Acolyte.CSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
+      - name: Test F# package consumers
+        shell: pwsh
+        run: ./Acolyte.FSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
+      - name: Check rule articles and links
+        shell: pwsh
+        run: ./Docs/Rules/Test-Catalog.ps1

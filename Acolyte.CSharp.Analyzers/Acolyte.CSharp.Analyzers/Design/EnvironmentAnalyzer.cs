@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Linq;
+using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -13,7 +14,7 @@ namespace Acolyte.CSharp.Analyzers;
 public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor Clock = Rule.Create(
-        "ACO2006",
+        RulePolicy.ClockId,
         "Use the operation's clock",
         "Consider using TimeProvider.GetUtcNow() for testable time",
         "Design"
@@ -43,7 +44,7 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
 
             if (start.Compilation.GetTypeByMetadataName("System.TimeProvider") is not null)
             {
-                var offset = start.Compilation.GetTypeByMetadataName("System.DateTimeOffset");
+                var offset = start.Compilation.GetTypeByMetadataName(RulePolicy.DateTimeOffsetType);
                 start.RegisterOperationAction(ctx => CheckClock(ctx, offset), OperationKind.PropertyReference);
             }
         });
@@ -53,9 +54,10 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
     {
         var reference = (IPropertyReferenceOperation)context.Operation;
         var property = reference.Property;
-        if (property is not { IsStatic: true, Name: "UtcNow" } ||
+        if (!property.IsStatic ||
             (property.ContainingType.SpecialType != SpecialType.System_DateTime &&
-             !SymbolEqualityComparer.Default.Equals(property.ContainingType, offset)))
+             !SymbolEqualityComparer.Default.Equals(property.ContainingType, offset)) ||
+            !RulePolicy.IsUtcClock(property.ContainingType.ToDisplayString(), property.Name))
         {
             return;
         }

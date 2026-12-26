@@ -1,0 +1,41 @@
+<Project>
+  <!-- Request the actual compiler input, including source order, defines and references. -->
+  <Target Name="PrepareAcolyteFSharp" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectExtension)' == '.fsproj' and '$(DesignTimeBuild)' != 'true'
+                     and '$(AcolyteFSharpAnalyzersEnabled)' != 'false' and '$(RunAnalyzers)' != 'false'
+                     and ('$(RunAnalyzers)' == 'true' or '$(RunAnalyzersDuringBuild)' != 'false')">
+    <PropertyGroup>
+      <ProvideCommandLineArgs>true</ProvideCommandLineArgs>
+      <_AcolyteInput>$(IntermediateOutputPath)Acolyte.FSharp</_AcolyteInput>
+      <_AcolyteScript>$(MSBuildThisFileDirectory)../tools/Analyze.fsx</_AcolyteScript>
+      <_AcolyteSeverity Condition="'$(TreatWarningsAsErrors)' == 'true'">error</_AcolyteSeverity>
+      <_AcolyteSeverity Condition="'$(_AcolyteSeverity)' == ''">warning</_AcolyteSeverity>
+    </PropertyGroup>
+    <ItemGroup>
+      <_AcolyteOptions Include="project=$(MSBuildProjectFullPath)" />
+      <_AcolyteOptions Include="default=$(_AcolyteSeverity)" />
+      <_AcolyteOptions Include="assemblies=$(AcolyteTestAssemblies)" />
+      <_AcolyteOptions Include="ACO1002=$(AcolyteSeverityACO1002)" />
+      <_AcolyteOptions Include="ACO1004=$(AcolyteSeverityACO1004)" />
+      <_AcolyteOptions Include="ACO2005=$(AcolyteSeverityACO2005)" />
+      <_AcolyteOptions Include="ACO2006=$(AcolyteSeverityACO2006)" />
+      <_AcolyteOptions Include="ACO3002=$(AcolyteSeverityACO3002)" />
+      <CustomAdditionalCompileInputs Include="$(_AcolyteInput).options;$(_AcolyteScript)" />
+      <FileWrites Include="$(_AcolyteInput).options;$(_AcolyteInput).args;$(_AcolyteInput).passed" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_AcolyteInput).options" Lines="@(_AcolyteOptions)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="CaptureAcolyteFSharp" AfterTargets="CoreCompile" Condition="'$(_AcolyteInput)' != '' and '@(FscCommandLineArgs)' != ''">
+    <WriteLinesToFile File="$(_AcolyteInput).args" Lines="@(FscCommandLineArgs)" Overwrite="true" />
+  </Target>
+
+  <Target Name="AnalyzeAcolyteFSharp" AfterTargets="CoreCompile" DependsOnTargets="CaptureAcolyteFSharp"
+          Condition="'$(_AcolyteInput)' != ''"
+          Inputs="$(_AcolyteInput).options;$(_AcolyteInput).args;$(_AcolyteScript);@(Compile);@(ReferencePath)"
+          Outputs="$(_AcolyteInput).passed">
+    <Error Condition="!Exists('$(_AcolyteInput).args')" Text="The F# compiler did not provide arguments. Rebuild the project." />
+    <Exec Command="dotnet fsi --nologo --exec &quot;$(_AcolyteScript)&quot; &quot;$(_AcolyteInput)&quot;" />
+    <Touch Files="$(_AcolyteInput).passed" AlwaysCreate="true" />
+  </Target>
+</Project>

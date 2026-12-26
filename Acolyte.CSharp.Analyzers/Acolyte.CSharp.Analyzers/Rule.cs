@@ -19,6 +19,7 @@ internal static class Rule
             category,
             DiagnosticSeverity.Info,
             enabled,
+            helpLinkUri: $"https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/{id}.md",
             customTags: customTags
         );
     }

@@ -1,6 +1,5 @@
-using System;
 using System.Collections.Immutable;
-using System.Linq;
+using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -13,7 +12,7 @@ namespace Acolyte.CSharp.Analyzers;
 public sealed class TestAccessAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor Access = Rule.Create(
-        "ACO1002",
+        RulePolicy.TestAssemblyId,
         "Keep implementation details private",
         "Review internal access for test assembly '{0}' and prefer testing the public contract",
         "Design",
@@ -51,7 +50,7 @@ public sealed class TestAccessAnalyzer : DiagnosticAnalyzer
             }
 
             string name = identity.Split(',')[0].Trim();
-            if (name.Length == 0 || !IsTestAssembly(name, configured))
+            if (!RulePolicy.IsTestAssembly(name, configured))
             {
                 continue;
             }
@@ -59,17 +58,5 @@ public sealed class TestAccessAnalyzer : DiagnosticAnalyzer
             var location = attribute.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken).GetLocation();
             context.ReportDiagnostic(Diagnostic.Create(Access, location, name));
         }
-    }
-
-    private static bool IsTestAssembly(string name, string? configured)
-    {
-        if (configured is not null)
-        {
-            return configured.Split(',').Any(value => name.Equals(value.Trim(), StringComparison.OrdinalIgnoreCase));
-        }
-
-        return name.EndsWith(".Tests", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".UnitTests", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".IntegrationTests", StringComparison.OrdinalIgnoreCase);
     }
 }
