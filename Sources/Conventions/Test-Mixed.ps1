@@ -5,7 +5,9 @@ param([string] $Root, [string] $Version, [string] $Configuration)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $analyzers = "$PSScriptRoot/../Analyzers/Acolyte.CSharp.Analyzers.CodeFixes"
-dotnet pack $analyzers -c $Configuration -o "$Root/feed"
+# Each package has its own release cycle, so the test always uses two different versions.
+$analyzerVersion = '0.0.1-mixed'
+dotnet pack $analyzers -c $Configuration -o "$Root/feed" "-p:MinVerVersionOverride=$analyzerVersion"
 $folder = (New-Item -ItemType Directory -Path "$Root/Mixed").FullName
 Set-Content "$folder/Directory.Build.props" @"
 <Project>
@@ -16,8 +18,8 @@ Set-Content "$folder/Directory.Build.props" @"
     <AcolyteFSharpLangVersion>8.0</AcolyteFSharpLangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Acolyte.Conventions" Version="$Version" PrivateAssets="all" />
-    <PackageReference Include="Acolyte.CSharp.Analyzers" Version="$Version" PrivateAssets="all" />
+    <PackageReference Include="Acolyte.Conventions" Version="[$Version]" PrivateAssets="all" />
+    <PackageReference Include="Acolyte.CSharp.Analyzers" Version="[$analyzerVersion]" PrivateAssets="all" />
   </ItemGroup>
 </Project>
 "@
@@ -67,6 +69,13 @@ dotnet_diagnostic.ACO1001.severity = warning
 '@
 dotnet build "$folder/Mixed.slnx" -c $Configuration "-p:RestoreAdditionalProjectSources=$Root/feed" |
     Tee-Object -Variable output
+foreach ($package in "Acolyte.Conventions/$Version", "Acolyte.CSharp.Analyzers/$analyzerVersion") {
+    $id, $number = $package -split '/'
+    $restored = "$package/$id.$number.nupkg".ToLowerInvariant()
+    if ((Get-FileHash "$Root/feed/$id.$number.nupkg").Hash -ne (Get-FileHash "$Root/cache/$restored").Hash) {
+        throw "The mixed solution did not use the local $id package."
+    }
+}
 foreach ($rule in 'ACO1001', 'FS1182') {
     if (!($output -match $rule)) { throw "Missing $rule in mixed build." }
 }
