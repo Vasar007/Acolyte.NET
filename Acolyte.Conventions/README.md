@@ -1,0 +1,91 @@
+# Acolyte.Conventions
+
+Install this development package in an SDK project to share build settings.
+It selects [a profile](#profiles) and applies the settings for the project language.
+For a library, you can also [check the API and run clients against a local package](PackageValidation.md).
+
+## Local setup
+
+Run `dotnet pack Acolyte.Conventions -c Release -o artifacts/local` from the repository root.
+Add the output folder to your NuGet sources. Use the version in the file name.
+
+```xml
+<ItemGroup>
+  <PackageReference Include="Acolyte.Conventions" Version="VERSION" PrivateAssets="all" />
+</ItemGroup>
+```
+
+For C# diagnostics and the editor fix, add a separate reference to
+`Acolyte.CSharp.Analyzers` with the same attributes. Either package works alone.
+With central package management, put each version in `Directory.Packages.props`
+and omit `Version` from the references. Use a fresh cache when you replace a local package
+with another build of the same version.
+
+## Profiles
+
+The package keeps your target frameworks, language versions and warning policy.
+It requests deterministic builds and enables SDK validation for packable libraries.
+Set `AcolyteProfile` in the project or `Directory.Build.props` to override detection.
+
+| Profile | Selection | C# SDK settings |
+| --- | --- | --- |
+| Library | Default | Application rules plus all Reliability and Documentation rules |
+| Application | Exe or WinExe | Recommended plus all Security, Interoperability, Usage, Maintainability and Performance rules |
+| Test | IsTestProject takes priority | Application rules with the recommended Performance set and test style |
+| Audit | Explicit | All, including style, with extra design and code metrics diagnostics |
+
+Run `dotnet build -p:AcolyteAudit=true` to request the audit while keeping the project role.
+Audit can fail a strict build. For an initial report, use a separate invocation with
+`-p:TreatWarningsAsErrors=false` and omit `-warnaserror`. Explicit errors still apply.
+The package leaves trimming, single-file and Native AOT checks to the delivery configuration.
+
+## Local choices
+
+Set `AcolyteConventionsEnabled=false` in `Directory.Build.props` to disable the package.
+Use this early file for optional language fallbacks too. The project can override them.
+
+```xml
+<Project>
+  <PropertyGroup>
+    <AcolyteCSharpLangVersion>12.0</AcolyteCSharpLangVersion>
+    <AcolyteFSharpLangVersion>8.0</AcolyteFSharpLangVersion>
+    <AcolyteNullable>enable</AcolyteNullable>
+  </PropertyGroup>
+</Project>
+```
+
+### C#
+
+The package enables SDK analysis and build-time style checks. If you set `AnalysisMode`
+or a compound `AnalysisLevel` such as `10-recommended`, the SDK controls the category defaults.
+Otherwise, set a specific property such as `AnalysisModeReliability` to replace one choice.
+If your project enforces IDE0005, enable XML documentation or adjust that rule locally.
+The optional nullable fallback applies from C# 8. Review changes in public metadata first.
+
+The style defaults prefer file-scoped namespaces, external using directives, braces,
+block methods and built-in type names. Tests prefer framework names such as `Int32`.
+The optional C# analyzer package adds suggestions for design and style. Audit raises
+these checks to warnings. Test rules apply to tests only.
+Use `AcolyteTestConventionsEnabled=false` to skip test overrides or
+`AcolyteAnalyzerProfileEnabled=false` to skip additional analyzer profiles.
+Your `.editorconfig` takes precedence over the shared global configuration.
+For example, to keep namespaces with braces, use this setting.
+
+```ini
+[*.cs]
+csharp_style_namespace_declarations = block_scoped
+```
+
+### F#
+
+The F# compiler checks unused bindings and XML documentation when the project
+leaves `WarnOn` empty. Set your own list to override it.
+C# style settings and Roslyn diagnostics stay out of F# projects.
+Keep Fantomas and FSharpLint in your local tool manifest if you use them.
+Other project languages receive only the common settings.
+
+## Tests
+
+Run `./Acolyte.Conventions/Test-Package.ps1 -Configuration Release` with
+PowerShell 7.4 or later and the .NET 10 SDK. The script builds both development
+packages and checks fresh C# and F# projects, a mixed solution and package clients.

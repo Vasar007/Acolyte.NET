@@ -1,0 +1,72 @@
+<Project>
+  <PropertyGroup Condition="'$(EnablePackageValidation)' == '' and '$(IsPackable)' != 'false'
+                            and '$(IsTestProject)' != 'true' and ('$(OutputType)' == 'Library' or '$(OutputType)' == '')
+                            and '$(AcolyteProfile)' != 'Test' and '$(AcolyteProfile)' != 'Application'">
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+
+  <!-- NuGet does not import package targets when it restores the baseline. -->
+  <Target Name="AcolyteCheckBaseline" BeforeTargets="RunPackageValidation"
+          Condition="'$(EnablePackageValidation)' == 'true' and '$(IsPackable)' == 'true'
+                     and '$(DisablePackageBaselineValidation)' != 'true'
+                     and '$(PackageValidationBaselinePath)' == '' and '$(PackageValidationBaselineVersion)' != ''">
+    <PropertyGroup>
+      <_AcolyteBaseline>$([MSBuild]::ValueOrDefault('$(PackageValidationBaselineName)', '$(PackageId)').ToLowerInvariant())</_AcolyteBaseline>
+    </PropertyGroup>
+    <Message Importance="high" Condition="!Exists('$(NuGetPackageRoot)/$(_AcolyteBaseline)/$(PackageValidationBaselineVersion)/$(_AcolyteBaseline).$(PackageValidationBaselineVersion).nupkg')"
+           Text="If baseline validation cannot find the package, check the NuGet sources. Set EnablePackageValidation=true in the project or Directory.Build.props before restore." />
+  </Target>
+
+  <!-- Run each client in a separate restore and build. Never inherit pack flags such as NoBuild. -->
+  <Target Name="AcolyteValidateConsumers" AfterTargets="Pack" Outputs="%(AcolytePackageConsumer.FullPath)"
+          Condition="'@(AcolytePackageConsumer)' != '' and '$(AcolytePackageConsumersEnabled)' != 'false'
+                     and '$(IsPackable)' == 'true' and '$(DesignTimeBuild)' != 'true'
+                     and ('$(TargetFrameworks)' == '' or '$(IsCrossTargetingBuild)' == 'true')">
+    <ItemGroup>
+      <_AcolyteArchive Include="@(NuGetPackOutput->WithMetadataValue('Extension', '.nupkg'))"
+                      Condition="!$([System.String]::new('%(Identity)').EndsWith('.symbols.nupkg'))" />
+    </ItemGroup>
+    <Error Condition="'@(_AcolyteArchive->Count())' != '1'" Text="Expected one NuGet package for $(PackageId)." />
+    <PropertyGroup>
+      <_AcolyteClient>%(AcolytePackageConsumer.FullPath)</_AcolyteClient>
+      <_AcolyteArchivePath>@(_AcolyteArchive->'%(FullPath)')</_AcolyteArchivePath>
+      <_AcolyteFeed>$([System.IO.Path]::GetDirectoryName('$(_AcolyteArchivePath)'))</_AcolyteFeed>
+      <_AcolyteFileName>@(_AcolyteArchive->'%(Filename)')</_AcolyteFileName>
+      <!-- NuGet normalizes versions and strips build metadata in the output file name. -->
+      <_AcolyteIdPrefix>$(PackageId).</_AcolyteIdPrefix>
+      <_AcolyteVersion>$(_AcolyteFileName.Substring($(_AcolyteIdPrefix.Length)))</_AcolyteVersion>
+      <_AcolyteCheckDir>$([MSBuild]::NormalizePath($(BaseIntermediateOutputPath)))/clients/$([System.Guid]::NewGuid())</_AcolyteCheckDir>
+      <_AcolyteRestored>$(_AcolyteCheckDir)/packages/$(PackageId.ToLowerInvariant())/$(_AcolyteVersion.ToLowerInvariant())/$(_AcolyteFileName.ToLowerInvariant()).nupkg</_AcolyteRestored>
+    </PropertyGroup>
+    <Message Importance="high" Text="Checking $(_AcolyteFileName) with $(_AcolyteClient)" />
+    <Error Condition="Exists('$(_AcolyteCheckDir)')" Text="The package check needs a new directory." />
+    <MakeDir Directories="$(_AcolyteCheckDir)">
+      <Output TaskParameter="DirectoriesCreated" ItemName="_AcolyteCreatedDirectory" />
+    </MakeDir>
+    <ItemGroup>
+      <_AcolyteArgument Include="&quot;$(_AcolyteClient)&quot;" />
+      <_AcolyteArgument Include="-p:Configuration=&quot;$(Configuration)&quot;" />
+      <_AcolyteArgument Include="-p:AcolytePackageId=$(PackageId)" />
+      <_AcolyteArgument Include="-p:AcolytePackageVersion=$(_AcolyteVersion)" />
+      <_AcolyteArgument Include="-p:AcolytePackageConsumersEnabled=false" />
+      <_AcolyteArgument Include="-p:GeneratePackageOnBuild=false" />
+      <_AcolyteArgument Include="-p:RestoreAdditionalProjectSources=&quot;$(_AcolyteFeed)&quot;" />
+      <_AcolyteArgument Include="-p:RestorePackagesPath=&quot;$(_AcolyteCheckDir)/packages&quot;" />
+      <_AcolyteArgument Include="-p:ArtifactsPath=&quot;$(_AcolyteCheckDir)/artifacts&quot;" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_AcolyteCheckDir)/client.rsp" Lines="@(_AcolyteArgument)" Overwrite="true" />
+    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="dotnet msbuild @client.rsp -t:Restore -nologo" />
+    <Error Condition="!Exists('$(_AcolyteRestored)')" Text="$(_AcolyteClient) must reference $(_AcolyteFileName) from the pack output." />
+    <GetFileHash Files="@(_AcolyteArchive)">
+      <Output TaskParameter="Hash" PropertyName="_AcolytePackedHash" />
+    </GetFileHash>
+    <VerifyFileHash File="$(_AcolyteRestored)" Hash="$(_AcolytePackedHash)" />
+    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="dotnet msbuild @client.rsp -t:Build,Run -nologo" />
+    <RemoveDir Directories="@(_AcolyteCreatedDirectory)" />
+    <OnError ExecuteTargets="_AcolyteCleanConsumer" />
+  </Target>
+
+  <Target Name="_AcolyteCleanConsumer" Condition="'@(_AcolyteCreatedDirectory)' != ''">
+    <RemoveDir Directories="@(_AcolyteCreatedDirectory)" />
+  </Target>
+</Project>

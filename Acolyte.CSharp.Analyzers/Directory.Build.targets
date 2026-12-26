@@ -1,0 +1,11 @@
+<Project>
+  <!-- The package ships analyzer dependencies for consumers, including a public API checker.
+       The implementation and its tests do not publish their own API baselines. -->
+  <Target Name="RemoveConsumerAnalyzers" AfterTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == 'Meziantou.Analyzer' or
+                                                 '%(Analyzer.NuGetPackageId)' == 'Microsoft.CodeAnalysis.PublicApiAnalyzers' or
+                                                 '%(Analyzer.NuGetPackageId)' == 'Microsoft.CodeAnalysis.BannedApiAnalyzers'" />
+    </ItemGroup>
+  </Target>
+</Project>

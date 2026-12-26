@@ -1,0 +1,7 @@
+<Project>
+  <!-- Let projects with their own WarnOn list choose the additional warnings. -->
+  <PropertyGroup Condition="'$(WarnOn)' == ''">
+    <!-- FS1182 reports unused bindings. FS3390 checks XML documentation. -->
+    <WarnOn>1182;3390</WarnOn>
+  </PropertyGroup>
+</Project>

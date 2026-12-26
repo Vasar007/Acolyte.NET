@@ -1,7 +1,0 @@
-<Project>
-  <!-- The SDK selects the language version before it imports package targets. -->
-  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(AcolyteSolutionDefaultsEnabled)' != 'false'">
-    <LangVersion Condition="'$(LangVersion)' == '' and '$(AcolyteLangVersion)' != ''">$(AcolyteLangVersion)</LangVersion>
-    <Deterministic Condition="'$(Deterministic)' == ''">true</Deterministic>
-  </PropertyGroup>
-</Project>

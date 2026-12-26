@@ -1,0 +1,34 @@
+<Project>
+  <PropertyGroup>
+    <Nullable Condition="'$(Nullable)' == '' and '$(AcolyteNullable)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(LangVersion)', '(?i)^(iso-|[1-7](\.|$))'))">$(AcolyteNullable)</Nullable>
+    <EnforceCodeStyleInBuild Condition="'$(EnforceCodeStyleInBuild)' == ''">true</EnforceCodeStyleInBuild>
+    <EnableNETAnalyzers Condition="'$(EnableNETAnalyzers)' == ''">true</EnableNETAnalyzers>
+    <_AcolyteTest Condition="'$(AcolyteProfile)' == 'Test' or ('$(AcolyteProfile)' == 'Audit' and '$(IsTestProject)' == 'true')">true</_AcolyteTest>
+  </PropertyGroup>
+
+  <!-- An explicit SDK mode, including None, owns all category defaults. -->
+  <PropertyGroup Condition="'$(AnalysisMode)' == '' and !$(AnalysisLevel.Contains('-')) and '$(EnableNETAnalyzers)' == 'true'">
+    <AnalysisMode Condition="'$(AcolyteAudit)' == 'true'">All</AnalysisMode>
+    <AnalysisMode Condition="'$(AnalysisMode)' == ''">Recommended</AnalysisMode>
+    <AnalysisModeStyle Condition="'$(AnalysisModeStyle)' == '' and '$(AcolyteAudit)' != 'true'">Default</AnalysisModeStyle>
+    <AnalysisModeSecurity Condition="'$(AnalysisModeSecurity)' == ''">All</AnalysisModeSecurity>
+    <AnalysisModeInteroperability Condition="'$(AnalysisModeInteroperability)' == ''">All</AnalysisModeInteroperability>
+    <AnalysisModeUsage Condition="'$(AnalysisModeUsage)' == ''">All</AnalysisModeUsage>
+    <AnalysisModeMaintainability Condition="'$(AnalysisModeMaintainability)' == ''">All</AnalysisModeMaintainability>
+    <AnalysisModePerformance Condition="'$(AnalysisModePerformance)' == '' and '$(_AcolyteTest)' != 'true'">All</AnalysisModePerformance>
+    <AnalysisModeDocumentation Condition="'$(AnalysisModeDocumentation)' == '' and '$(AcolyteProfile)' == 'Library'">All</AnalysisModeDocumentation>
+    <AnalysisModeReliability Condition="'$(AnalysisModeReliability)' == '' and '$(AcolyteProfile)' == 'Library'">All</AnalysisModeReliability>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(DiscoverGlobalAnalyzerConfigFiles)' != 'false'">
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.globalconfig" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.Audit.globalconfig"
+                       Condition="'$(AcolyteAudit)' == 'true' and '$(AcolyteAnalyzerProfileEnabled)' != 'false' and '$(AnalysisMode)' == 'All'" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.Tests.globalconfig"
+                       Condition="'$(_AcolyteTest)' == 'true' and '$(AcolyteTestConventionsEnabled)' != 'false'" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.CSharp.Analyzers.globalconfig"
+                       Condition="'$(AcolyteAnalyzerProfileEnabled)' != 'false'" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.TestAnalyzers.globalconfig"
+                       Condition="'$(AcolyteAnalyzerProfileEnabled)' != 'false' and '$(_AcolyteTest)' == 'true' and '$(AcolyteTestConventionsEnabled)' != 'false'" />
+  </ItemGroup>
+</Project>
