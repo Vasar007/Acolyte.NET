@@ -1,18 +1,21 @@
 {
   "packages": {
-    "Acolyte.CSharp": {},
-    "Acolyte.FSharp": { "external": ["FSharp.Core"] },
-    "Acolyte.NET": { "dependencies": ["Acolyte.CSharp", "Acolyte.FSharp"] },
+    "Acolyte.CSharp": { "tag": "v" },
+    "Acolyte.FSharp": { "tag": "v", "external": ["FSharp.Core"] },
+    "Acolyte.NET": { "tag": "v", "dependencies": ["Acolyte.CSharp", "Acolyte.FSharp"] },
     "Acolyte.CSharp.Analyzers": {
+      "tag": "Acolyte.CSharp.Analyzers-v",
       "symbols": false,
       "external": ["Meziantou.Analyzer", "Microsoft.CodeAnalysis.BannedApiAnalyzers", "Microsoft.CodeAnalysis.PublicApiAnalyzers"],
       "project": "Sources/Analyzers/Acolyte.CSharp.Analyzers.CodeFixes/Acolyte.CSharp.Analyzers.CodeFixes.csproj"
     },
     "Acolyte.FSharp.Analyzers": {
+      "tag": "Acolyte.FSharp.Analyzers-v",
       "symbols": false,
       "project": "Sources/Analyzers/Acolyte.FSharp.Analyzers/Acolyte.FSharp.Analyzers.csproj"
     },
     "Acolyte.Conventions": {
+      "tag": "Acolyte.Conventions-v",
       "symbols": false,
       "project": "Sources/Conventions/Acolyte.Conventions.csproj"
     }

@@ -71,9 +71,9 @@ Review changes to the pin in a pull request. Run the offline tests and compare t
 [release]: .github/workflows/release.yml
 [packages]: .github/nuget-packages.json
 [tools]: .github/actions/nuget-tools/action.yml
-[guide]: https://github.com/Vasar007/Vtilities/blob/e4b91ad160b827a29a8def3279140bc2b05cc60d/Docs/Vtilities%20-%20NuGet.md
-[inspect]: https://github.com/Vasar007/Vtilities/blob/e4b91ad160b827a29a8def3279140bc2b05cc60d/Sources/NuGet/release.py
-[symbols]: https://github.com/Vasar007/Vtilities/blob/e4b91ad160b827a29a8def3279140bc2b05cc60d/Sources/NuGet/VerifySymbols.cs
+[guide]: https://github.com/Vasar007/Vtilities/blob/b48c603c81bbc68f64ef1fe9383d1b0f699f6e1d/Docs/Vtilities%20-%20NuGet.md
+[inspect]: https://github.com/Vasar007/Vtilities/blob/b48c603c81bbc68f64ef1fe9383d1b0f699f6e1d/Sources/NuGet/release.py
+[symbols]: https://github.com/Vasar007/Vtilities/blob/b48c603c81bbc68f64ef1fe9383d1b0f699f6e1d/Sources/NuGet/VerifySymbols.cs
 
 ## Debug a package
 
@@ -154,19 +154,23 @@ The analyzers and the conventions have versions of their own.
    For the main packages, it creates a draft. Add the notes and publish it to create the `v*` tag.
    The release workflow then finds the packages on NuGet and ends without an upload.
 
+The run stops before the build if a tag of a selected package points at another commit.
+For the main packages, the commit must have no other `v*` tag.
+Start one publication at a time. GitHub keeps only one waiting run and cancels an older one.
+
 If the last job cannot create a GitHub release, rerun only that job. It skips the releases that exist.
 
 ## Recover a failed upload
 
 The workflow sends each package after its dependencies and all packages before symbols.
 NuGet can accept an upload before the index returns it. The tool waits up to 15 minutes per group.
-Each publish attempt saves its upload history in a `nuget-publish-N` artifact.
+Each attempt that reaches the upload step saves its history in a `nuget-publish-N` artifact.
 
 1. If publication fails, keep the original packages and journals. Wait for indexing.
 2. Rerun only the failed `publish` job in the same run. It restores the journal and gets a fresh key.
    It compares the archives and sends only missing files without a prior attempt.
    Do not select **Re-run all jobs** after an upload. A rebuild can change the packages.
-   GitHub must report the upload step as skipped or the entire job as skipped with an empty step list.
+   For an attempt without a journal, GitHub must report the upload step as skipped or the entire job as skipped with an empty step list.
    See [journal recovery][guide].
 3. If contents differ or the journal cannot establish the previous state, stop and investigate.
    Never edit the journal, rebuild a partial release, move a published tag or start a new run to bypass the journal.

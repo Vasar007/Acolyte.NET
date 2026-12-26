@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nuget-${{ (github.event_name == 'release' || inputs.publish) && 'publish' || github.run_id }}
+  group: nuget-${{ (inputs.publish || github.event_name == 'release' && startsWith(github.ref_name, 'v')) && 'publish' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -253,22 +253,30 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           create() {
-            local tag=$1
-            shift
-            if gh release view "$tag" > /dev/null 2>&1; then
-              echo "$tag has a release."
-              return
+            local tag=$1 version=$2 commit
+            shift 2
+            [[ $version != *-* ]] || set -- "$@" --prerelease
+            if ! gh release view "$tag" > /dev/null 2>&1; then
+              gh release create "$tag" --target "$GITHUB_SHA" "$@"
             fi
-            [[ $tag != *-v*-* && $tag != v*-* ]] || set -- "$@" --prerelease
-            gh release create "$tag" --target "$GITHUB_SHA" "$@"
+            # A draft has no tag yet.
+            if [[ $(gh release view "$tag" --json isDraft --jq .isDraft) == true ]]; then
+              commit=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)
+            else
+              commit=$(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha)
+            fi
+            [[ $commit == "$GITHUB_SHA" ]] || {
+              echo "::error::The release $tag must point to $GITHUB_SHA, but it points to $commit."
+              return 1
+            }
           }
           # Only the owner can create a v tag, so a manual run prepares a draft.
           main=$(jq -r '[.packages[] | select(.project == null) | .version][0] // ""' plan.json)
           if [[ $GITHUB_EVENT_NAME == workflow_dispatch && -n $main ]]; then
-            create "v$main" --draft --generate-notes --title "Acolyte.NET $main"
+            create "v$main" "$main" --draft --generate-notes --title "Acolyte.NET $main"
             echo "Publish the draft release v$main to create its tag." >> "$GITHUB_STEP_SUMMARY"
           fi
-          jq -r '.packages[] | select(.project != null) | [.id, .version] | @tsv' plan.json |
-            while IFS=$'\t' read -r id version; do
-              create "$id-v$version" --latest=false --title "$id $version" --notes "https://www.nuget.org/packages/$id/$version"
+          jq -r '.packages[] | select(.project != null) | [.id, .version, .tag] | @tsv' plan.json |
+            while IFS=$'\t' read -r id version tag; do
+              create "$tag" "$version" --latest=false --title "$id $version" --notes "https://www.nuget.org/packages/$id/$version"
             done
