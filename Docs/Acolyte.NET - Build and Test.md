@@ -1,6 +1,8 @@
 # Build and test Acolyte.NET
 
-Install the .NET 10 SDK. Clone the repository with its full history and tags
+Install .NET SDK 10.0.405 or a later stable .NET 10 SDK.
+Run `dotnet --version` in the repository root to check [global.json](../global.json).
+Clone the repository with its full history and tags
 so that MinVer can determine the package version.
 
 - [Run both test suites](#run-both-test-suites)
@@ -38,6 +40,20 @@ dotnet format style Sources/Acolyte.NET.slnx --severity warn --verify-no-changes
 Run the [C# tests][cs] and [F# tests][fs] separately because a solution run
 can skip F# tests. Make sure both runs report passing tests. Repeat the build
 and both test commands with `Debug` in place of `Release`.
+
+## Check Roslyn compatibility
+
+The C# analyzer, code fix and test generator use one Roslyn version from
+[Directory.Packages.props](../Sources/Directory.Packages.props). Keep it compatible
+with the compiler in the minimum SDK. Check that the local NuGet emits ACO1001.
+A skipped analyzer can produce [CS9057](https://learn.microsoft.com/dotnet/csharp/language-reference/compiler-messages/source-generator-errors).
+
+Use the test project override to try newer editor APIs without changing the
+Roslyn references of the shipped assemblies.
+
+```shell
+dotnet test Sources/Tests/Acolyte.CSharp.Analyzers.Tests -c Release -p:AcolyteTestWorkspaceVersion=5.13.0
+```
 
 ## Try the packages
 

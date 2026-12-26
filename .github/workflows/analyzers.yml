@@ -22,9 +22,23 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # setup-dotnet treats latestFeature as a request for the latest 10.0 SDK.
+      - name: Pin the minimum SDK in the Linux Release checkout
+        if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          $settings = Get-Content global.json -Raw | ConvertFrom-Json
+          $settings.sdk.rollForward = 'disable'
+          $settings | ConvertTo-Json | Set-Content global.json
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - name: Check the minimum SDK
+        if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          $settings = Get-Content global.json -Raw | ConvertFrom-Json
+          if ((dotnet --version) -ne $settings.sdk.version) { throw 'Unexpected SDK version.' }
       - name: Build the development tools
         run: dotnet build Sources/Analyzers/Acolyte.Analyzers.slnx -c ${{ matrix.configuration }} -warnaserror
       - name: Test rules, editor changes and package consumers
@@ -36,3 +50,6 @@ jobs:
       - name: Check rule articles and links
         shell: pwsh
         run: ./Docs/Rules/Test-Catalog.ps1
+      - name: Test editor fixes with newer Workspaces
+        if: matrix.configuration == 'Release'
+        run: dotnet test Sources/Tests/Acolyte.CSharp.Analyzers.Tests -c Release -p:AcolyteTestWorkspaceVersion=5.13.0

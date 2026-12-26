@@ -7,7 +7,7 @@ for examples, severity and configuration.
 
 ## Local setup
 
-With the .NET 10 SDK, run this command from the repository root.
+With .NET SDK 10.0.405 or a later stable .NET 10 SDK, run this command from the repository root.
 
 ```shell
 dotnet pack Sources/Analyzers/Acolyte.FSharp.Analyzers -c Release -o artifacts/local

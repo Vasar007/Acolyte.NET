@@ -4,7 +4,10 @@ Use this development package to check C# code in the editor and at build
 time. It contains two assemblies, one for Roslyn diagnostics and one for
 the editor action. It adds no runtime dependency on the Acolyte libraries.
 It is independent of the runtime bundle and its release workflow.
-Use .NET SDK 10 or later for the full set of checks. See
+Use .NET SDK 10.0.405 or a later SDK with Roslyn 5.9 or newer. The editor
+also needs compatible Roslyn assemblies to load the code fix.
+The analyzer package uses the host compiler. Installing it does not upgrade
+the compiler or change the application's target framework. See
 [package setup](#try-a-local-build), [dependencies](#analyzer-dependencies)
 and [Acolyte rules](#rules).
 
@@ -13,7 +16,7 @@ and [Acolyte rules](#rules).
 Open `Sources/Analyzers/Acolyte.Analyzers.slnx` to work on the rules, editor action and tests.
 The main solution continues to build the runtime packages separately.
 
-From the repository root with .NET SDK 10 and PowerShell 7.4 or later:
+From the repository root with .NET SDK 10.0.405 and PowerShell 7.4 or later:
 
 ```powershell
 pwsh -NoProfile -File Sources/Analyzers/Acolyte.CSharp.Analyzers/Test-Package.ps1 -Configuration Release

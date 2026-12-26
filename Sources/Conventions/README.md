@@ -21,6 +21,23 @@ With central package management, put each version in `Directory.Packages.props`
 and omit `Version` from the references. Use a fresh cache when you replace a local package
 with another build of the same version.
 
+## Choose the SDK
+
+The .NET CLI selects the SDK before NuGet imports this package. The package
+cannot install an SDK or change that choice. It never writes to the project.
+The [global.json template](https://github.com/Vasar007/Acolyte.NET/blob/master/global.json)
+also ships as `tools/global.json` in the package.
+
+Copy the template into the repository root before restore, or merge its SDK
+settings into the existing file. Preserve any other settings, such as MSBuild
+SDK versions. Commit the result and install a matching SDK locally and in CI.
+Run `dotnet --version` from the repository root to check the selection.
+
+The template allows stable .NET 10 SDKs from 10.0.405. A repository that
+already uses a newer SDK major version can keep it. The C# analyzer needs
+Roslyn 5.9 or later. The target framework of the application can stay the same.
+For details, see [SDK selection](https://learn.microsoft.com/dotnet/core/tools/global-json).
+
 ## Profiles
 
 The package keeps your target frameworks, language versions and warning policy.
@@ -87,5 +104,5 @@ Other project languages receive only the common settings.
 ## Tests
 
 Run `./Sources/Conventions/Test-Package.ps1 -Configuration Release` with
-PowerShell 7.4 or later and the .NET 10 SDK. The script builds both development
+PowerShell 7.4 or later and .NET SDK 10.0.405 or a later stable .NET 10 SDK. The script builds both development
 packages and checks fresh C# and F# projects, a mixed solution and package clients.
