@@ -2,7 +2,7 @@
 
   <!-- The analyzer, code fix and test generator must load in the compiler from the minimum SDK. -->
   <PropertyGroup>
-    <AcolyteRoslynVersion>5.9.0</AcolyteRoslynVersion>
+    <AcolyteRoslynVersion>5.13.0</AcolyteRoslynVersion>
   </PropertyGroup>
 
   <ItemGroup>
