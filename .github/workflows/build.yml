@@ -6,6 +6,11 @@ on:
   push:
     branches: [master]
   workflow_call:
+    inputs:
+      version:
+        description: Version of the main packages. MinVer reads it from the tags by default.
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -24,6 +29,7 @@ jobs:
       COVERAGE: ${{ matrix.os == 'ubuntu-latest' && matrix.configuration == 'Debug' && '--collect "XPlat Code Coverage" --results-directory coverage' || '' }}
       DOTNET_NOLOGO: true
       ContinuousIntegrationBuild: true
+      MinVerVersionOverride: ${{ inputs.version }}
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     defaults:
       run:
@@ -131,11 +137,14 @@ jobs:
           import os
           from pathlib import Path
           from Sources.NuGet.release import inspect_packages
+          from Sources.NuGet.release_plan import read_catalog
 
           folder = Path("artifacts")
           package, = folder.glob("Acolyte.NET.*.nupkg")
           version = package.stem.removeprefix("Acolyte.NET.")
-          inspect_packages(version, os.environ["GITHUB_SHA"], ["Acolyte.CSharp", "Acolyte.FSharp"], "Acolyte.NET", folder)
+          packages = read_catalog(".github/nuget-packages.json").packages.values()
+          libraries = [item._replace(version=version) for item in packages if item.project is None]
+          inspect_packages(os.environ["GITHUB_SHA"], libraries, folder)
           PY
       - name: Test release recovery offline
         if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'

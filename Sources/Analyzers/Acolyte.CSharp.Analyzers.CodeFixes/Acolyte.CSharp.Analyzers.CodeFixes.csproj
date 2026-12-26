@@ -6,7 +6,7 @@
     <IsPackable>true</IsPackable>
     <IsPublishable>false</IsPublishable>
     <PackageId>Acolyte.CSharp.Analyzers</PackageId>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerTagPrefix>Acolyte.CSharp.Analyzers-v</MinVerTagPrefix>
     <Authors>Vasily Vasilyev</Authors>
     <Description>Optional C# diagnostics and a trailing comma fix for Roslyn.</Description>
     <PackageTags>roslyn;analyzers;csharp;codefix</PackageTags>
