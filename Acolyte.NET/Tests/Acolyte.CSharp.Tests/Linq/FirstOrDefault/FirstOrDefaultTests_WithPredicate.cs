@@ -130,7 +130,7 @@ public sealed partial class FirstOrDefaultTests
         int count = TestDataCreator.GetRandomCountNumber();
         var collectionWithRandomSize = TestDataCreator.CreateRandomInt32List(count);
         int defaultResult = TestDataCreator.CreateRandomInt32();
-        Func<int, bool> predicate = i => NumberParityFunction.IsEven(i);
+        Func<int, bool> predicate = i => int.IsEvenInteger(i);
         int expectedValue = collectionWithRandomSize.Count > 0
             ? System.Linq.Enumerable.First(collectionWithRandomSize, predicate)
             : defaultResult;

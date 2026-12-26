@@ -29,9 +29,9 @@ of a nonempty sequence of integers in one call.
 
 ## Guides
 
-- [Build and try the optional C# analyzers and editor fix locally](Acolyte.CSharp.Analyzers/README.md)
-- [Check F# projects at build time](Acolyte.FSharp.Analyzers/README.md)
-- [Browse analyzer rules, examples and fixes](Docs/Rules/README.md)
+- [Build and try the optional C# analyzers and editor fix locally](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.CSharp.Analyzers/README.md)
+- [Check F# projects at build time](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.FSharp.Analyzers/README.md)
+- [Browse analyzer rules, examples and fixes](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md)
 - [Run the console example][example]
 - [Use C# argument guards][guards]
 - [Random durations][random]
@@ -45,7 +45,7 @@ of a nonempty sequence of integers in one call.
 - [Trimmed and Native AOT applications][trimming]
 - [Upgrade to a new version][upgrade]
 - [Build and test the source][build]
-- [Share C# and F# build settings and check local NuGet packages](Acolyte.Conventions/README.md)
+- [Share C# and F# build settings and check local NuGet packages](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.Conventions/README.md)
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
 

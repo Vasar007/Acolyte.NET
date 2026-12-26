@@ -164,7 +164,7 @@ public sealed partial class SingleOrDefaultTests
         IReadOnlyList<int> collectionWithRandomSize =
             TestDataCreator.CreateRandomInt32List(count);
         int defaultResult = TestDataCreator.CreateRandomInt32();
-        Func<int, bool> predicate = i => NumberParityFunction.IsEven(i);
+        Func<int, bool> predicate = i => int.IsEvenInteger(i);
 
         // Act & Assert.
         int foundValuesCount = System.Linq.Enumerable.Count(collectionWithRandomSize, predicate);

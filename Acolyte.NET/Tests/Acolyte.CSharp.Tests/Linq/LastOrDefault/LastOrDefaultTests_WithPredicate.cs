@@ -130,7 +130,7 @@ public sealed partial class LastOrDefaultTests
         int count = TestDataCreator.GetRandomCountNumber();
         var collectionWithRandomSize = TestDataCreator.CreateRandomInt32List(count);
         int defaultResult = TestDataCreator.CreateRandomInt32();
-        Func<int, bool> predicate = i => NumberParityFunction.IsEven(i);
+        Func<int, bool> predicate = i => int.IsEvenInteger(i);
 
         // Act.
         int actualValue = collectionWithRandomSize.LastOrDefault(predicate, defaultResult);
