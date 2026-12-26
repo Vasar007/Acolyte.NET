@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Linq;
+using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -48,7 +48,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
     );
 
     private static readonly DiagnosticDescriptor UseUri = Rule.Create(
-        "ACO2005",
+        RulePolicy.LinkId,
         "Use Uri for public link properties",
         "Consider using Uri for the link property '{0}'",
         Category
@@ -157,21 +157,13 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
     {
         var property = (IPropertySymbol)context.Symbol;
         if (property is not { DeclaredAccessibility: Accessibility.Public, Type.SpecialType: SpecialType.System_String } ||
-            property.IsIndexer || property.IsOverride || !IsLinkName(property.Name) ||
+            property.IsIndexer || property.IsOverride || !RulePolicy.IsLinkName(property.Name) ||
             ImplementsInterfaceMember(property))
         {
             return;
         }
 
         context.ReportDiagnostic(Diagnostic.Create(UseUri, property.Locations[0], property.Name));
-    }
-
-    private static bool IsLinkName(string name)
-    {
-        return name.EndsWith("Url", StringComparison.Ordinal) ||
-            name.EndsWith("Uri", StringComparison.Ordinal) ||
-            name.EndsWith("URL", StringComparison.Ordinal) ||
-            name.EndsWith("URI", StringComparison.Ordinal);
     }
 
     private static void AnalyzeParameter(SyntaxNodeAnalysisContext context)

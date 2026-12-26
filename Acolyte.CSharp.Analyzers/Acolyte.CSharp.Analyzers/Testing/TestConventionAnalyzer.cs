@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Linq;
+using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -13,7 +14,6 @@ namespace Acolyte.CSharp.Analyzers;
 public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
 {
     private const string Category = "Testing";
-    private const string NUnitCaseSource = "NUnit.Framework.TestCaseSourceAttribute";
 
     private static readonly DiagnosticDescriptor Constructor = Rule.Create(
         "ACO3001",
@@ -23,7 +23,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
     );
 
     private static readonly DiagnosticDescriptor VariableName = Rule.Create(
-        "ACO3002",
+        RulePolicy.TestVariableId,
         "Give test variables descriptive names",
         "Replace 'sut' with a name that describes the object's role",
         Category
@@ -103,10 +103,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
     {
         for (var type = attribute.AttributeClass; type != null; type = type.BaseType)
         {
-            if (type.ToDisplayString() is "Xunit.FactAttribute" or "Xunit.TheoryAttribute" or
-                "NUnit.Framework.TestAttribute" or "NUnit.Framework.TestCaseAttribute" or
-                NUnitCaseSource or "NUnit.Framework.TheoryAttribute" or
-                "Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute")
+            if (RulePolicy.IsTestAttribute(type.ToDisplayString()))
             {
                 return true;
             }
@@ -133,7 +130,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
     {
         foreach (var attribute in attributes)
         {
-            if (attribute.AttributeClass?.ToDisplayString() != NUnitCaseSource ||
+            if (attribute.AttributeClass?.ToDisplayString() != RulePolicy.NUnitCaseSource ||
                 attribute.ConstructorArguments.IsDefaultOrEmpty ||
                 attribute.ApplicationSyntaxReference is not { } reference)
             {
@@ -166,7 +163,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
                     _ => default,
                 };
 
-                if (identifier.ValueText == "sut")
+                if (RulePolicy.IsTestVariable(identifier.ValueText))
                 {
                     context.ReportDiagnostic(Diagnostic.Create(VariableName, identifier.GetLocation()));
                 }

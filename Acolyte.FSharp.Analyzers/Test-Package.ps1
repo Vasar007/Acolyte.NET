@@ -1,0 +1,114 @@
+#Requires -Version 7.4
+param([ValidateSet('Debug', 'Release')] [string] $Configuration = 'Release')
+
+$ErrorActionPreference = 'Stop'
+$root = [IO.Directory]::CreateTempSubdirectory('Acolyte FSharp ').FullName
+$project = "$root/Example.fsproj"
+
+function Test-Build([string[]] $Options, [string] $Expected, [switch] $ShouldFail) {
+    $PSNativeCommandUseErrorActionPreference = $false
+    $log = dotnet msbuild $project "-p:Configuration=$Configuration" -t:Build -clp:NoSummary @Options 2>&1 | Out-String
+    $ids = ([regex]::Matches($log, '(?:warning|error) (ACO\d{4}):') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object) -join ','
+    if (($LASTEXITCODE -ne 0) -ne $ShouldFail.IsPresent -or $ids -ne $Expected) {
+        throw "Expected $Expected, got $ids. $log"
+    }
+}
+
+try {
+    $PSNativeCommandUseErrorActionPreference = $true
+    dotnet pack $PSScriptRoot -c $Configuration -o "$root/feed"
+    $archive = Get-Item "$root/feed/Acolyte.FSharp.Analyzers.*.nupkg"
+    $version = $archive.BaseName.Substring('Acolyte.FSharp.Analyzers.'.Length)
+    Set-Content $project @"
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesPath>$root/cache</RestorePackagesPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Example.fs" />
+    <PackageReference Include="Acolyte.FSharp.Analyzers" Version="[$version]" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
+"@
+    Set-Content "$root/Example.fs" @'
+namespace Xunit
+
+type FactAttribute() =
+    inherit System.Attribute()
+
+module Sample =
+    open System
+    [<assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Example.Tests")>]
+    do ()
+
+    // first
+    // second
+    // third
+    // fourth
+    // fifth
+    type Link = { HomeUrl : string }
+    type Page() =
+        member _.HomeUri = "example"
+        member _.ItemUrl with get (index: int) = string index
+    type Clock = DateTimeOffset
+    let now = Clock.UtcNow
+    let property = nameof DateTime.UtcNow
+    let other sut = sut + 1
+
+    [<Fact>]
+    let parameter sut = other sut
+
+    [<Fact>]
+    let example () =
+        let sut = 1
+        other sut
+'@
+    dotnet restore $project --source "$root/feed"
+    $all = 'ACO1002,ACO1004,ACO2005,ACO2005,ACO2006,ACO3002,ACO3002'
+    Test-Build @() $all
+    Test-Build @() ''
+    Test-Build @('-p:AcolyteTestAssemblies=Example.Checks', '-p:AcolyteSeverityACO1004=none') 'ACO2005,ACO2005,ACO2006,ACO3002,ACO3002'
+    Test-Build @('-p:TreatWarningsAsErrors=true') $all -ShouldFail
+    foreach ($attempt in 1, 2) {
+        Test-Build @('-p:AcolyteSeverityACO2006=error') $all -ShouldFail
+    }
+    Test-Build @('-p:AcolyteFSharpAnalyzersEnabled=false') ''
+    Test-Build @('-p:RunAnalyzers=false') ''
+    Set-Content "$root/Example.fs" @'
+module Example
+open System
+type Link = { HomeUrl : Uri }
+type DateTime = static member UtcNow = 42
+let local = DateTime.UtcNow
+let parse (argv: string array) =
+    match argv with
+    | [| path |] -> path.Length
+    | _ -> 1
+let now (clock: TimeProvider) = clock.GetUtcNow()
+let lines = """
+// first
+// second
+// third
+// fourth
+"""
+'@
+    Test-Build @('-p:TreatWarningsAsErrors=true') ''
+    dotnet pack $project -c $Configuration -o "$root/feed" --no-restore
+    $package = [IO.Compression.ZipFile]::OpenRead((Get-Item "$root/feed/Example.*.nupkg").FullName)
+    try {
+        $reader = [IO.StreamReader]::new($package.GetEntry('Example.nuspec').Open())
+        try { $spec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        if ($spec -match 'Acolyte\.' -or ($package.Entries.Name -like 'Acolyte*.dll') -or
+            (Get-ChildItem "$root/bin" -Filter 'Acolyte*.dll' -Recurse)) {
+            throw 'The development package leaked into the application.'
+        }
+    } finally { $package.Dispose() }
+    Write-Output 'Passed F# diagnostics, overrides, incremental builds and package isolation.'
+} finally {
+    if ([IO.Path]::GetDirectoryName($root) -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -and
+        !(Get-Item -LiteralPath $root).LinkType) {
+        Remove-Item -LiteralPath $root -Recurse -Force
+    }
+}

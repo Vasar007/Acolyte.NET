@@ -30,6 +30,8 @@ of a nonempty sequence of integers in one call.
 ## Guides
 
 - [Build and try the optional C# analyzers and editor fix locally](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.CSharp.Analyzers/README.md)
+- [Check F# projects at build time](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.FSharp.Analyzers/README.md)
+- [Browse analyzer rules, examples and fixes](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md)
 - [Run the console example][example]
 - [Use C# argument guards][guards]
 - [Random durations][random]

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Acolyte.NET/Directory.Build.props" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>$(CSharpLangVersion)</LangVersion>
+    <RestoreConfigFile>$(MSBuildThisFileDirectory)../Acolyte.NET/NuGet.Config</RestoreConfigFile>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <DefineConstants>$(DefineConstants);ACOLYTE_COMMON</DefineConstants>
+  </PropertyGroup>
+</Project>

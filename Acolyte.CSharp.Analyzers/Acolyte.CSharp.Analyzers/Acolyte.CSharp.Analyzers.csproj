@@ -7,6 +7,8 @@
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Compile the policy here so the Roslyn host only needs the diagnostic assembly. -->
+    <Compile Include="../../Acolyte.Common.Analyzers/RulePolicy.cs" Link="RulePolicy.cs" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>

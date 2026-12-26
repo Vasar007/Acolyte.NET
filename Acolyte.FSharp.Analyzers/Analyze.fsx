@@ -1,0 +1,140 @@
+#r "FSharp.Compiler.Service.dll"
+#r "Acolyte.Common.Analyzers.dll"
+
+open System
+open System.IO
+open FSharp.Compiler.CodeAnalysis
+open FSharp.Compiler.Symbols
+open FSharp.Compiler.Symbols.FSharpExprPatterns
+open FSharp.Compiler.Syntax
+open FSharp.Compiler.SyntaxTrivia
+open FSharp.Compiler.Text
+open Acolyte.Common.Analyzers
+
+let input = fsi.CommandLineArgs[1]
+
+let settings =
+    File.ReadAllLines(input + ".options")
+    |> Array.map (fun line ->
+        let pair = line.Split('=', 2)
+        if pair.Length <> 2 then
+            failwith "Invalid F# analyzer settings. Separate AcolyteTestAssemblies names with commas."
+        pair[0], pair[1])
+    |> Map.ofArray
+
+let severity id =
+    match settings[id].Trim().ToLowerInvariant() with
+    | "" -> settings["default"]
+    | ("error" | "warning" | "none") as value -> value
+    | value -> failwith $"Invalid severity '{value}' for {id}. Use warning, error or none."
+
+let report id (location: range) message =
+    let level = severity id
+    if level <> "none" then
+        printfn "%s(%d,%d): %s %s: %s" location.FileName location.StartLine (location.StartColumn + 1) level id message
+
+let checker = FSharpChecker.Create(keepAssemblyContents = true)
+let options = checker.GetProjectOptionsFromCommandLineArgs(settings["project"], File.ReadAllLines(input + ".args"))
+let project = checker.ParseAndCheckProject(options) |> Async.RunSynchronously
+
+// The compiler already ran. A second check with missing inputs must not report a clean project.
+match project.Diagnostics |> Array.tryFind (fun d -> d.Severity = FSharp.Compiler.Diagnostics.FSharpDiagnosticSeverity.Error) with
+| Some error -> failwith $"F# analysis failed: {error}"
+| None -> ()
+
+let checkFriends () =
+    let names = match settings["assemblies"] with "" -> null | value -> value
+    for attribute in project.AssemblySignature.Attributes do
+        if attribute.AttributeType.TryFullName = Some "System.Runtime.CompilerServices.InternalsVisibleToAttribute" then
+            match attribute.ConstructorArguments |> Seq.tryHead with
+            | Some (_, (:? string as identity)) ->
+                let name = (identity.Split(',')[0]).Trim()
+                if RulePolicy.IsTestAssembly(name, names) then
+                    report RulePolicy.TestAssemblyId attribute.Range $"Review internal access for test assembly '{name}'"
+            | _ -> ()
+
+let checkLink name (fieldType: FSharpType) location =
+    if RulePolicy.IsLinkName name then
+        let actual = fieldType.StripAbbreviations()
+        if actual.HasTypeDefinition && actual.TypeDefinition.TryFullName = Some "System.String" then
+            report RulePolicy.LinkId location $"Consider using Uri for '{name}'"
+
+let checkVariable (value: FSharpMemberOrFunctionOrValue) =
+    if RulePolicy.IsTestVariable value.DisplayName then
+        report RulePolicy.TestVariableId value.DeclarationLocation "Give this test variable a descriptive name"
+
+let hasTimeProvider =
+    project.ProjectContext.GetReferencedAssemblies()
+    |> Seq.exists (fun assembly ->
+        (assembly.SimpleName = "System.Runtime" || assembly.SimpleName = "Microsoft.Bcl.TimeProvider") &&
+        assembly.Contents.FindEntityByPath(["System"; "TimeProvider"]).IsSome)
+
+// Walk typed expressions so aliases resolve and nameof expressions do not look like clock reads.
+let rec checkExpression inTest (expr: FSharpExpr) =
+    match expr with
+    | Call(_, memberInfo, _, _, _) when hasTimeProvider && memberInfo.CompiledName = "get_UtcNow" ->
+        match memberInfo.DeclaringEntity |> Option.bind (fun entity -> entity.TryFullName) with
+        | Some owner when RulePolicy.IsUtcClock(owner, memberInfo.CompiledName.Substring(4)) ->
+            report RulePolicy.ClockId expr.Range "Consider using TimeProvider.GetUtcNow() for testable time"
+        | _ -> ()
+    | Let((variable, _, _), _) when inTest -> checkVariable variable
+    | _ -> ()
+    for child in expr.ImmediateSubExpressions do
+        checkExpression inTest child
+
+// An ordinary F# getter takes unit. An indexer takes the index instead.
+let isSimpleGetter (value: FSharpMemberOrFunctionOrValue) =
+    value.IsPropertyGetterMethod && value.Accessibility.IsPublic &&
+    not value.IsOverrideOrExplicitInterfaceImplementation &&
+    (value.CurriedParameterGroups
+     |> Seq.collect id
+     |> Seq.forall (fun parameter ->
+         let actual = parameter.Type.StripAbbreviations()
+         actual.HasTypeDefinition && actual.TypeDefinition.TryFullName = Some "Microsoft.FSharp.Core.Unit"))
+
+let rec checkDeclaration declaration =
+    match declaration with
+    | FSharpImplementationFileDeclaration.Entity(entity, declarations) ->
+        if entity.IsFSharpRecord && entity.Accessibility.IsPublic then
+            for field in entity.FSharpFields do
+                if field.Accessibility.IsPublic then
+                    checkLink field.Name field.FieldType field.DeclarationLocation
+        for nested in declarations do checkDeclaration nested
+    | FSharpImplementationFileDeclaration.MemberOrFunctionOrValue(value, args, body) when not value.IsCompilerGenerated ->
+        if isSimpleGetter value then
+            checkLink value.DisplayName value.ReturnParameter.Type value.DeclarationLocation
+        let inTest =
+            value.Attributes
+            |> Seq.exists (fun attribute -> attribute.AttributeType.TryFullName |> Option.exists RulePolicy.IsTestAttribute)
+        if inTest then
+            for parameter in List.concat args do checkVariable parameter
+        checkExpression inTest body
+    | FSharpImplementationFileDeclaration.InitAction body -> checkExpression false body
+    | _ -> ()
+
+let checkComments path =
+    let source = SourceText.ofString (File.ReadAllText path)
+    let parsing, _ = checker.GetParsingOptionsFromProjectOptions options
+    let tree = checker.ParseFile(path, source, parsing) |> Async.RunSynchronously
+    match tree.ParseTree with
+    | ParsedInput.ImplFile file ->
+        let mutable previous = -1
+        let mutable count = 0
+        for comment in file.Trivia.CodeComments do
+            match comment with
+            | CommentTrivia.LineComment location ->
+                let line = source.GetLineString(location.StartLine - 1).TrimStart()
+                if line.StartsWith("//", StringComparison.Ordinal) && not (line.StartsWith("///", StringComparison.Ordinal)) then
+                    count <- if location.StartLine = previous + 1 then count + 1 else 1
+                    previous <- location.StartLine
+                    if RulePolicy.IsLongComment count && not (RulePolicy.IsLongComment(count - 1)) then
+                        report RulePolicy.CommentId location "Review this comment block and keep useful explanations"
+            | _ -> ()
+    | _ -> ()
+
+checkFriends ()
+for file in project.AssemblyContents.ImplementationFiles do
+    if not (file.FileName.EndsWith(".AssemblyInfo.fs", StringComparison.OrdinalIgnoreCase) ||
+            file.FileName.EndsWith(".AssemblyAttributes.fs", StringComparison.OrdinalIgnoreCase)) then
+        for declaration in file.Declarations do checkDeclaration declaration
+        if severity RulePolicy.CommentId <> "none" then checkComments file.FileName

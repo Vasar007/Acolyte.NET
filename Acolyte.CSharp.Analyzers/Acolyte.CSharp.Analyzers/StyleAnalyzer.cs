@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Linq;
+using Acolyte.Common.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -30,7 +31,7 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
     );
 
     private static readonly DiagnosticDescriptor Comment = Rule.Create(
-        "ACO1004",
+        RulePolicy.CommentId,
         "Review a long comment",
         "Review these {0} comment lines and keep the explanation if it helps the reader",
         "Style"
@@ -98,7 +99,7 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
 
         void ReportBlock()
         {
-            if (count > 3)
+            if (RulePolicy.IsLongComment(count))
             {
                 var location = Location.Create(context.Tree, TextSpan.FromBounds(start, end));
                 context.ReportDiagnostic(Diagnostic.Create(Comment, location, count));
