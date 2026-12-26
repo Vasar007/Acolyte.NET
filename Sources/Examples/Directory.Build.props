@@ -1,0 +1,15 @@
+<Project>
+
+  <Import Project="../Directory.Build.props" />
+  <PropertyGroup>
+    <ExamplePlatforms>AnyCPU</ExamplePlatforms>
+    <ExampleConfigurations>Debug;Release</ExampleConfigurations>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- NuGet packages -->
+  <PropertyGroup>
+    <AcolyteNETPackageVersion>4.2.0</AcolyteNETPackageVersion>
+  </PropertyGroup>
+
+</Project>

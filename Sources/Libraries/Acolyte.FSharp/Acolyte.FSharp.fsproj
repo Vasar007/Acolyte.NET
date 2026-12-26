@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>This package is a part of Acolyte.NET library. Acolyte.NET is a helper library with a lot of useful classes and extension methods that you need in your everyday work. So, do not reinvent the wheel, use this library instead!</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Functional\ExitCodes.fs" />
+    <Compile Include="Functional\Throw.fs" />
+    <Compile Include="Functional\Utils.fs" />
+    <Compile Include="Functional\Core\Option.fs" />
+    <Compile Include="Functional\Core\Result.fs" />
+    <Compile Include="Functional\Collections\SeqEx.fs" />
+    <Compile Include="Functional\Collections\ArrayEx.fs" />
+    <Compile Include="Functional\Collections\ListEx.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FSharp.Core" />
+  </ItemGroup>
+
+</Project>

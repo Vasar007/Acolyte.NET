@@ -4,8 +4,10 @@ updates:
   # Enable version updates for NuGet.
   - package-ecosystem: "nuget"
     directories:
-      - "/Acolyte.NET"
-      - "/Acolyte.Benchmarks"
+      - "/Sources"
+      - "/Sources/Analyzers"
+      - "/Sources/Benchmarks"
+      - "/Sources/Examples"
     # Check the nuget registry for updates: daily/weekly/monthly.
     schedule:
       interval: "monthly"

@@ -1,0 +1,10 @@
+<Project>
+
+  <!-- The package tests and the example use the same version of the package. -->
+  <Import Project="../../Examples/Directory.Build.props" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

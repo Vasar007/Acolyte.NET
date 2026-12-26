@@ -29,8 +29,8 @@ of a nonempty sequence of integers in one call.
 
 ## Guides
 
-- [Build and try the optional C# analyzers and editor fix locally](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.CSharp.Analyzers/README.md)
-- [Check F# projects at build time](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.FSharp.Analyzers/README.md)
+- [Build and try the optional C# analyzers and editor fix locally](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Analyzers/Acolyte.CSharp.Analyzers/README.md)
+- [Check F# projects at build time](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Analyzers/Acolyte.FSharp.Analyzers/README.md)
 - [Browse analyzer rules, examples and fixes](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md)
 - [Run the console example][example]
 - [Use C# argument guards][guards]
@@ -45,7 +45,7 @@ of a nonempty sequence of integers in one call.
 - [Trimmed and Native AOT applications][trimming]
 - [Upgrade to a new version][upgrade]
 - [Build and test the source][build]
-- [Share C# and F# build settings and check local NuGet packages](https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.Conventions/README.md)
+- [Share C# and F# build settings and check local NuGet packages](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Conventions/README.md)
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
 
@@ -66,8 +66,8 @@ of a nonempty sequence of integers in one call.
 [scan]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/codeql-analysis.yml?query=branch%3Amaster
 [cs]: https://www.nuget.org/packages/Acolyte.CSharp
 [fs]: https://www.nuget.org/packages/Acolyte.FSharp
-[minmax]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.NET/Libraries/Acolyte.CSharp/Linq/MinMax.cs
-[example]: https://github.com/Vasar007/Acolyte.NET/blob/master/Acolyte.Examples/README.md
+[minmax]: https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Libraries/Acolyte.CSharp/Linq/MinMax.cs
+[example]: https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Examples/README.md
 [guards]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Guards.md
 [random]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Random%20durations.md
 [sizes]: https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Acolyte.NET%20-%20Data%20sizes.md

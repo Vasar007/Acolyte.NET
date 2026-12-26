@@ -2,11 +2,11 @@
 
 Select an ID for an example, a correction and the configuration for that rule.
 The table shows the standalone package defaults. A project can enable more
-rules with [Acolyte.Conventions](../../Acolyte.Conventions/README.md).
+rules with [Acolyte.Conventions](../../Sources/Conventions/README.md).
 
 ## C# rules
 
-Install [Acolyte.CSharp.Analyzers](../../Acolyte.CSharp.Analyzers/README.md).
+Install [Acolyte.CSharp.Analyzers](../../Sources/Analyzers/Acolyte.CSharp.Analyzers/README.md).
 Info diagnostics appear as suggestions. To see a rule in build output,
 set its severity to `warning` in the project's `.editorconfig`.
 The testing rules recognize xUnit, NUnit and MSTest attributes.
@@ -32,7 +32,7 @@ The testing rules recognize xUnit, NUnit and MSTest attributes.
 
 ## F# rules
 
-Install [Acolyte.FSharp.Analyzers](../../Acolyte.FSharp.Analyzers/README.md).
+Install [Acolyte.FSharp.Analyzers](../../Sources/Analyzers/Acolyte.FSharp.Analyzers/README.md).
 The F# compiler service checks the project during the build.
 Each shared article includes a separate F# example and project setting.
 

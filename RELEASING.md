@@ -33,7 +33,7 @@ flowchart TD
 
 The build runs the C# and F# suites separately. Each Release job packs
 the libraries, compares their public API with the last release and runs the example and the
-[package tests](Acolyte.NET/Tests/Acolyte.PackageTests/README.md). If the example restores a different
+[package tests](Sources/Tests/Acolyte.PackageTests/README.md). If the example restores a different
 package, compare the local archive with the copy in the NuGet cache.
 The summary of the run shows the line coverage. A separate job runs each benchmark once to check its setup.
 
@@ -49,8 +49,8 @@ Keep the full Git history for local builds.
 The [local action][tools] pins [Vtilities][guide] to one commit for every job.
 Review changes to the pin in a pull request. Run the offline tests and compare the build artifacts before a pin update.
 
-[libraries]: Acolyte.NET/Libraries/Directory.Build.props
-[example-properties]: Acolyte.Examples/Directory.Build.props
+[libraries]: Sources/Libraries/Directory.Build.props
+[example-properties]: Sources/Examples/Directory.Build.props
 [runs]: https://github.com/Vasar007/Acolyte.NET/actions/workflows/build.yml
 [build]: .github/workflows/build.yml
 [scan]: .github/workflows/codeql-analysis.yml

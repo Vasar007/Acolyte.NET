@@ -7,6 +7,17 @@ so that MinVer can determine the package version.
 - [Try the packages](#try-the-packages)
 - [Contribute a change](#contribute-a-change)
 
+## Choose a solution
+
+| Open | Purpose |
+| --- | --- |
+| [Acolyte.NET](../Sources/Acolyte.NET.slnx) | Libraries and unit tests |
+| [Acolyte.Analyzers](../Sources/Analyzers/Acolyte.Analyzers.slnx) | Analyzers, fixes, conventions and analyzer tests |
+| [Acolyte.Examples](../Sources/Examples/Acolyte.Examples.slnx) | Console application that uses NuGet packages |
+
+Run [benchmarks](../Sources/Benchmarks/README.md) and [package tests](../Sources/Tests/Acolyte.PackageTests/README.md)
+separately. The package tests need the output of the library build.
+
 ## Run both test suites
 
 Run these commands from the repository root. The [build properties][properties]
@@ -16,12 +27,12 @@ To work offline, add `-p:EnablePackageValidation=false` to the restore, build an
 and `--no-restore` to both format commands.
 
 ```shell
-dotnet restore Acolyte.NET/Acolyte.NET.sln -p:NuGetAuditMode=all
-dotnet build Acolyte.NET/Acolyte.NET.sln -c Release --no-restore
-dotnet test Acolyte.NET/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c Release --no-build
-dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c Release --no-build
-dotnet format whitespace Acolyte.NET/Acolyte.NET.sln --verify-no-changes
-dotnet format style Acolyte.NET/Acolyte.NET.sln --severity warn --verify-no-changes
+dotnet restore Sources/Acolyte.NET.slnx -p:NuGetAuditMode=all
+dotnet build Sources/Acolyte.NET.slnx -c Release --no-restore
+dotnet test Sources/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c Release --no-build
+dotnet test Sources/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c Release --no-build
+dotnet format whitespace Sources/Acolyte.NET.slnx --verify-no-changes
+dotnet format style Sources/Acolyte.NET.slnx --severity warn --verify-no-changes
 ```
 
 Run the [C# tests][cs] and [F# tests][fs] separately because a solution run
@@ -30,7 +41,7 @@ and both test commands with `Debug` in place of `Release`.
 
 ## Try the packages
 
-Follow the [console example](../Acolyte.Examples/README.md) to pack the
+Follow the [console example](../Sources/Examples/README.md) to pack the
 libraries and run a client against them.
 
 ## Contribute a change
@@ -40,6 +51,6 @@ Start a branch from `master` and open a pull request to
 how to download packages from a build, publish a version and recover
 from a partial upload.
 
-[properties]: ../Acolyte.NET/Directory.Build.props
-[cs]: ../Acolyte.NET/Tests/Acolyte.CSharp.Tests
-[fs]: ../Acolyte.NET/Tests/Acolyte.FSharp.Tests
+[properties]: ../Sources/Directory.Build.props
+[cs]: ../Sources/Tests/Acolyte.CSharp.Tests
+[fs]: ../Sources/Tests/Acolyte.FSharp.Tests

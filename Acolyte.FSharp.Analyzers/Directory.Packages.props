@@ -1,6 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
-  <Import Project="../Acolyte.NET/Directory.Packages.props" />
-</Project>
