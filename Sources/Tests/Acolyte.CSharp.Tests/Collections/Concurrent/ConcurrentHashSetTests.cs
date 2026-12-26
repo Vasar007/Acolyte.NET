@@ -11,7 +11,7 @@ namespace Acolyte.Tests.Collections.Concurrent;
 
 public sealed class ConcurrentHashSetTests
 {
-    private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(10);
 
     private static readonly Dictionary<string, Action<ISet<int>, IEnumerable<int>>> Changes = new()
     {
@@ -221,15 +221,20 @@ public sealed class ConcurrentHashSetTests
         var empty = new ConcurrentHashSet<int>();
         var loading = new ConcurrentHashSet<int>();
         bool isFinished = false;
+        bool? hasExpectedResults = null;
+        void RunOperations()
+        {
+            empty.ExceptWith(loading);
+            empty.IntersectWith(loading);
+            hasExpectedResults = !empty.Overlaps(loading) && !empty.IsProperSupersetOf(loading) && empty.IsSubsetOf(loading);
+        }
+
         IEnumerable<int> GetItems()
         {
-            var operations = Task.Run(() =>
-            {
-                empty.ExceptWith(loading);
-                empty.IntersectWith(loading);
-                return empty.Overlaps(loading) || empty.IsProperSupersetOf(loading) || !empty.IsSubsetOf(loading);
-            });
-            isFinished = operations.Wait(ReadLimit) && !operations.Result;
+            // A busy thread pool can delay a task for seconds, so the operations need their own thread.
+            var worker = new Thread(RunOperations) { IsBackground = true };
+            worker.Start();
+            isFinished = worker.Join(ReadLimit);
             yield return 1;
         }
 
@@ -237,7 +242,8 @@ public sealed class ConcurrentHashSetTests
         loading.AddRange(GetItems());
 
         // Assert.
-        Assert.True(isFinished);
+        Assert.True(isFinished, $"The operations did not finish within {ReadLimit}.");
+        Assert.True(hasExpectedResults);
     }
 
     [Fact]
