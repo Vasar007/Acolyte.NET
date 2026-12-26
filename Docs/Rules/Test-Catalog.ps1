@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $root = "$PSScriptRoot/../.."
 $catalog = Get-Content "$PSScriptRoot/README.md" -Raw
-$releases = Get-Content "$root/Acolyte.CSharp.Analyzers/Acolyte.CSharp.Analyzers/AnalyzerReleases.*.md"
+$releases = Get-Content "$root/Sources/Analyzers/Acolyte.CSharp.Analyzers/AnalyzerReleases.*.md"
 $rules = @($releases | Where-Object { $_ -match '^ACO\d{4} ' })
 $ids = @($rules | ForEach-Object { $_.Split(' ')[0] })
 $articles = @(Get-ChildItem "$PSScriptRoot/ACO*.md" | ForEach-Object BaseName)
@@ -28,7 +28,7 @@ foreach ($rule in $rules) {
     }
 }
 
-$targets = Get-Content "$root/Acolyte.FSharp.Analyzers/build/Acolyte.FSharp.Analyzers.targets" -Raw
+$targets = Get-Content "$root/Sources/Analyzers/Acolyte.FSharp.Analyzers/build/Acolyte.FSharp.Analyzers.targets" -Raw
 $shared = [regex]::Matches($targets, 'AcolyteSeverity(ACO\d{4})')
 if (!$shared.Count) { throw 'No F# rules found.' }
 foreach ($match in $shared) {

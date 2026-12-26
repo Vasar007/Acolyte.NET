@@ -251,4 +251,4 @@ Version 3 requires .NET 10. For .NET Standard, keep the 2.x packages.
 [releases]: https://github.com/Vasar007/Acolyte.NET/releases
 [disposal]: Acolyte.NET%20-%20Disposal.md
 [names]: Acolyte.NET%20-%20Guards.md#report-an-argument-name
-[types]: ../Acolyte.NET/Libraries/Acolyte.CSharp/Assertions/Extensions/TypeThrowExtensions.cs
+[types]: ../Sources/Libraries/Acolyte.CSharp/Assertions/Extensions/TypeThrowExtensions.cs

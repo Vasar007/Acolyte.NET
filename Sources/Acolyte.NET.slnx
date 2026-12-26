@@ -1,0 +1,24 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Libraries/">
+    <Project Path="Libraries/Acolyte.CSharp/Acolyte.CSharp.csproj" />
+    <Project Path="Libraries/Acolyte.FSharp/Acolyte.FSharp.fsproj" />
+    <Project Path="Libraries/Acolyte.NET/Acolyte.NET.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="NuGet.Config" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj" />
+    <Project Path="Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj" />
+    <Project Path="Tests/Acolyte.Tests.Common/Acolyte.Tests.Common.csproj" />
+    <Project Path="Tests/Acolyte.Tests.Generators/Acolyte.Tests.Generators.csproj" />
+  </Folder>
+</Solution>

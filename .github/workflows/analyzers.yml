@@ -25,12 +25,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
+      - name: Build the development tools
+        run: dotnet build Sources/Analyzers/Acolyte.Analyzers.slnx -c ${{ matrix.configuration }} -warnaserror
       - name: Test rules, editor changes and package consumers
         shell: pwsh
-        run: ./Acolyte.CSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
+        run: ./Sources/Analyzers/Acolyte.CSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
       - name: Test F# package consumers
         shell: pwsh
-        run: ./Acolyte.FSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
+        run: ./Sources/Analyzers/Acolyte.FSharp.Analyzers/Test-Package.ps1 -Configuration ${{ matrix.configuration }}
       - name: Check rule articles and links
         shell: pwsh
         run: ./Docs/Rules/Test-Catalog.ps1

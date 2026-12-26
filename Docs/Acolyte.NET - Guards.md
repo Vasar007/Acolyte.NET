@@ -53,5 +53,5 @@ For an empty GUID, supply a message with
 with `id.ThrowIfEmpty(() => new InvalidOperationException())`.
 See [type guards and enum validation][upgrade] for version 4 changes.
 
-[extensions]: ../Acolyte.NET/Libraries/Acolyte.CSharp/Assertions/Extensions
+[extensions]: ../Sources/Libraries/Acolyte.CSharp/Assertions/Extensions
 [upgrade]: Acolyte.NET%20-%20Upgrading.md#upgrade-to-version-4

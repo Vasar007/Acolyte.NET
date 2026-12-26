@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Acolyte.Examples.ConsoleApp/Acolyte.Examples.ConsoleApp.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="../.editorconfig" />
+    <File Path="NuGet.Config" />
+    <File Path="Directory.Build.props" />
+  </Folder>
+</Solution>

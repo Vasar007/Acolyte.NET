@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <PackageId>Acolyte.CSharp.Analyzers.Diagnostics</PackageId>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Compile the policy here so the Roslyn host only needs the diagnostic assembly. -->
+    <Compile Include="../Acolyte.Common.Analyzers/RulePolicy.cs" Link="RulePolicy.cs" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

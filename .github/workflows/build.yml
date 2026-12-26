@@ -36,14 +36,21 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
+      - name: Check solution format and project locations
+        if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Debug'
+        run: |
+          $paths = git ls-files -- ':(icase)*.sln' ':(icase)*.slnx' ':(icase)*.csproj' ':(icase)*.fsproj'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $invalid = $paths | Where-Object { $_ -like '*.sln' -or $_ -cnotlike 'Sources/*' }
+          if ($invalid) { throw "Use SLNX solutions and keep .NET projects under Sources. Check $invalid" }
       - name: Restore and audit dependencies
-        run: dotnet restore Acolyte.NET/Acolyte.NET.sln -p:NuGetAuditMode=all -warnaserror
+        run: dotnet restore Sources/Acolyte.NET.slnx -p:NuGetAuditMode=all -warnaserror
       - name: Build
-        run: dotnet build Acolyte.NET/Acolyte.NET.sln -c $env:CONFIGURATION --no-restore -warnaserror
+        run: dotnet build Sources/Acolyte.NET.slnx -c $env:CONFIGURATION --no-restore -warnaserror
       - name: Test C#
-        run: dotnet test Acolyte.NET/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c $env:CONFIGURATION --no-build ${{ env.COVERAGE }}
+        run: dotnet test Sources/Tests/Acolyte.CSharp.Tests/Acolyte.CSharp.Tests.csproj -c $env:CONFIGURATION --no-build ${{ env.COVERAGE }}
       - name: Test F#
-        run: dotnet test Acolyte.NET/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c $env:CONFIGURATION --no-build ${{ env.COVERAGE }}
+        run: dotnet test Sources/Tests/Acolyte.FSharp.Tests/Acolyte.FSharp.Tests.fsproj -c $env:CONFIGURATION --no-build ${{ env.COVERAGE }}
       - name: Summarize the line coverage
         if: env.COVERAGE != ''
         shell: bash
@@ -72,24 +79,24 @@ jobs:
           PY
       - name: Check whitespace
         if: matrix.os == 'windows-latest' && matrix.configuration == 'Release'
-        run: dotnet format whitespace Acolyte.NET/Acolyte.NET.sln --no-restore --verify-no-changes
+        run: dotnet format whitespace Sources/Acolyte.NET.slnx --no-restore --verify-no-changes
       - name: Check style
         if: matrix.os == 'windows-latest' && matrix.configuration == 'Release'
-        run: dotnet format style Acolyte.NET/Acolyte.NET.sln --no-restore --severity warn --verify-no-changes
+        run: dotnet format style Sources/Acolyte.NET.slnx --no-restore --severity warn --verify-no-changes
       - name: Build the benchmarks
         if: matrix.os == 'ubuntu-latest' && matrix.configuration == 'Release'
-        run: dotnet build Acolyte.Benchmarks -c Release -p:NuGetAuditMode=all -warnaserror
+        run: dotnet build Sources/Benchmarks -c Release -p:NuGetAuditMode=all -warnaserror
       - name: Pack and compare the public API with the last release
         if: matrix.configuration == 'Release'
-        run: dotnet pack Acolyte.NET/Acolyte.NET.sln -c Release --no-build -o artifacts -warnaserror
+        run: dotnet pack Sources/Acolyte.NET.slnx -c Release --no-build -o artifacts -warnaserror
       - name: Run the example and the package tests with the local packages
         if: matrix.configuration == 'Release'
         run: |
           $package = Get-Item artifacts/Acolyte.NET.*.nupkg
           $version = $package.BaseName.Substring('Acolyte.NET.'.Length)
           $env:NUGET_PACKAGES = Join-Path $env:RUNNER_TEMP 'example-packages'
-          $example = 'Acolyte.Examples/Applications/Acolyte.Examples.ConsoleApp'
-          dotnet build $example -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts" -warnaserror
+          $example = 'Sources/Examples/Acolyte.Examples.ConsoleApp'
+          dotnet build Sources/Examples/Acolyte.Examples.slnx -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts" -warnaserror
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($id in 'Acolyte.CSharp', 'Acolyte.FSharp', 'Acolyte.NET') {
             $local = Get-FileHash "artifacts/$id.$version.nupkg"
@@ -101,12 +108,12 @@ jobs:
           '' | dotnet run --project $example -c Release --no-build
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($test in 'CSharp', 'FSharp') {
-            dotnet run --project "Acolyte.NET/Tests/Acolyte.PackageTests/$test" -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+            dotnet run --project "Sources/Tests/Acolyte.PackageTests/$test" -c Release "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           if ($IsLinux) {
             # FSharp.Core gives trim warnings of its own.
-            dotnet publish Acolyte.NET/Tests/Acolyte.PackageTests/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
+            dotnet publish Sources/Tests/Acolyte.PackageTests/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             ./trimmed/Acolyte.PackageTests.CSharp
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -159,4 +166,4 @@ jobs:
         with:
           dotnet-version: 10.0.x
       # The setups check the results. This run measures nothing.
-      - run: dotnet run --project Acolyte.Benchmarks -c Release -- --filter "*" --job Dry
+      - run: dotnet run --project Sources/Benchmarks -c Release -- --filter "*" --job Dry
