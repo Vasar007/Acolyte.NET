@@ -108,7 +108,8 @@ try {
         "build/$id.targets", 'build/Acolyte.globalconfig', 'build/Acolyte.Tests.globalconfig',
         'build/Acolyte.CSharp.Analyzers.globalconfig', 'build/Acolyte.TestAnalyzers.globalconfig',
         'build/Acolyte.PackageValidation.targets', 'build/Acolyte.FSharp.targets', 'build/Acolyte.CSharp.targets',
-        'buildMultiTargeting/Acolyte.Conventions.targets', 'build/Acolyte.Audit.globalconfig', 'PackageValidation.md')
+        'buildMultiTargeting/Acolyte.Conventions.targets', 'build/Acolyte.Audit.globalconfig', 'PackageValidation.md',
+        'tools/global.json')
     if (Compare-Object $assets $expected -CaseSensitive) { throw "Unexpected package contents. $assets" }
 
     $language = '<AcolyteCSharpLangVersion>12.0</AcolyteCSharpLangVersion><AcolyteNullable>enable</AcolyteNullable>'
@@ -116,6 +117,11 @@ try {
         AcolyteProfile = 'Library'; AnalysisMode = 'Recommended'; AnalysisModeReliability = 'All'; EnablePackageValidation = 'true'
         Nullable = 'enable'; LangVersion = '12.0'; EnforceCodeStyleInBuild = 'true'; Deterministic = 'true'
     }
+    $template = "$root/cache/$($id.ToLowerInvariant())/$($version.ToLowerInvariant())/tools/global.json"
+    if ((Get-FileHash $template).Hash -ne (Get-FileHash "$PSScriptRoot/../../global.json").Hash) {
+        throw 'The SDK template differs from the repository settings.'
+    }
+    if (Test-Path "$root/Library/global.json") { throw 'The package wrote SDK settings into the consumer.' }
     Test-Consumer LocalStyle -Style 'csharp_style_namespace_declarations = block_scoped' -AwaitWarning -Expected @{ Nullable = '' }
     $overrides = '<Nullable>disable</Nullable><LangVersion>11.0</LangVersion>' +
         '<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild><Deterministic>false</Deterministic>'

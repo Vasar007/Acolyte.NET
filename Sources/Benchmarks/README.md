@@ -1,6 +1,6 @@
 # Acolyte.NET benchmarks
 
-Run from the repository root with the .NET 10 SDK. This project has no package output.
+Run from the repository root with .NET SDK 10.0.405 or a later stable .NET 10 SDK. This project has no package output.
 Folders and namespaces follow the test areas. The `Helpers` folder holds shared inputs.
 Use a filter such as `"*Benchmarks.Basic.Randomness.*"` for one area.
 

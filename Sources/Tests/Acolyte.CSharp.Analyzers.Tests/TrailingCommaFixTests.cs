@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -17,6 +17,18 @@ public sealed class TrailingCommaFixTests
 {
     public TrailingCommaFixTests()
     {
+    }
+
+    [Fact]
+    public void CodeFix_TargetsTheSameRoslynVersionAsTheAnalyzer()
+    {
+        // A newer test host can load a fix that the consumer's compiler tools cannot load.
+        var analyzerReferences = typeof(StyleAnalyzer).Assembly.GetReferencedAssemblies();
+        var fixReferences = typeof(TrailingCommaFix).Assembly.GetReferencedAssemblies();
+        var compiler = Assert.Single(analyzerReferences, reference => reference.Name == "Microsoft.CodeAnalysis");
+        var workspace = Assert.Single(fixReferences, reference => reference.Name == "Microsoft.CodeAnalysis.Workspaces");
+
+        Assert.Equal(compiler.Version, workspace.Version);
     }
 
     [Theory]

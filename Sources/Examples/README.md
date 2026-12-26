@@ -1,7 +1,7 @@
 # Run the console example
 
 The example filters strings, finds the distance between two values and collects errors from several tasks.
-The example consumes a NuGet package. To try the current source before release, use the .NET 10 SDK and PowerShell from the repository root.
+The example consumes a NuGet package. To try the current source before release, use .NET SDK 10.0.405 or a later stable .NET 10 SDK and PowerShell from the repository root.
 Use an empty output folder so that the version comes from one local build.
 
 ```powershell

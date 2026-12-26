@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <PackageReference Include="MinVer" PrivateAssets="all" />
+    <!-- A repository can copy this template before restore. NuGet cannot select the SDK. -->
+    <None Include="../../global.json" Pack="true" PackagePath="tools/" />
     <None Include="../../LICENSE;../../Media/AcolyteIcon.png;README.md;PackageValidation.md" Pack="true" PackagePath="" />
     <None Include="build/Acolyte.Conventions.targets" Pack="true" PackagePath="buildMultiTargeting/" />
     <None Include="build/*" Pack="true" PackagePath="build/" />
