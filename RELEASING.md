@@ -71,9 +71,9 @@ Review changes to the pin in a pull request. Run the offline tests and compare t
 [release]: .github/workflows/release.yml
 [packages]: .github/nuget-packages.json
 [tools]: .github/actions/nuget-tools/action.yml
-[guide]: https://github.com/Vasar007/Vtilities/blob/5c30855ee356c396ad7c3c7fe3a4700edc39023f/Docs/Vtilities%20-%20NuGet.md
-[inspect]: https://github.com/Vasar007/Vtilities/blob/5c30855ee356c396ad7c3c7fe3a4700edc39023f/Sources/NuGet/release.py
-[symbols]: https://github.com/Vasar007/Vtilities/blob/5c30855ee356c396ad7c3c7fe3a4700edc39023f/Sources/NuGet/VerifySymbols.cs
+[guide]: https://github.com/Vasar007/Vtilities/blob/feed7a65d7922a4bf30b018eac2dedd6199d32a8/Docs/Vtilities%20-%20NuGet.md
+[inspect]: https://github.com/Vasar007/Vtilities/blob/feed7a65d7922a4bf30b018eac2dedd6199d32a8/Sources/NuGet/release.py
+[symbols]: https://github.com/Vasar007/Vtilities/blob/feed7a65d7922a4bf30b018eac2dedd6199d32a8/Sources/NuGet/VerifySymbols.cs
 
 ## Debug a package
 
@@ -163,7 +163,7 @@ If the last job cannot create a GitHub release, rerun only that job. It skips th
 ## Recover a failed upload
 
 The workflow sends each package after its dependencies and all packages before symbols.
-NuGet can accept an upload before the index returns it. The tool waits up to 15 minutes per group.
+NuGet can accept an upload before the index returns it. The tool waits up to 30 minutes per group.
 Each attempt that reaches the upload step saves its history in a `nuget-publish-N` artifact.
 
 1. If publication fails, keep the original packages and journals. Wait for indexing.
