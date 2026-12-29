@@ -47,8 +47,9 @@ Write the calls in the client and return a nonzero exit code on failure. Run
 `dotnet pack` on the producer. Each client restores into a fresh folder using its
 configured sources and the pack output directory. With package source mapping,
 allow the local feed to supply the package. The check compares the restored archive
-with the pack output before it builds and runs the client. A mismatch, a build
-error or a nonzero exit code fails the pack command.
+with the pack output before it builds and runs the client. The client starts in
+its project folder, so a `global.json` there must allow the SDK of the build.
+A mismatch, a build error or a nonzero exit code fails the pack command.
 
 Set `AcolytePackageConsumersEnabled=false` to skip the clients. Set
 `EnablePackageValidation=false` to skip SDK checks. These switches work independently.
