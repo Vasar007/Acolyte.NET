@@ -32,7 +32,10 @@ public sealed class DiagnosticCatalogTests
         var rows = new[] { "Shipped", "Unshipped" }
             .SelectMany(name => File.ReadLines(Path.Combine(AppContext.BaseDirectory, $"AnalyzerReleases.{name}.md")))
             .Where(line => line.StartsWith("ACO", StringComparison.Ordinal))
-            .Select(line => string.Join('|', line.Split('|').Take(3).Select(cell => cell.Trim())));
+            .Select(line => string.Join('|', line.Split('|').Take(3).Select(cell => cell.Trim())))
+            // A later release can change the category or the severity of a rule.
+            .GroupBy(row => row.Split('|')[0])
+            .Select(changes => changes.Last());
 
         var rules = CreateAnalyzers().SelectMany(analyzer => analyzer.SupportedDiagnostics)
             .Select(rule => $"{rule.Id}|{rule.Category}|{(rule.IsEnabledByDefault ? rule.DefaultSeverity.ToString() : "Disabled")}");
