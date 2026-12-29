@@ -5,13 +5,16 @@ $ErrorActionPreference = 'Stop'
 $root = [IO.Directory]::CreateTempSubdirectory('Acolyte FSharp ').FullName
 $project = "$root/Example.fsproj"
 
-function Test-Build([string[]] $Options, [string] $Expected, [switch] $ShouldFail) {
+function Test-Build([string[]] $Options, [string] $Expected, [switch] $ShouldFail, [string[]] $Messages) {
     $PSNativeCommandUseErrorActionPreference = $false
     $log = dotnet msbuild $project "-p:Configuration=$Configuration" -t:Build -clp:NoSummary @Options 2>&1 | Out-String
     $ids = ([regex]::Matches($log, '(?:warning|error) (ACO\d{4}):') |
         ForEach-Object { $_.Groups[1].Value } | Sort-Object) -join ','
     if (($LASTEXITCODE -ne 0) -ne $ShouldFail.IsPresent -or $ids -ne $Expected) {
         throw "Expected $Expected, got $ids. $log"
+    }
+    foreach ($message in $Messages) {
+        if ([regex]::Matches($log, [regex]::Escape($message)).Count -ne 1) { throw "Expected '$message' once in $log" }
     }
 }
 
@@ -27,6 +30,8 @@ try {
     <RestorePackagesPath>$root/cache</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Contract.fsi" Condition="Exists('Contract.fsi')" />
+    <Compile Include="Contract.fs" Condition="Exists('Contract.fs')" />
     <Compile Include="Example.fs" />
     <PackageReference Include="Acolyte.FSharp.Analyzers" Version="[$version]" PrivateAssets="all" />
   </ItemGroup>
@@ -95,6 +100,34 @@ let lines = """
 """
 '@
     Test-Build @('-p:TreatWarningsAsErrors=true') ''
+    # A signature decides which links callers can see. Both files can contain long comments.
+    $comment = "// first`n// second`n// third`n// fourth"
+    Set-Content "$root/Contract.fsi" @"
+module Contract
+$comment
+type Page = { HomeUrl : string }
+[<AbstractClass>]
+type Source =
+    new : unit -> Source
+    abstract ItemUrl : string
+"@
+    Set-Content "$root/Contract.fs" @"
+module Contract
+$comment
+type Page = { HomeUrl : string }
+type Hidden = { InnerUrl : string }
+[<AbstractClass>]
+type Source() =
+    abstract ItemUrl : string
+    member _.HiddenUrl = { InnerUrl = "example" }.InnerUrl
+"@
+    Test-Build @() 'ACO1004,ACO1004,ACO2005,ACO2005' -Messages 'Contract.fsi(5,1): warning ACO1004',
+        'Contract.fs(5,1): warning ACO1004', "Contract.fsi(6,15): warning ACO2005: Consider using Uri for 'HomeUrl'",
+        "Contract.fsi(10,14): warning ACO2005: Consider using Uri for 'ItemUrl'"
+    Remove-Item "$root/Contract.fsi"
+    Test-Build @() 'ACO1004,ACO2005,ACO2005,ACO2005,ACO2005' -Messages "for 'HomeUrl'", "for 'ItemUrl'",
+        "for 'InnerUrl'", "for 'HiddenUrl'"
+    Remove-Item "$root/Contract.fs"
     dotnet pack $project -c $Configuration -o "$root/feed" --no-restore
     $package = [IO.Compression.ZipFile]::OpenRead((Get-Item "$root/feed/Example.*.nupkg").FullName)
     try {

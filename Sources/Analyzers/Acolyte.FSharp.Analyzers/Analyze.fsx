@@ -98,17 +98,23 @@ let isSimpleGetter (value: FSharpMemberOrFunctionOrValue) =
          let actual = parameter.Type.StripAbbreviations()
          actual.HasTypeDefinition && actual.TypeDefinition.TryFullName = Some "Microsoft.FSharp.Core.Unit"))
 
-let rec checkDeclaration declaration =
-    match declaration with
-    | FSharpImplementationFileDeclaration.Entity(entity, declarations) ->
-        if entity.IsFSharpRecord && entity.Accessibility.IsPublic then
+// The assembly signature leaves out everything that a signature file hides.
+let rec checkExported (entity: FSharpEntity) =
+    if entity.Accessibility.IsPublic then
+        if entity.IsFSharpRecord then
             for field in entity.FSharpFields do
                 if field.Accessibility.IsPublic then
                     checkLink field.Name field.FieldType field.DeclarationLocation
+        for value in entity.MembersFunctionsAndValues do
+            if isSimpleGetter value then
+                checkLink value.DisplayName value.ReturnParameter.Type value.DeclarationLocation
+        for nested in entity.NestedEntities do checkExported nested
+
+let rec checkDeclaration declaration =
+    match declaration with
+    | FSharpImplementationFileDeclaration.Entity(_, declarations) ->
         for nested in declarations do checkDeclaration nested
     | FSharpImplementationFileDeclaration.MemberOrFunctionOrValue(value, args, body) when not value.IsCompilerGenerated ->
-        if isSimpleGetter value then
-            checkLink value.DisplayName value.ReturnParameter.Type value.DeclarationLocation
         let inTest =
             value.Attributes
             |> Seq.exists (fun attribute -> attribute.AttributeType.TryFullName |> Option.exists RulePolicy.IsTestAttribute)
@@ -118,29 +124,37 @@ let rec checkDeclaration declaration =
     | FSharpImplementationFileDeclaration.InitAction body -> checkExpression false body
     | _ -> ()
 
+let parsing, _ = checker.GetParsingOptionsFromProjectOptions options
+
 let checkComments path =
     let source = SourceText.ofString (File.ReadAllText path)
-    let parsing, _ = checker.GetParsingOptionsFromProjectOptions options
     let tree = checker.ParseFile(path, source, parsing) |> Async.RunSynchronously
-    match tree.ParseTree with
-    | ParsedInput.ImplFile file ->
-        let mutable previous = -1
-        let mutable count = 0
-        for comment in file.Trivia.CodeComments do
-            match comment with
-            | CommentTrivia.LineComment location ->
-                let line = source.GetLineString(location.StartLine - 1).TrimStart()
-                if line.StartsWith("//", StringComparison.Ordinal) && not (line.StartsWith("///", StringComparison.Ordinal)) then
-                    count <- if location.StartLine = previous + 1 then count + 1 else 1
-                    previous <- location.StartLine
-                    if RulePolicy.IsLongComment count && not (RulePolicy.IsLongComment(count - 1)) then
-                        report DiagnosticIds.LongComment location Messages.longComment
-            | _ -> ()
-    | _ -> ()
+    let comments =
+        match tree.ParseTree with
+        | ParsedInput.ImplFile file -> file.Trivia.CodeComments
+        | ParsedInput.SigFile file -> file.Trivia.CodeComments
+    let mutable previous = -1
+    let mutable count = 0
+    for comment in comments do
+        match comment with
+        | CommentTrivia.LineComment location ->
+            let line = source.GetLineString(location.StartLine - 1).TrimStart()
+            if line.StartsWith("//", StringComparison.Ordinal) && not (line.StartsWith("///", StringComparison.Ordinal)) then
+                count <- if location.StartLine = previous + 1 then count + 1 else 1
+                previous <- location.StartLine
+                if RulePolicy.IsLongComment count && not (RulePolicy.IsLongComment(count - 1)) then
+                    report DiagnosticIds.LongComment location Messages.longComment
+        | _ -> ()
+
+let isGenerated (path: string) =
+    path.EndsWith(".AssemblyInfo.fs", StringComparison.OrdinalIgnoreCase) ||
+    path.EndsWith(".AssemblyAttributes.fs", StringComparison.OrdinalIgnoreCase)
 
 checkFriends ()
+for entity in project.AssemblySignature.Entities do checkExported entity
 for file in project.AssemblyContents.ImplementationFiles do
-    if not (file.FileName.EndsWith(".AssemblyInfo.fs", StringComparison.OrdinalIgnoreCase) ||
-            file.FileName.EndsWith(".AssemblyAttributes.fs", StringComparison.OrdinalIgnoreCase)) then
+    if not (isGenerated file.FileName) then
         for declaration in file.Declarations do checkDeclaration declaration
-        if severity DiagnosticIds.LongComment <> "none" then checkComments file.FileName
+if severity DiagnosticIds.LongComment <> "none" then
+    for path in parsing.SourceFiles do
+        if not (isGenerated path) then checkComments path
