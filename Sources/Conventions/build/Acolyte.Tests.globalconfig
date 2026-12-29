@@ -1,8 +1,12 @@
 is_global = true
-global_level = -99
+# The SDK uses -99 for each category. An equal level would unset a shared key.
+global_level = -98
 
 # Test names separate the operation, the condition and the result.
 dotnet_diagnostic.CA1707.severity = none
+
+# Test frameworks need public test classes.
+dotnet_diagnostic.CA1515.severity = none
 
 dotnet_style_predefined_type_for_locals_parameters_members = false
 dotnet_style_predefined_type_for_member_access = false
