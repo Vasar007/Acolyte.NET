@@ -18,6 +18,7 @@ public sealed class DiagnosticCatalogTests
             new StyleAnalyzer(),
             new TestAccessAnalyzer(),
             new DesignAnalyzer(),
+            new ModelAnalyzer(),
             new EnvironmentAnalyzer(),
             new TestConventionAnalyzer(),
             new TestStructureAnalyzer(),

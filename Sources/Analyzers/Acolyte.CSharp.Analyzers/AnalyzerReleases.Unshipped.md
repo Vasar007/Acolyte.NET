@@ -14,6 +14,8 @@ ACO2005 | Design | Disabled | Link properties
 ACO2006 | Design | Disabled | Wall clock
 ACO2007 | Design | Disabled | Tuple return types
 ACO2008 | Design | Disabled | Console input
+ACO2009 | Design | Disabled | Review sensitive strings in record output
+ACO2010 | Design | Disabled | Review required values in input models
 ACO3001 | Testing | Disabled | Explicit constructor
 ACO3002 | Testing | Disabled | Variable names
 ACO3003 | Testing | Disabled | Tuple arguments

@@ -27,3 +27,5 @@ dotnet_diagnostic.ACO2005.severity = warning
 dotnet_diagnostic.ACO2006.severity = warning
 dotnet_diagnostic.ACO2007.severity = warning
 dotnet_diagnostic.ACO2008.severity = warning
+dotnet_diagnostic.ACO2009.severity = warning
+dotnet_diagnostic.ACO2010.severity = warning

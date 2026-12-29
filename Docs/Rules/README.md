@@ -27,6 +27,8 @@ The testing rules recognize xUnit, NUnit and MSTest attributes.
 | [ACO2006](CSharp/ACO2006.md) | C# | Design | Info | No | No | Read UTC time through a time provider. |
 | [ACO2007](CSharp/ACO2007.md) | C# | Design | Info | No | No | Replace public tuple results with named types. |
 | [ACO2008](CSharp/ACO2008.md) | C# | Design | Info | No | No | Guard interactive console reads. |
+| [ACO2009](CSharp/ACO2009.md) | C# | Design | Info | No | No | Review sensitive strings in record output. |
+| [ACO2010](CSharp/ACO2010.md) | C# | Design | Info | No | No | Review required values in input models. |
 | [ACO3001](CSharp/ACO3001.md) | C# | Testing | Info | No | No | Make fixture construction explicit. |
 | [ACO3002](CSharp/ACO3002.md) | C# | Testing | Info | No | No | Replace sut with a name that describes the object. |
 | [ACO3003](CSharp/ACO3003.md) | C# | Testing | Info | No | No | Replace tuple parameters in tests. |

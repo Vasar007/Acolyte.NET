@@ -23,6 +23,8 @@ static class DiagnosticIds
     public const string UseTimeProvider = "ACO2006";
     public const string TupleReturn = "ACO2007";
     public const string RedirectedInput = "ACO2008";
+    public const string RecordOutput = "ACO2009";
+    public const string RequiredValue = "ACO2010";
 
     public const string TestConstructor = "ACO3001";
     public const string TestVariable = "ACO3002";
