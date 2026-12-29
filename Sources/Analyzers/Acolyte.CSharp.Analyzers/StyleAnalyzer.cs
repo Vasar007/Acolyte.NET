@@ -80,7 +80,7 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
         void ReportBlock()
         {
             var block = TextSpan.FromBounds(start, end);
-            if (RulePolicy.IsLongComment(count) && (end > code || !RulePolicy.IsLicenseText(text.ToString(block))))
+            if (RulePolicy.IsLongComment(count) && (end > code || !text.ToString(block).Split('\n').Any(RulePolicy.IsLicenseLine)))
             {
                 var location = Location.Create(context.Tree, block);
                 context.ReportDiagnostic(Diagnostic.Create(Rule.LongComment, location, count));

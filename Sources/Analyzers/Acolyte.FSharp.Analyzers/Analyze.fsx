@@ -129,10 +129,11 @@ let parsing, _ = checker.GetParsingOptionsFromProjectOptions options
 let checkComments path =
     let source = SourceText.ofString (File.ReadAllText path)
     let tree = checker.ParseFile(path, source, parsing) |> Async.RunSynchronously
-    let comments =
+    let comments, code =
         match tree.ParseTree with
-        | ParsedInput.ImplFile file -> file.Trivia.CodeComments
-        | ParsedInput.SigFile file -> file.Trivia.CodeComments
+        | ParsedInput.ImplFile file -> file.Trivia.CodeComments, file.Contents |> List.map (fun part -> part.Range)
+        | ParsedInput.SigFile file -> file.Trivia.CodeComments, file.Contents |> List.map (fun part -> part.Range)
+    let isBeforeCode line = code |> List.forall (fun part -> line < part.StartLine)
     let line number = source.GetLineString(number - 1).Trim()
     let blocks = ResizeArray<ResizeArray<range>>()
     for comment in comments do
@@ -145,14 +146,11 @@ let checkComments path =
                 blocks[blocks.Count - 1].Add location
         | _ -> ()
 
-    let isBeforeCode (block: ResizeArray<range>) =
-        seq { 1 .. block[0].StartLine - 1 }
-        |> Seq.map line
-        |> Seq.forall (fun text -> text = "" || text.StartsWith("//", StringComparison.Ordinal))
-    let isLicense (block: ResizeArray<range>) =
-        block |> Seq.exists (fun location -> RulePolicy.IsLicenseText(line location.StartLine)) && isBeforeCode block
     for block in blocks do
-        if RulePolicy.IsLongComment block.Count && not (isLicense block) then
+        let isLicense =
+            isBeforeCode block[0].StartLine &&
+            block |> Seq.exists (fun location -> RulePolicy.IsLicenseLine(line location.StartLine))
+        if RulePolicy.IsLongComment block.Count && not isLicense then
             let first = Seq.initInfinite id |> Seq.find (fun index -> RulePolicy.IsLongComment(index + 1))
             report DiagnosticIds.LongComment block[first] Messages.longComment
 

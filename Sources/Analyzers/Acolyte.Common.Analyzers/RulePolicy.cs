@@ -39,12 +39,16 @@ static class RulePolicy
     }
 
     /// <summary>
-    /// Recognizes legal text that the author of a file cannot shorten.
+    /// Recognizes a comment line of a license header, which the author of a file cannot shorten.
     /// </summary>
-    public static bool IsLicenseText(string comment)
+    public static bool IsLicenseLine(string line)
     {
-        return comment.IndexOf("copyright", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            comment.IndexOf("license", StringComparison.OrdinalIgnoreCase) >= 0;
+        string text = line.TrimStart('/', ' ', '\t');
+        return text.StartsWith("Copyright", StringComparison.OrdinalIgnoreCase) ||
+            text.StartsWith("(c)", StringComparison.OrdinalIgnoreCase) ||
+            text.StartsWith("SPDX-License-Identifier", StringComparison.OrdinalIgnoreCase) ||
+            text.IndexOf("licensed under", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            text.IndexOf("licensed to", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     public static bool IsLinkName(string name)
