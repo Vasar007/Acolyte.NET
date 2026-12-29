@@ -10,10 +10,15 @@
       <_AcolyteScript>$(MSBuildThisFileDirectory)../tools/Analyze.fsx</_AcolyteScript>
       <_AcolyteSeverity Condition="'$(TreatWarningsAsErrors)' == 'true'">error</_AcolyteSeverity>
       <_AcolyteSeverity Condition="'$(_AcolyteSeverity)' == ''">warning</_AcolyteSeverity>
+      <!-- These lists can contain semicolons and line breaks. The options file needs one line for each. -->
+      <_AcolyteNoWarn>$([System.Text.RegularExpressions.Regex]::Replace('$(NoWarn)', '[^\w]+', ','))</_AcolyteNoWarn>
+      <_AcolyteNotAsErrors>$([System.Text.RegularExpressions.Regex]::Replace('$(WarningsNotAsErrors)', '[^\w]+', ','))</_AcolyteNotAsErrors>
     </PropertyGroup>
     <ItemGroup>
       <_AcolyteOptions Include="project=$(MSBuildProjectFullPath)" />
       <_AcolyteOptions Include="default=$(_AcolyteSeverity)" />
+      <_AcolyteOptions Include="nowarn=$(_AcolyteNoWarn)" />
+      <_AcolyteOptions Include="notaserror=$(_AcolyteNotAsErrors)" />
       <_AcolyteOptions Include="assemblies=$(AcolyteTestAssemblies)" />
       <_AcolyteOptions Include="ACO1002=$(AcolyteSeverityACO1002)" />
       <_AcolyteOptions Include="ACO1004=$(AcolyteSeverityACO1004)" />

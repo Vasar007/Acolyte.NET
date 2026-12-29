@@ -7,7 +7,7 @@ for examples, severity and configuration.
 
 ## Install
 
-Use .NET SDK 10.0.405 or a later stable .NET 10 SDK. Add the package to the
+Use .NET SDK 10.0.405 or later. The tests of this package cover the .NET 10 SDK. Add the package to the
 project file. With central package management, put the version in
 `Directory.Packages.props` and omit it from the reference.
 
@@ -35,7 +35,9 @@ and `none`. For example, to require a clock and skip comment checks, use these s
 ```
 
 The default is `warning`. With `TreatWarningsAsErrors=true` the default is
-`error`. Set `AcolyteFSharpAnalyzersEnabled=false` to skip this package.
+`error`. `NoWarn` switches a rule off, and `WarningsNotAsErrors` keeps it at
+`warning`. A property for one rule wins over both. All of them apply to the
+whole project, because F# has no directive for one line. Set `AcolyteFSharpAnalyzersEnabled=false` to skip this package.
 The package also respects `RunAnalyzers` and `RunAnalyzersDuringBuild`.
 
 ## Scope

@@ -28,8 +28,12 @@ let settings =
         pair[0], pair[1])
     |> Map.ofArray
 
+let lists id name = settings[name].Split(',') |> Array.contains id
+
 let severity id =
     match settings[id].Trim().ToLowerInvariant() with
+    | "" when lists id "nowarn" -> "none"
+    | "" when lists id "notaserror" -> "warning"
     | "" -> settings["default"]
     | ("error" | "warning" | "none") as value -> value
     | value -> failwith $"Invalid severity '{value}' for {id}. Use warning, error or none."
@@ -37,7 +41,8 @@ let severity id =
 let report id (location: range) message =
     let level = severity id
     if level <> "none" then
-        printfn "%s(%d,%d): %s %s: %s" location.FileName location.StartLine (location.StartColumn + 1) level id message
+        let guide = $"https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/FSharp/{id}.md"
+        printfn "%s(%d,%d): %s %s: %s (%s)" location.FileName location.StartLine (location.StartColumn + 1) level id message guide
 
 let checker = FSharpChecker.Create(keepAssemblyContents = true)
 let options = checker.GetProjectOptionsFromCommandLineArgs(settings["project"], File.ReadAllLines(input + ".args"))
