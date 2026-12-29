@@ -11,7 +11,8 @@ namespace Acolyte.Basic.Laziness;
 /// <remarks>
 /// A lock serializes reads, factory calls and resets in every mode, even when the inner
 /// <see cref="Lazy{T}" /> allows concurrent factories. The optional validator runs outside the lock.
-/// Do not call <see cref="Reset" /> from the factory or disposal action.
+/// Resetting or replacing the value from inside the factory throws <see cref="InvalidOperationException" />.
+/// Do not call <see cref="Reset" /> from the disposal action.
 /// </remarks>
 /// <typeparam name="T">The type of value to create.</typeparam>
 public sealed class ResetableLazy<T>
@@ -23,6 +24,7 @@ public sealed class ResetableLazy<T>
     private readonly Action<T> _disposeAction;
 
     private Lazy<T> _lazy;
+    private bool _isCreating;
 
     /// <summary>
     /// Creates a lazy value with execution and publication synchronization.
@@ -117,7 +119,7 @@ public sealed class ResetableLazy<T>
         _mode = mode.ThrowIfUndefined();
         _valueChecker = valueChecker;
         _disposeAction = disposeAction.ThrowIfNull();
-        _lazy = new Lazy<T>(_valueFactory, _mode);
+        _lazy = CreateLazy();
     }
 
     /// <summary>
@@ -128,16 +130,21 @@ public sealed class ResetableLazy<T>
     /// while the reader still uses it. The caller must coordinate access to disposable values.
     /// If the disposal action throws, the current value stays in place.
     /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// The value factory is currently creating a value on this thread.
+    /// </exception>
     public void Reset()
     {
         lock (_lock)
         {
+            ThrowIfCreating();
+
             if (_lazy.IsValueCreated)
             {
                 _disposeAction(_lazy.Value);
             }
 
-            _lazy = new Lazy<T>(_valueFactory, _mode);
+            _lazy = CreateLazy();
         }
     }
 
@@ -149,6 +156,9 @@ public sealed class ResetableLazy<T>
     /// Other modes cache the exception until reset or replacement. Assignment skips disposal.
     /// After cancellation or a thread interruption, the getter resets and retries once in every mode.
     /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// The setter is called while the value factory is creating a value on this thread.
+    /// </exception>
     public T Value
     {
         get
@@ -160,10 +170,16 @@ public sealed class ResetableLazy<T>
         }
         set
         {
+            if (Monitor.IsEntered(_lock))
+            {
+                ThrowIfCreating();
+            }
+
             _valueChecker?.Invoke(value);
 
             lock (_lock)
             {
+                ThrowIfCreating();
                 _lazy = new Lazy<T>(() => value, _mode);
             }
         }
@@ -195,6 +211,9 @@ public sealed class ResetableLazy<T>
     /// <remarks>
     /// Setting this property to <see langword="true" /> forces creation. Setting it to <see langword="false" /> resets a created value.
     /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// The property is set to <see langword="false" /> while the value factory is creating a value on this thread.
+    /// </exception>
     public bool IsValueCreated
     {
         get
@@ -206,6 +225,11 @@ public sealed class ResetableLazy<T>
         {
             lock (_lock)
             {
+                if (!value)
+                {
+                    ThrowIfCreating();
+                }
+
                 if (_lazy.IsValueCreated == value)
                     return;
 
@@ -219,6 +243,32 @@ public sealed class ResetableLazy<T>
                     Reset();
                 }
             }
+        }
+    }
+
+    private Lazy<T> CreateLazy()
+    {
+        return new Lazy<T>(CreateValue, _mode);
+    }
+
+    private T CreateValue()
+    {
+        _isCreating = true;
+        try
+        {
+            return _valueFactory();
+        }
+        finally
+        {
+            _isCreating = false;
+        }
+    }
+
+    private void ThrowIfCreating()
+    {
+        if (_isCreating)
+        {
+            throw new InvalidOperationException("Cannot reset or replace the lazy value from inside its value factory.");
         }
     }
 
