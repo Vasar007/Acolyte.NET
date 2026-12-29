@@ -62,6 +62,7 @@ namespace Sample
     public class Point
     {
         public int X { get; set; }
+        public void Move_ZeroOffset_KeepsPosition() => X += 0;
         public async System.Threading.Tasks.Task WaitAsync(System.Threading.Tasks.Task operation)
         {
             await operation;
@@ -76,6 +77,9 @@ namespace Sample
     }
     if ([bool] ($output -match 'CA2007') -ne $AwaitWarning.IsPresent) {
         throw "$Name had an unexpected result for CA2007. $output"
+    }
+    if ($Name -in 'Library', 'Tests', 'SkipLayout' -and [bool] ($output -match 'CA1707') -ne ($Name -eq 'Library')) {
+        throw "$Name had an unexpected result for CA1707. $output"
     }
     if ([bool] ($output -match 'CA1014') -ne ($Name -eq 'Audit')) {
         throw "$Name had an unexpected result for CA1014. $output"
