@@ -11,7 +11,7 @@ $feed = "$root/feed"
 
 function Test-Consumer {
     param([string] $Name, [string] $Package, [string] $Version, [string] $Rules,
-          [switch] $CheckDependencies, [switch] $DisableDependencies, [switch] $Meziantou)
+          [switch] $CheckDependencies, [switch] $DisableDependencies, [switch] $Meziantou, [switch] $Shared)
 
     $folder = (New-Item -ItemType Directory -Path "$root/$Name").FullName
     Set-Content "$folder/$Name.csproj" @"
@@ -25,7 +25,7 @@ function Test-Consumer {
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Example.Tests" />
-    <PackageReference Include="$Package" Version="[$Version]" PrivateAssets="all" />
+    <PackageReference Include="$Package" Version="[$Version]" $(if (!$Shared) { 'PrivateAssets="all"' }) />
   </ItemGroup>
 </Project>
 "@
@@ -154,6 +154,13 @@ dotnet_diagnostic.ACO2006.severity = suggestion
     Test-Consumer -Name Downstream -Package Library -Version 1.0.0 -CheckDependencies
     Assert-DiagnosticSet -Name Downstream -Expected ''
     Assert-Dependencies Downstream
+    # Without PrivateAssets, the rules reach dependent projects. The third-party tools must stay off there.
+    Test-Consumer -Name Shared -Package $id -Version $version -Shared
+    # NuGet accepts a prerelease dependency only in a prerelease.
+    dotnet pack "$root/Shared" --no-build -c $Configuration -o $feed -p:PackageVersion=1.0.0-shared
+    Test-Consumer -Name Dependent -Package Shared -Version 1.0.0-shared
+    Assert-DiagnosticSet -Name Dependent -Expected 'ACO1001,ACO1002'
+    Assert-Dependencies Dependent
     foreach ($name in 'Library', 'Downstream') {
         $output = "$root/$name/bin/$Configuration/net10.0"
         foreach ($tool in @($id) + $tools) {
