@@ -129,22 +129,30 @@ let parsing, _ = checker.GetParsingOptionsFromProjectOptions options
 let checkComments path =
     let source = SourceText.ofString (File.ReadAllText path)
     let tree = checker.ParseFile(path, source, parsing) |> Async.RunSynchronously
-    let comments =
+    let comments, code =
         match tree.ParseTree with
-        | ParsedInput.ImplFile file -> file.Trivia.CodeComments
-        | ParsedInput.SigFile file -> file.Trivia.CodeComments
-    let mutable previous = -1
-    let mutable count = 0
+        | ParsedInput.ImplFile file -> file.Trivia.CodeComments, file.Contents |> List.map (fun part -> part.Range)
+        | ParsedInput.SigFile file -> file.Trivia.CodeComments, file.Contents |> List.map (fun part -> part.Range)
+    let isBeforeCode line = code |> List.forall (fun part -> line < part.StartLine)
+    let line number = source.GetLineString(number - 1).Trim()
+    let blocks = ResizeArray<ResizeArray<range>>()
     for comment in comments do
         match comment with
         | CommentTrivia.LineComment location ->
-            let line = source.GetLineString(location.StartLine - 1).TrimStart()
-            if line.StartsWith("//", StringComparison.Ordinal) && not (line.StartsWith("///", StringComparison.Ordinal)) then
-                count <- if location.StartLine = previous + 1 then count + 1 else 1
-                previous <- location.StartLine
-                if RulePolicy.IsLongComment count && not (RulePolicy.IsLongComment(count - 1)) then
-                    report DiagnosticIds.LongComment location Messages.longComment
+            let text = line location.StartLine
+            if text.StartsWith("//", StringComparison.Ordinal) && not (text.StartsWith("///", StringComparison.Ordinal)) then
+                if blocks.Count = 0 || (Seq.last blocks[blocks.Count - 1]).StartLine + 1 <> location.StartLine then
+                    blocks.Add(ResizeArray())
+                blocks[blocks.Count - 1].Add location
         | _ -> ()
+
+    for block in blocks do
+        let isLicense =
+            isBeforeCode block[0].StartLine &&
+            block |> Seq.exists (fun location -> RulePolicy.IsLicenseLine(line location.StartLine))
+        if RulePolicy.IsLongComment block.Count && not isLicense then
+            let first = Seq.initInfinite id |> Seq.find (fun index -> RulePolicy.IsLongComment(index + 1))
+            report DiagnosticIds.LongComment block[first] Messages.longComment
 
 let isGenerated (path: string) =
     path.EndsWith(".AssemblyInfo.fs", StringComparison.OrdinalIgnoreCase) ||

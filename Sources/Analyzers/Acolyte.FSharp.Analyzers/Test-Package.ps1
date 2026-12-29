@@ -112,8 +112,10 @@ let lines = """
 '@
     Test-Build @('-p:TreatWarningsAsErrors=true') ''
     # A signature decides which links callers can see. Both files can contain long comments.
-    $comment = "// first`n// second`n// third`n// fourth"
+    $comment = "// license server`n// second`n// third`n// fourth"
+    $license = "// Copyright (c) Example`n// Licensed under the MIT license.`n//`n// See LICENSE."
     Set-Content "$root/Contract.fsi" @"
+$license
 module Contract
 $comment
 type Page = { HomeUrl : string }
@@ -123,8 +125,12 @@ type Source =
     abstract ItemUrl : string
 "@
     Set-Content "$root/Contract.fs" @"
-module Contract
+(* build team *)
+#nowarn "40"
+$license
+
 $comment
+module Contract
 type Page = { HomeUrl : string }
 type Hidden = { InnerUrl : string }
 [<AbstractClass>]
@@ -132,9 +138,9 @@ type Source() =
     abstract ItemUrl : string
     member _.HiddenUrl = { InnerUrl = "example" }.InnerUrl
 "@
-    Test-Build @() 'ACO1004,ACO1004,ACO2005,ACO2005' -Messages 'Contract.fsi(5,1): warning ACO1004',
-        'Contract.fs(5,1): warning ACO1004', "Contract.fsi(6,15): warning ACO2005: Consider using Uri for 'HomeUrl'",
-        "Contract.fsi(10,14): warning ACO2005: Consider using Uri for 'ItemUrl'"
+    Test-Build @() 'ACO1004,ACO1004,ACO2005,ACO2005' -Messages 'Contract.fsi(9,1): warning ACO1004',
+        'Contract.fs(11,1): warning ACO1004', "Contract.fsi(10,15): warning ACO2005: Consider using Uri for 'HomeUrl'",
+        "Contract.fsi(14,14): warning ACO2005: Consider using Uri for 'ItemUrl'"
     Remove-Item "$root/Contract.fsi"
     Test-Build @() 'ACO1004,ACO2005,ACO2005,ACO2005,ACO2005' -Messages "for 'HomeUrl'", "for 'ItemUrl'",
         "for 'InnerUrl'", "for 'HiddenUrl'"

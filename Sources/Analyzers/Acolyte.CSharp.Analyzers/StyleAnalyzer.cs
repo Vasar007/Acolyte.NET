@@ -43,11 +43,13 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeComments(SyntaxTreeAnalysisContext context)
     {
         var text = context.Tree.GetText(context.CancellationToken);
+        var root = context.Tree.GetRoot(context.CancellationToken);
+        var code = root.GetFirstToken(includeZeroWidth: true).SpanStart;
         var previous = -2;
         var count = 0;
         var start = 0;
         var end = 0;
-        foreach (var trivia in context.Tree.GetRoot(context.CancellationToken).DescendantTrivia())
+        foreach (var trivia in root.DescendantTrivia())
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (!trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.ToString().StartsWith("///", System.StringComparison.Ordinal))
@@ -77,9 +79,10 @@ public sealed class StyleAnalyzer : DiagnosticAnalyzer
 
         void ReportBlock()
         {
-            if (RulePolicy.IsLongComment(count))
+            var block = TextSpan.FromBounds(start, end);
+            if (RulePolicy.IsLongComment(count) && (end > code || !text.ToString(block).Split('\n').Any(RulePolicy.IsLicenseLine)))
             {
-                var location = Location.Create(context.Tree, TextSpan.FromBounds(start, end));
+                var location = Location.Create(context.Tree, block);
                 context.ReportDiagnostic(Diagnostic.Create(Rule.LongComment, location, count));
             }
         }

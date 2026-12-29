@@ -51,6 +51,21 @@ public sealed class StyleTests
     }
 
     [Theory]
+    [InlineData("// Copyright 2026 Example\n// a\n// b\n// c\nclass C { }", 0)]
+    [InlineData("#pragma warning disable CS1591\n\n// a\n// b\n// c\n// Licensed under MIT.\n\nusing System;", 0)]
+    [InlineData("/* Build team */\n// SPDX-License-Identifier: MIT\n// a\n// b\n// c\nclass C { }", 0)]
+    [InlineData("// A license server processes each request.\n// a\n// b\n// c\nclass C { }", 1)]
+    [InlineData("// Copyright 2026 Example\n// a\n// b\n// c\n\n// a\n// b\n// c\n// d\nclass C { }", 1)]
+    [InlineData("class C { }\n// Copyright 2026 Example\n// a\n// b\n// c", 1)]
+    [InlineData("class C\n{\n    // Copyright 2026 Example\n    // a\n    // b\n    // c\n}", 1)]
+    public async Task Comment_SkipsOnlyALicenseHeader(string source, int expected)
+    {
+        var diagnostics = await AnalyzerTest.RunAsync(source, new StyleAnalyzer());
+
+        Assert.Equal(expected, diagnostics.Length);
+    }
+
+    [Theory]
     [InlineData("1,\n        2\n    ")]
     [InlineData("\n        1, 2\n    ")]
     [InlineData("\n        1,\n        2")]
