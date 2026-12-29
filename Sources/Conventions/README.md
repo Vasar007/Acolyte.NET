@@ -50,7 +50,8 @@ Set `AcolyteProfile` in the project or `Directory.Build.props` to override detec
 | Audit | Explicit | All, including style, with extra design and code metrics diagnostics |
 
 Run `dotnet build -p:AcolyteAudit=true` to request the audit while keeping the project role.
-Audit can fail a strict build. For an initial report, use a separate invocation with
+Every profile adds SDK warnings, so a strict build can fail after the installation.
+Audit adds the most. For an initial report, use a separate invocation with
 `-p:TreatWarningsAsErrors=false` and omit `-warnaserror`. Explicit errors still apply.
 The package leaves trimming, single-file and Native AOT checks to the delivery configuration.
 
@@ -78,7 +79,8 @@ If your project enforces IDE0005, enable XML documentation or adjust that rule l
 The optional nullable fallback applies from C# 8. Review changes in public metadata first.
 
 The style defaults prefer file-scoped namespaces, external using directives, braces,
-block methods and built-in type names. Tests prefer framework names such as `Int32`.
+block methods and built-in type names. Tests prefer framework names such as `Int32`
+and can use underscores in names such as `Count_EmptyCart_ReturnsZero`.
 The optional C# analyzer package adds suggestions for design and style. Audit raises
 these checks to warnings. Test rules apply to tests only.
 Test diagnostics stay at suggestion level even in Audit. Set
