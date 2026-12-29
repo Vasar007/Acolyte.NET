@@ -27,6 +27,8 @@ try {
     <RestorePackagesPath>$root/cache</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Contract.fsi" Condition="Exists('Contract.fsi')" />
+    <Compile Include="Contract.fs" Condition="Exists('Contract.fs')" />
     <Compile Include="Example.fs" />
     <PackageReference Include="Acolyte.FSharp.Analyzers" Version="[$version]" PrivateAssets="all" />
   </ItemGroup>
@@ -95,6 +97,31 @@ let lines = """
 """
 '@
     Test-Build @('-p:TreatWarningsAsErrors=true') ''
+    # A signature decides which links callers can see. Both files can contain long comments.
+    $comment = "// first`n// second`n// third`n// fourth"
+    Set-Content "$root/Contract.fsi" @"
+module Contract
+$comment
+type Page = { HomeUrl : string }
+[<AbstractClass>]
+type Source =
+    new : unit -> Source
+    abstract ItemUrl : string
+"@
+    Set-Content "$root/Contract.fs" @"
+module Contract
+$comment
+type Page = { HomeUrl : string }
+type Hidden = { InnerUrl : string }
+[<AbstractClass>]
+type Source() =
+    abstract ItemUrl : string
+    member _.HiddenUrl = { InnerUrl = "example" }.InnerUrl
+"@
+    Test-Build @() 'ACO1004,ACO1004,ACO2005,ACO2005'
+    Remove-Item "$root/Contract.fsi"
+    Test-Build @() 'ACO1004,ACO2005,ACO2005,ACO2005,ACO2005'
+    Remove-Item "$root/Contract.fs"
     dotnet pack $project -c $Configuration -o "$root/feed" --no-restore
     $package = [IO.Compression.ZipFile]::OpenRead((Get-Item "$root/feed/Example.*.nupkg").FullName)
     try {
