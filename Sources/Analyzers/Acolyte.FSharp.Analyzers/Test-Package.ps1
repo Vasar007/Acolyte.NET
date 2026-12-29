@@ -102,7 +102,9 @@ let lines = """
     Test-Build @('-p:TreatWarningsAsErrors=true') ''
     # A signature decides which links callers can see. Both files can contain long comments.
     $comment = "// first`n// second`n// third`n// fourth"
+    $license = "// Copyright (c) Example`n// Licensed under the MIT license.`n//`n// See LICENSE."
     Set-Content "$root/Contract.fsi" @"
+$license
 module Contract
 $comment
 type Page = { HomeUrl : string }
@@ -112,8 +114,10 @@ type Source =
     abstract ItemUrl : string
 "@
     Set-Content "$root/Contract.fs" @"
-module Contract
+$license
+
 $comment
+module Contract
 type Page = { HomeUrl : string }
 type Hidden = { InnerUrl : string }
 [<AbstractClass>]

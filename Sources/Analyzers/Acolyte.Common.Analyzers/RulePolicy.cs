@@ -38,6 +38,15 @@ static class RulePolicy
         return count > 3;
     }
 
+    /// <summary>
+    /// Recognizes legal text that the author of a file cannot shorten.
+    /// </summary>
+    public static bool IsLicenseText(string comment)
+    {
+        return comment.IndexOf("copyright", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            comment.IndexOf("license", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     public static bool IsLinkName(string name)
     {
         return name.EndsWith("Url", StringComparison.Ordinal) ||
