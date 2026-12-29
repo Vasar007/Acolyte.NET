@@ -11,6 +11,12 @@ updates:
       - "/Sources/Examples"
     schedule:
       interval: "monthly"
+    # The compiler of the minimum .NET SDK loads the analyzers. Raise Roslyn only together with that SDK.
+    ignore:
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
     commit-message:
       prefix: "chore(deps)"
     labels:
