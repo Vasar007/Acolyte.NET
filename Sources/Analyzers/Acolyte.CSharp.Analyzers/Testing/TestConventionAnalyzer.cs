@@ -69,7 +69,7 @@ public sealed class TestConventionAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static bool IsTestAttribute(AttributeData attribute)
+    internal static bool IsTestAttribute(AttributeData attribute)
     {
         for (var type = attribute.AttributeClass; type != null; type = type.BaseType)
         {

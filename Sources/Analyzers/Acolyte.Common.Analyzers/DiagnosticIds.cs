@@ -28,4 +28,12 @@ static class DiagnosticIds
     public const string TestVariable = "ACO3002";
     public const string TupleRow = "ACO3003";
     public const string CaseSource = "ACO3004";
+    public const string TestSections = "ACO3005";
+    public const string TestName = "ACO3006";
+    public const string FixturePolicy = "ACO3007";
+    public const string DirectMock = "ACO3008";
+    public const string AsyncWrapper = "ACO3009";
+    public const string TestFactory = "ACO3010";
+    public const string HelperOrder = "ACO3011";
+    public const string HelperOverload = "ACO3012";
 }

@@ -126,6 +126,62 @@ internal static class Rule
         TestingCategory
     );
 
+    internal static readonly DiagnosticDescriptor TestSections = Create(
+        DiagnosticIds.TestSections,
+        "Use Arrange, Act and Assert sections",
+        "Use Arrange, Act and Assert sections in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor TestName = Create(
+        DiagnosticIds.TestName,
+        "Name the operation, condition and expected result",
+        "Name the operation, condition and expected result in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor FixturePolicy = Create(
+        DiagnosticIds.FixturePolicy,
+        "Declare the NUnit fixture and its parallel policy",
+        "Declare the NUnit fixture and its parallel policy in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor DirectMock = Create(
+        DiagnosticIds.DirectMock,
+        "Create interface substitutes in a builder",
+        "Create interface substitutes in a builder in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor AsyncWrapper = Create(
+        DiagnosticIds.AsyncWrapper,
+        "Review redundant async wrappers",
+        "Review redundant async wrappers in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor TestFactory = Create(
+        DiagnosticIds.TestFactory,
+        "Pass constructor arguments through unchanged",
+        "Pass constructor arguments through unchanged in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor HelperOrder = Create(
+        DiagnosticIds.HelperOrder,
+        "Keep private test helpers together at the end",
+        "Keep private test helpers together at the end in '{0}'",
+        TestingCategory
+    );
+
+    internal static readonly DiagnosticDescriptor HelperOverload = Create(
+        DiagnosticIds.HelperOverload,
+        "Use one helper per dependency",
+        "Use one helper per dependency in '{0}'",
+        TestingCategory
+    );
+
     private static DiagnosticDescriptor Create(
         string id,
         string title,

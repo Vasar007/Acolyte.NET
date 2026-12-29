@@ -20,6 +20,7 @@ public sealed class DiagnosticCatalogTests
             new DesignAnalyzer(),
             new EnvironmentAnalyzer(),
             new TestConventionAnalyzer(),
+            new TestStructureAnalyzer(),
         ];
 
         var rules = analyzers.SelectMany(analyzer => analyzer.SupportedDiagnostics).ToArray();

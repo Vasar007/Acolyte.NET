@@ -30,5 +30,7 @@
                        Condition="'$(AcolyteAnalyzerProfileEnabled)' != 'false'" />
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.TestAnalyzers.globalconfig"
                        Condition="'$(AcolyteAnalyzerProfileEnabled)' != 'false' and '$(_AcolyteTest)' == 'true' and '$(AcolyteTestConventionsEnabled)' != 'false'" />
+    <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.TestLayout.globalconfig"
+                       Condition="'$(AcolyteAnalyzerProfileEnabled)' != 'false' and '$(_AcolyteTest)' == 'true' and '$(AcolyteTestConventionsEnabled)' != 'false' and '$(AcolyteTestLayoutEnabled)' != 'false'" />
   </ItemGroup>
 </Project>

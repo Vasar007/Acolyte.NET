@@ -18,3 +18,11 @@ ACO3001 | Testing | Disabled | Explicit constructor
 ACO3002 | Testing | Disabled | Variable names
 ACO3003 | Testing | Disabled | Tuple arguments
 ACO3004 | Testing | Disabled | NUnit test sources
+ACO3005 | Testing | Disabled | Use Arrange, Act and Assert sections
+ACO3006 | Testing | Disabled | Name the operation, condition and expected result
+ACO3007 | Testing | Disabled | Declare the NUnit fixture and its parallel policy
+ACO3008 | Testing | Disabled | Create interface substitutes in a builder
+ACO3009 | Testing | Disabled | Review redundant async wrappers
+ACO3010 | Testing | Disabled | Pass constructor arguments through unchanged
+ACO3011 | Testing | Disabled | Keep private test helpers together at the end
+ACO3012 | Testing | Disabled | Use one helper per dependency
