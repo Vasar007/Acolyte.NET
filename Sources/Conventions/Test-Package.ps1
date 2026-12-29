@@ -24,7 +24,7 @@ function Read-Package([string] $Name) {
 function Invoke-Build([string] $Name, [string[]] $Warnings, [string[]] $Arguments) {
     $PSNativeCommandUseErrorActionPreference = $false
     $output = dotnet build @Arguments 2>&1 | Out-String
-    $found = @([regex]::Matches($output, '(?m)\bwarning(?: ([A-Z]+\d+))?\s*:') |
+    $found = @([regex]::Matches($output, '(?m)\bwarning\b(?: ([A-Za-z]\w*))?\s*:') |
         ForEach-Object { $_.Groups[1].Success ? $_.Groups[1].Value : 'a warning without an ID' } | Sort-Object -Unique)
     if ($LASTEXITCODE -or ($found -join ',') -cne (($Warnings | Sort-Object) -join ',')) {
         Write-Host $output

@@ -11,7 +11,7 @@ $feed = "$root/feed"
 
 function Test-Consumer {
     param([string] $Name, [string] $Package, [string] $Version, [string] $Rules,
-          [switch] $CheckDependencies, [switch] $DisableDependencies)
+          [switch] $CheckDependencies, [switch] $DisableDependencies, [switch] $Meziantou)
 
     $folder = (New-Item -ItemType Directory -Path "$root/$Name").FullName
     Set-Content "$folder/$Name.csproj" @"
@@ -20,6 +20,7 @@ function Test-Consumer {
     <TargetFramework>net10.0</TargetFramework>
     <ErrorLog>$folder/output.sarif</ErrorLog>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    $(if ($Meziantou) { '<AcolyteMeziantouEnabled>true</AcolyteMeziantouEnabled>' })
     $(if ($DisableDependencies) { '<AcolyteThirdPartyAnalyzersEnabled>false</AcolyteThirdPartyAnalyzersEnabled>' })
   </PropertyGroup>
   <ItemGroup>
@@ -32,6 +33,14 @@ function Test-Consumer {
 public class Example
 {
     public System.DateTime Read() => System.DateTime.UtcNow;
+    public bool Matches(string input)
+    {
+        if (input.Length == 0)
+        {
+            return false;
+        };
+        return input == "sample" || input.ToLower().StartsWith("sample");
+    }
 }
 public enum Color
 {
@@ -44,15 +53,7 @@ public enum Color
         Set-Content "$folder/BannedSymbols.txt" 'P:System.DateTime.UtcNow;Use a time provider'
         Set-Content "$folder/PublicAPI.Shipped.txt" 'Old.Type'
         Set-Content "$folder/PublicAPI.Unshipped.txt" ''
-        Set-Content "$folder/Check.cs" @'
-namespace Samples;
-public static class Check
-{
-    public static bool Matches(string input) => input.StartsWith("sample");
-}
-'@
         $Rules += @'
-dotnet_diagnostic.MA0074.severity = suggestion
 dotnet_diagnostic.RS0030.severity = suggestion
 dotnet_diagnostic.RS0016.severity = suggestion
 dotnet_diagnostic.RS0017.severity = suggestion
@@ -69,12 +70,16 @@ function Assert-DiagnosticSet([string] $Name, [string] $Expected) {
     if ($actual -cne $Expected) { throw "$Name expected '$Expected', got '$actual'." }
 }
 
-function Assert-Dependencies([string] $Name, [switch] $Enabled) {
+function Assert-Dependencies([string] $Name, [switch] $Enabled, [string[]] $Style = @()) {
     $rows = (Get-Content "$root/$Name/output.sarif" -Raw | ConvertFrom-Json).runs[0].results
     $ids = @($rows | Where-Object { !$_.suppressionStates } | ForEach-Object { $_.ruleId })
     if ($Enabled) {
-        foreach ($rule in 'MA0074', 'RS0030', 'RS0017') {
+        foreach ($rule in 'RS0030', 'RS0017') {
             if (@($ids -eq $rule).Count -ne 1) { throw "$Name expected one $rule, got $ids." }
+        }
+        $actual = @($ids -like 'MA*')
+        if (!!$Style -ne !!$actual -or @($Style | Where-Object { $_ -notin $actual })) {
+            throw "$Name expected '$Style' from Meziantou, got '$actual'."
         }
     } elseif ($ids -match '^(MA|RS)\d+') {
         throw "$Name has unexpected third-party diagnostics: $ids."
@@ -121,6 +126,16 @@ try {
     Assert-DiagnosticSet -Name Library -Expected 'ACO1001,ACO1002'
     Test-Consumer -Name Enabled -Package $id -Version $version -CheckDependencies
     Assert-Dependencies Enabled -Enabled
+    $style = 'MA0006', 'MA0011', 'MA0037', 'MA0074'
+    $rules = ($style | ForEach-Object { "dotnet_diagnostic.$_.severity = suggestion" }) -join "`n"
+    Test-Consumer -Name Meziantou -Package $id -Version $version -Rules "$rules`n" -CheckDependencies -Meziantou
+    Assert-Dependencies Meziantou -Enabled -Style $style
+    $tool = Get-Item "$root/cache/meziantou.analyzer/*/configuration/default.editorconfig"
+    $config = Get-Content "$PSScriptRoot/build/Acolyte.Meziantou.globalconfig"
+    foreach ($match in Select-String -LiteralPath $tool.FullName -Pattern '(MA\d+)\.severity = error') {
+        $rule = $match.Matches[0].Groups[1].Value
+        if (!($config -match "$rule\.severity = (warning|suggestion|none)")) { throw "$rule is still an error." }
+    }
     Test-Consumer -Name Disabled -Package $id -Version $version -CheckDependencies -DisableDependencies
     Assert-Dependencies Disabled
     Assert-DiagnosticSet -Name Disabled -Expected 'ACO1001,ACO1002'

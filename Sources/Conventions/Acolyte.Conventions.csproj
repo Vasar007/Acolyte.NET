@@ -8,7 +8,12 @@
     <EnableDefaultItems>false</EnableDefaultItems>
     <Authors>Vasily Vasilyev</Authors>
     <Description>Shared .NET build, static analysis and package validation settings for C# and F#.</Description>
+    <PackageTags>msbuild;conventions;editorconfig;csharp;fsharp</PackageTags>
     <PackageProjectUrl>https://github.com/Vasar007/Acolyte.NET</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Vasar007/Acolyte.NET.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <Copyright>© 2020 Vasily Vasilyev (vasar007@yandex.ru)</Copyright>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>AcolyteIcon.png</PackageIcon>

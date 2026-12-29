@@ -15,6 +15,10 @@ dotnet_diagnostic.MA0141.severity = suggestion
 dotnet_diagnostic.MA0142.severity = suggestion
 dotnet_diagnostic.MA0155.severity = suggestion
 
+# Meziantou raises these two to errors.
+dotnet_diagnostic.MA0037.severity = warning
+dotnet_diagnostic.MA0039.severity = warning
+
 # Preserve cancellation and time providers across calls.
 dotnet_diagnostic.MA0040.severity = warning
 dotnet_diagnostic.MA0166.severity = warning
