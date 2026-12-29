@@ -46,6 +46,7 @@ public sealed class DesignAnalyzerTests
     [InlineData("{ _ = System.HashCode.Combine(Value); return Value; }")]
     [InlineData("{ System.HashCode.Combine(Value); return Value; }")]
     [InlineData("=> HashCode.Combine(Value);")]
+    [InlineData("{ var hash = new System.HashCode(); System.Action add = () => { var part = new System.HashCode(); part.Add(1); }; return hash.ToHashCode(); }")]
     public async Task ReportsCustomHashAlgorithmsOnTheOverride(string body)
     {
         // Arrange.
@@ -85,6 +86,16 @@ struct Value
     {
         var hash = new Hash();
         hash.Add(1);
+        return hash.ToHashCode();
+    }
+}
+
+struct Basket
+{
+    public override int GetHashCode()
+    {
+        var hash = new Hash();
+        System.Array.ForEach(new[] { 1, 2 }, item => hash.Add(item));
         return hash.ToHashCode();
     }
 }
@@ -137,6 +148,10 @@ sealed class Leaf : Parent<int> { }
 class Base { protected Base() { } }
 class Hook { public virtual void Run() { } }
 class DerivedBase { protected internal int State { get; } }
+class Message { }
+sealed class Bus { public void Send<T>(T message) where T : Message { } }
+class Node<T> { }
+delegate void Visit<TNode, TItem>(TNode node) where TNode : Node<TItem>;
 static class Helpers { }
 file sealed class Sibling { }";
 
@@ -181,6 +196,27 @@ sealed class Reader
         // Act & Assert.
 
         await AssertDiagnosticAsync(source, "ACO2004", "count");
+    }
+
+    [Fact]
+    public async Task AllowsOptionalParametersThatNoOtherAssemblyCanCompileIn()
+    {
+        // Arrange.
+
+        const string source = @"sealed class Reader
+{
+    private Reader(int size = 1) { }
+    private static void Read(int count = 1) { }
+    public static void Open(System.Threading.CancellationToken? token = null) { }
+}";
+
+        // Act.
+
+        var diagnostics = await AnalyzerTest.RunAsync(source, new DesignAnalyzer());
+
+        // Assert.
+
+        Assert.Empty(diagnostics);
     }
 
     [Fact]
@@ -258,6 +294,19 @@ sealed class Writer : Base, IWriter
         const string source = @"public interface IPage { string? Url { get; } }
 public abstract class Page : IPage { public abstract string? Url { get; } }
 public sealed class Home : Page { public override string? Url { get; } }";
+
+        // Act & Assert.
+
+        await AssertDiagnosticAsync(source, "ACO2005", "Url");
+    }
+
+    [Fact]
+    public async Task ReportsAPartialLinkOnlyOnItsDefinition()
+    {
+        // Arrange.
+
+        const string source = @"public sealed partial class Page { public partial string Url { get; } }
+public sealed partial class Page { public partial string Url => string.Empty; }";
 
         // Act & Assert.
 

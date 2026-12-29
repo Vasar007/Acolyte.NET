@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Acolyte.Common.Analyzers;
@@ -37,6 +38,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         {
             var candidates = new ConcurrentDictionary<INamedTypeSymbol, bool>(SymbolEqualityComparer.Default);
             start.RegisterSymbolAction(ctx => AnalyzeType(ctx, candidates), SymbolKind.NamedType);
+            start.RegisterSyntaxNodeAction(ctx => KeepConstraintOpen(ctx, candidates), SyntaxKind.TypeConstraint);
             start.RegisterCompilationEndAction(end =>
             {
                 foreach (var entry in candidates)
@@ -82,6 +84,16 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    private static void KeepConstraintOpen(SyntaxNodeAnalysisContext context, ConcurrentDictionary<INamedTypeSymbol, bool> candidates)
+    {
+        // C# rejects a sealed class as a constraint.
+        var constraint = (TypeConstraintSyntax) context.Node;
+        if (context.SemanticModel.GetTypeInfo(constraint.Type, context.CancellationToken).Type is INamedTypeSymbol type)
+        {
+            candidates[type.OriginalDefinition] = false;
+        }
+    }
+
     private static bool IsExtensionPoint(ISymbol member)
     {
         return !member.IsImplicitlyDeclared &&
@@ -107,6 +119,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
             result = awaited;
         }
 
+        result = UnwrapNullable(result) as INamedTypeSymbol ?? result;
         bool tuple = result.IsTupleType || (result.Name is "Tuple" or "ValueTuple" &&
             result.Arity > 0 && result.ContainingNamespace.ToDisplayString() == "System");
         if (tuple && !ImplementsInterfaceMember(method))
@@ -115,11 +128,18 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    private static ITypeSymbol UnwrapNullable(ITypeSymbol type)
+    {
+        return type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+            ? nullable.TypeArguments[0]
+            : type;
+    }
+
     private static void AnalyzeProperty(SymbolAnalysisContext context)
     {
         var property = (IPropertySymbol) context.Symbol;
         if (property is not { DeclaredAccessibility: Accessibility.Public, Type.SpecialType: SpecialType.System_String } ||
-            property.IsIndexer || property.IsOverride || !RulePolicy.IsLinkName(property.Name) ||
+            property.IsIndexer || property.IsOverride || property.PartialDefinitionPart is not null || !RulePolicy.IsLinkName(property.Name) ||
             ImplementsInterfaceMember(property))
         {
             return;
@@ -135,6 +155,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
             context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not IParameterSymbol parameter ||
             parameter.ContainingSymbol is not IMethodSymbol method ||
             method.MethodKind is not (MethodKind.Ordinary or MethodKind.Constructor) ||
+            method.DeclaredAccessibility == Accessibility.Private ||
             method.IsOverride || method.IsExtern || method.PartialDefinitionPart is not null ||
             ImplementsInterfaceMember(method))
         {
@@ -142,7 +163,7 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         }
 
         var token = context.Compilation.GetTypeByMetadataName("System.Threading.CancellationToken");
-        if (SymbolEqualityComparer.Default.Equals(parameter.Type, token) ||
+        if (SymbolEqualityComparer.Default.Equals(UnwrapNullable(parameter.Type), token) ||
             parameter.GetAttributes().Any(IsCallerInformation))
         {
             return;
@@ -205,15 +226,19 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         var hasAdd = false;
         var hasToHashCode = false;
         var hasXor = false;
+        var results = new HashSet<ISymbol?>(SymbolEqualityComparer.Default);
+        var nestedAdds = new HashSet<ISymbol?>(SymbolEqualityComparer.Default);
         var hasResult = declaration.ExpressionBody is { Expression: not ThrowExpressionSyntax };
-        foreach (var node in declaration.DescendantNodes(DescendIntoMethod))
+        foreach (var node in declaration.DescendantNodes())
         {
-            if (node.IsKind(SyntaxKind.ExclusiveOrExpression) || node.IsKind(SyntaxKind.ExclusiveOrAssignmentExpression))
+            bool nested = node.Ancestors().TakeWhile(n => n != declaration)
+                .Any(n => n is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+            if (!nested && (node.IsKind(SyntaxKind.ExclusiveOrExpression) || node.IsKind(SyntaxKind.ExclusiveOrAssignmentExpression)))
             {
                 hasXor = true;
             }
 
-            if (node is ReturnStatementSyntax)
+            if (!nested && node is ReturnStatementSyntax)
             {
                 hasResult = true;
             }
@@ -222,24 +247,31 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
                 context.SemanticModel.GetOperation(invocation, context.CancellationToken) is IInvocationOperation call &&
                 SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, hashCode))
             {
-                hasAdd |= call.TargetMethod.Name is "Add" or "AddBytes";
-                if (call.Parent is not (IExpressionStatementOperation or IAssignmentOperation { Target: IDiscardOperation }))
+                var accumulator = (call.Instance as ILocalReferenceOperation)?.Local;
+                if (call.TargetMethod.Name is "Add" or "AddBytes")
+                {
+                    hasAdd |= !nested;
+                    nestedAdds.Add(accumulator);
+                }
+
+                if (!nested && call.Parent is not (IExpressionStatementOperation or IAssignmentOperation { Target: IDiscardOperation }))
                 {
                     hasCombine |= call.TargetMethod.Name == "Combine";
-                    hasToHashCode |= call.TargetMethod.Name == "ToHashCode";
+                    if (call.TargetMethod.Name == "ToHashCode")
+                    {
+                        hasToHashCode = true;
+                        results.Add(accumulator);
+                    }
                 }
             }
         }
 
-        bool usesHashCode = hasCombine || (hasAdd && hasToHashCode);
+        // A lambda can fill the returned accumulator or a different one.
+        bool addsInLambda = nestedAdds.Any(accumulator => accumulator is not null && results.Contains(accumulator));
+        bool usesHashCode = hasCombine || (hasToHashCode && (hasAdd || addsInLambda));
         if (hasResult && (hasXor || !usesHashCode))
         {
             context.ReportDiagnostic(Diagnostic.Create(Rule.UseHashCode, declaration.Identifier.GetLocation()));
         }
-    }
-
-    private static bool DescendIntoMethod(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 }

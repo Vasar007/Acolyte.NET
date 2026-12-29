@@ -29,7 +29,7 @@ internal static class AnalyzerTest
     {
         var trees = sources.Select((source, i) => CSharpSyntaxTree.ParseText(
             source,
-            new CSharpParseOptions(LanguageVersion.CSharp12),
+            new CSharpParseOptions(LanguageVersion.Latest),
             i == 0 ? "Sample.cs" : $"Generated{i}.g.cs"
         ));
         var options = new CSharpCompilationOptions(kind)
