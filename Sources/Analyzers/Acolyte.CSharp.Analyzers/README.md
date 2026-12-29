@@ -3,13 +3,37 @@
 Use this development package to check C# code in the editor and at build
 time. It contains two assemblies, one for Roslyn diagnostics and one for
 the editor action. It adds no runtime dependency on the Acolyte libraries.
-It is independent of the runtime bundle and its release workflow.
 Use .NET SDK 10.0.405 or a later SDK with Roslyn 5.9 or newer. The editor
 also needs compatible Roslyn assemblies to load the code fix.
 The analyzer package uses the host compiler. Installing it does not upgrade
 the compiler or change the application's target framework. See
-[package setup](#try-a-local-build), [dependencies](#analyzer-dependencies)
+[installation](#install), [dependencies](#analyzer-dependencies)
 and [Acolyte rules](#rules).
+
+## Install
+
+Add the package to the project file.
+
+```xml
+<PackageReference Include="Acolyte.CSharp.Analyzers"
+                  Version="1.0.0" PrivateAssets="all" />
+```
+
+With central package management, put the version in `Directory.Packages.props`
+and omit it from the reference. The package enables ACO1001 and ACO1002 as
+suggestions. The editor shows them. A command line build does not print them.
+To change a rule, add a section to `.editorconfig`.
+
+```ini
+[*.cs]
+dotnet_diagnostic.ACO1001.severity = warning
+dotnet_diagnostic.ACO1003.severity = suggestion
+dotnet_diagnostic.ACO2001.severity = warning
+dotnet_diagnostic.ACO3003.severity = suggestion
+```
+
+To enable the other rules together, add
+[Acolyte.Conventions](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Conventions/README.md).
 
 ## Try a local build
 
@@ -28,25 +52,8 @@ dotnet pack Sources/Analyzers/Acolyte.CSharp.Analyzers.CodeFixes `
 
 The test command runs the unit tests and builds fresh consumers of a
 private package copy. The pack command keeps a local archive. Add its
-directory as a local NuGet source in a test project. Use the actual version
-in the filename in place of `VERSION`. With central package management,
-put the version in `Directory.Packages.props`.
-
-```xml
-<PackageReference Include="Acolyte.CSharp.Analyzers"
-                  Version="VERSION" PrivateAssets="all" />
-```
-
-Start with suggestions. To change one rule in your project, add a section
-to `.editorconfig`. The built-in rules and existing warning policy still apply.
-
-```ini
-[*.cs]
-dotnet_diagnostic.ACO1001.severity = suggestion
-dotnet_diagnostic.ACO1003.severity = suggestion
-dotnet_diagnostic.ACO2001.severity = warning
-dotnet_diagnostic.ACO3003.severity = suggestion
-```
+directory as a local NuGet source in a test project. Use the version
+from the file name.
 
 ## Analyzer dependencies
 

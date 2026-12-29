@@ -5,23 +5,16 @@ the project with the F# compiler service from the .NET SDK.
 See the [rule catalog](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md#f-rules)
 for examples, severity and configuration.
 
-## Local setup
+## Install
 
-With .NET SDK 10.0.405 or a later stable .NET 10 SDK, run this command
-from the repository root.
-
-```shell
-dotnet pack Sources/Analyzers/Acolyte.FSharp.Analyzers -c Release -o artifacts/local
-```
-
-Add the output folder to your NuGet sources. Use the version from the package
-file name. With central package management, put the version in
+Use .NET SDK 10.0.405 or a later stable .NET 10 SDK. Add the package to the
+project file. With central package management, put the version in
 `Directory.Packages.props` and omit it from the reference.
 
 ```xml
 <ItemGroup>
   <PackageReference Include="Acolyte.FSharp.Analyzers"
-                    Version="VERSION" PrivateAssets="all" />
+                    Version="1.0.0" PrivateAssets="all" />
 </ItemGroup>
 ```
 
@@ -54,7 +47,16 @@ for another type check. The package provides no live editor fixes.
 C# and F# use the same rule IDs for shared decisions. The C# analyzer
 compiles the same policy source into its assembly so Roslyn needs no extra DLL.
 
-To test a local archive, run this command with PowerShell 7.4 or later.
+## Try a local build
+
+From the root of a repository clone, pack the project. Add the output folder
+to your NuGet sources and use the version from the file name.
+
+```shell
+dotnet pack Sources/Analyzers/Acolyte.FSharp.Analyzers -c Release -o artifacts/local
+```
+
+To test a fresh package in sample projects, run this command with PowerShell 7.4 or later.
 
 ```powershell
 ./Sources/Analyzers/Acolyte.FSharp.Analyzers/Test-Package.ps1 `

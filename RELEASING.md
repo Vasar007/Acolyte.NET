@@ -70,6 +70,7 @@ Review changes to the pin in a pull request. Run the offline tests and compare t
 [scan]: .github/workflows/codeql-analysis.yml
 [release]: .github/workflows/release.yml
 [packages]: .github/nuget-packages.json
+[shipped]: Sources/Analyzers/Acolyte.CSharp.Analyzers/AnalyzerReleases.Shipped.md
 [tools]: .github/actions/nuget-tools/action.yml
 [guide]: https://github.com/Vasar007/Vtilities/blob/feed7a65d7922a4bf30b018eac2dedd6199d32a8/Docs/Vtilities%20-%20NuGet.md
 [inspect]: https://github.com/Vasar007/Vtilities/blob/feed7a65d7922a4bf30b018eac2dedd6199d32a8/Sources/NuGet/release.py
@@ -132,8 +133,11 @@ Publishing a draft triggers the workflow for either release type.
 The [package file][packages] lists the packages and groups. The three main packages always need one version.
 The analyzers and the conventions have versions of their own.
 
-1. Wait for the builds of the last commit on `master`.
-2. Open the [release workflow][release-runs] and select **Run workflow** on `master`.
+1. For a new version of the C# analyzers, move the rows of `AnalyzerReleases.Unshipped.md`
+   to a `## Release MAJOR.MINOR.PATCH` section of [AnalyzerReleases.Shipped.md][shipped] in a pull request.
+   Update the version in the README of each package that you release.
+2. Wait for the builds of the last commit on `master`.
+3. Open the [release workflow][release-runs] and select **Run workflow** on `master`.
    Enter the packages and versions. Leave the publish option off.
 
    | Entry | Result |
@@ -146,10 +150,10 @@ The analyzers and the conventions have versions of their own.
    | `all=5.0.0 -Acolyte.Conventions` | Everything except the conventions |
 
    Separate the entries with spaces. A package wins over a group, and a group wins over `all`.
-3. Check the table in the run summary. It shows each package, its version and the latest version on NuGet.
+4. Check the table in the run summary. It shows each package, its version and the latest version on NuGet.
    You can download the package files from the run.
-4. Run the workflow again with the same text and the publish option. Compare the table, then approve the deployment.
-5. The run creates a tag and a GitHub release such as `Acolyte.Conventions-v1.0.1` for each analyzer or conventions package.
+5. Run the workflow again with the same text and the publish option. Compare the table, then approve the deployment.
+6. The run creates a tag and a GitHub release such as `Acolyte.Conventions-v1.0.1` for each analyzer or conventions package.
    They do not become the latest release of the repository.
    For the main packages, it creates a draft. Add the notes and publish it to create the `v*` tag.
    The release workflow then finds the packages on NuGet and ends without an upload.
