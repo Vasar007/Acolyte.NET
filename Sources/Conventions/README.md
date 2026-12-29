@@ -49,7 +49,8 @@ Set `AcolyteProfile` in the project or `Directory.Build.props` to override detec
 | Test | IsTestProject takes priority | Application rules with the recommended Performance set and test style |
 | Audit | Explicit | All, including style, with extra design and code metrics diagnostics |
 
-Run `dotnet build -p:AcolyteAudit=true` to request the audit while keeping the project role.
+Run `dotnet build -p:AcolyteAudit=true --no-incremental` to request the audit while keeping the project role.
+Without the second option, a project that is up to date reports nothing.
 Every profile adds SDK warnings, so a strict build can fail after the installation.
 Audit adds the most. For an initial report, use a separate invocation with
 `-p:TreatWarningsAsErrors=false` and omit `-warnaserror`. Explicit errors still apply.
