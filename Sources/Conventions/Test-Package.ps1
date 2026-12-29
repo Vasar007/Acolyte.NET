@@ -74,6 +74,7 @@ namespace Sample
     public class Point
     {
         public int X { get; set; }
+        public static void Main() { }
         public void Move_ZeroOffset_KeepsPosition() => X += 0;
         public async System.Threading.Tasks.Task WaitAsync(System.Threading.Tasks.Task operation)
         {
@@ -144,6 +145,11 @@ try {
     $skipLayout = "$test<AcolyteTestLayoutEnabled>false</AcolyteTestLayoutEnabled>"
     Test-Consumer SkipLayout -Project $skipLayout -Warnings IDE0161 -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers'
     $optOut = "$test<AcolyteTestConventionsEnabled>false</AcolyteTestConventionsEnabled>"
+    $exe = '<OutputType>Exe</OutputType>'
+    Test-Consumer TestHost -Project "$test$exe" -Warnings IDE0161 -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers,Acolyte.TestLayout'
+    Test-Consumer Categories -Project "$test$exe<AnalysisModeNaming>All</AnalysisModeNaming>" -Warnings IDE0161 `
+        -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers,Acolyte.TestLayout'
+    Test-Consumer Application -Project $exe -Warnings IDE0161, CA1707, CA1515
     Test-Consumer OptOut -Project $optOut -Warnings IDE0161, CA1707
     foreach ($name in 'Tests', 'OptOut') {
         $path = Join-Path -Path $root -ChildPath $name -AdditionalChildPath "$name.csproj"

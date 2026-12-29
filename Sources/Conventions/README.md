@@ -73,10 +73,13 @@ Use this early file for optional language fallbacks too. The project can overrid
 
 ### C#
 
-The package enables SDK analysis and build-time style checks. If you set `AnalysisMode`
-or a compound `AnalysisLevel` such as `10-recommended`, the SDK controls the category defaults.
+The package enables SDK analysis and build-time style checks. If the project file or
+`Directory.Build.props` sets `AnalysisMode` or a compound `AnalysisLevel` such as
+`10-recommended`, the SDK controls the category defaults. `Directory.Build.targets` is too late.
 Otherwise, set a specific property such as `AnalysisModeReliability` to replace one choice.
 If your project enforces IDE0005, enable XML documentation or adjust that rule locally.
+In applications, CA1515 suggests internal types. Keep ASP.NET Core controllers public,
+because the framework ignores internal controllers and their routes return 404.
 The optional nullable fallback applies from C# 8. Review changes in public metadata first.
 
 The style defaults prefer file-scoped namespaces, external using directives, braces,
@@ -96,6 +99,9 @@ For example, to keep namespaces with braces, use this setting.
 [*.cs]
 csharp_style_namespace_declarations = block_scoped
 ```
+
+StyleCop.Analyzers reads the `using` preference for SA1200. If your directives stay inside
+the namespace, set `csharp_using_directive_placement = inside_namespace` in the same way.
 
 ### F#
 
