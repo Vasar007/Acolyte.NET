@@ -196,7 +196,8 @@ public sealed class TestStructureAnalyzer : DiagnosticAnalyzer
                 AsyncKeyword.RawKind: (int) SyntaxKind.AsyncKeyword,
                 ParameterList.Parameters.Count: 0,
                 Body: AwaitExpressionSyntax { Expression: InvocationExpressionSyntax invocation },
-            } lambda)
+            } lambda ||
+            invocation.DescendantNodes(n => n is not AnonymousFunctionExpressionSyntax).OfType<AwaitExpressionSyntax>().Any())
         {
             return;
         }
@@ -268,19 +269,28 @@ public sealed class TestStructureAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    /// <summary>
+    /// Accepts protected methods and private methods with an attribute beside the helpers.
+    /// </summary>
+    private static bool IsOptionalHelper(MemberDeclarationSyntax member)
+    {
+        return member is MethodDeclarationSyntax { ExplicitInterfaceSpecifier: null } method &&
+            (method.AttributeLists.Any()
+                ? !method.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword) || m.IsKind(SyntaxKind.InternalKeyword) ||
+                    m.IsKind(SyntaxKind.ProtectedKeyword))
+                : method.Modifiers.Any(SyntaxKind.ProtectedKeyword));
+    }
+
     private static bool HasHelperRegion(TypeDeclarationSyntax type, MethodDeclarationSyntax[] methods)
     {
         var first = type.Members.IndexOf(methods[0]);
-        while (first > 0 && type.Members[first - 1] is MethodDeclarationSyntax previous &&
-            previous.Modifiers.Any(SyntaxKind.ProtectedKeyword) && !previous.AttributeLists.Any())
+        while (first > 0 && IsOptionalHelper(type.Members[first - 1]))
         {
             first--;
         }
 
         var tail = type.Members.Skip(first).ToArray();
-        if (tail.Any(m => m is not MethodDeclarationSyntax method ||
-            !methods.Contains(method) && (!method.Modifiers.Any(SyntaxKind.ProtectedKeyword) ||
-                method.AttributeLists.Any())))
+        if (tail.Any(m => !methods.Contains(m) && !IsOptionalHelper(m)))
         {
             return false;
         }

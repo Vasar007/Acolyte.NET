@@ -137,6 +137,9 @@ namespace AutoFixture
     [InlineData("Func<Task> run = async () => await ValueTask.FromResult(1);", false)]
     [InlineData("Func<Task<object>> run = async () => await Task.FromResult(1);", false)]
     [InlineData("Func<Task> run = async () => { await Task.Delay(1); };", false)]
+    [InlineData("Func<Task> run = async () => await Task.Delay(await Task.FromResult(1));", false)]
+    [InlineData("Func<Task> run = async () => await (await Task.FromResult(Task.CompletedTask)).WaitAsync(TimeSpan.Zero);", false)]
+    [InlineData("Func<Task> run = async () => await Task.Run(async () => { await Task.Yield(); });", true)]
     public async Task Wrapper_ReturnTypeMatches_ReportsOnlySimpleTaskCalls(string body, bool report)
     {
         // Arrange.
@@ -161,6 +164,9 @@ namespace AutoFixture
     [InlineData("private void CreateA() { } protected void CreateB() { }", "")]
     [InlineData("private protected void CreateA() { } private void CreateB() { }", "")]
     [InlineData("private void CreateA(int x = 0) { }", "")]
+    [InlineData("[Obsolete] private void First() { } private void Second() { }", "")]
+    [InlineData("private void First() { } [Obsolete] void Second() { }", "")]
+    [InlineData("private void First() { } [Obsolete] public void Second() { }", "ACO3011")]
     public async Task Helpers_InsideRegion_ChecksDefaultsAndOverloads(string helpers, string expected)
     {
         // Arrange.

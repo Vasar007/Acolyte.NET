@@ -15,9 +15,16 @@ public sealed class EnvironmentTests
     [InlineData("Console.ReadKey(true);", "ACO2008")]
     [InlineData("if (Console.IsInputRedirected) Console.ReadKey();", "ACO2008")]
     [InlineData("if (!Console.IsInputRedirected) return; Console.ReadKey();", "ACO2008")]
+    [InlineData("if (!Console.IsInputRedirected || Ready) Console.ReadKey();", "ACO2008")]
+    [InlineData("if (Console.IsInputRedirected && Ready) return; Console.ReadKey();", "ACO2008")]
+    [InlineData("if (!(Console.IsInputRedirected && Ready)) Console.ReadKey();", "ACO2008")]
+    [InlineData("_ = Console.IsInputRedirected && Console.ReadKey().Key == ConsoleKey.Q;", "ACO2008")]
+    [InlineData("while (Console.IsInputRedirected) Console.ReadKey();", "ACO2008")]
+    [InlineData("do Console.ReadKey(); while (!Console.IsInputRedirected);", "ACO2008")]
+    [InlineData("switch (1) { case 0: if (Ready) break; Console.ReadKey(); break; }", "ACO2008")]
     public async Task DirectRead_ReportsTheSelectedRule(string statement, string id)
     {
-        string source = "using System; sealed class C { void M() { " + statement + " } }";
+        string source = "using System; sealed class C { static bool Ready => true; void M() { " + statement + " } }";
         var diagnostic = Assert.Single(await AnalyzerTest.RunAsync(source, new EnvironmentAnalyzer()));
         Assert.Equal(id, diagnostic.Id);
     }
@@ -32,9 +39,17 @@ public sealed class EnvironmentTests
     [InlineData("if (Console.IsInputRedirected) throw new Exception(); Console.ReadKey();")]
     [InlineData("while (true) { if (Console.IsInputRedirected) break; Console.ReadKey(); }")]
     [InlineData("while (true) { if (Console.IsInputRedirected) continue; Console.ReadKey(); }")]
+    [InlineData("if (!Console.IsInputRedirected && Ready) Console.ReadKey();")]
+    [InlineData("if (Ready && !Console.IsInputRedirected) Console.ReadKey();")]
+    [InlineData("if (Console.IsInputRedirected || Ready) return; Console.ReadKey();")]
+    [InlineData("if (!(Console.IsInputRedirected || Ready)) Console.ReadKey();")]
+    [InlineData("_ = !Console.IsInputRedirected && Console.ReadKey().Key == ConsoleKey.Q;")]
+    [InlineData("_ = Console.IsInputRedirected || Console.ReadKey().Key == ConsoleKey.Q;")]
+    [InlineData("while (!Console.IsInputRedirected) { Console.ReadKey(); }")]
+    [InlineData("switch (1) { case 0: if (Console.IsInputRedirected) break; Console.ReadKey(); break; }")]
     public async Task IndirectOrGuardedRead_IsAccepted(string statement)
     {
-        string source = "using System; sealed class C { void M(TimeProvider clock) { " + statement + " } }";
+        string source = "using System; sealed class C { static bool Ready => true; void M(TimeProvider clock) { " + statement + " } }";
         Assert.Empty(await AnalyzerTest.RunAsync(source, new EnvironmentAnalyzer()));
     }
 
@@ -43,6 +58,8 @@ public sealed class EnvironmentTests
     [InlineData("System.Tuple<int, int>")]
     [InlineData("System.Threading.Tasks.Task<(int, string)>")]
     [InlineData("System.Threading.Tasks.ValueTask<(int, int)>")]
+    [InlineData("(int X, int Y)?")]
+    [InlineData("System.Threading.Tasks.Task<(int X, int Y)?>")]
     public async Task Return_ReportsPublicTupleResult(string type)
     {
         string source = $"public sealed class C {{ public {type} Read() => default!; }}";
