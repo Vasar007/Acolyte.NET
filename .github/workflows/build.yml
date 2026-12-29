@@ -118,9 +118,16 @@ jobs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           if ($IsLinux) {
-            # FSharp.Core gives trim warnings of its own.
-            dotnet publish Sources/Tests/Acolyte.PackageTests/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts"
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            # FSharp.Core names two resources that it does not contain. Print the output only for another warning.
+            $log = dotnet publish Sources/Tests/Acolyte.PackageTests/CSharp -c Release -r linux-x64 -o trimmed -p:PublishTrimmed=true -p:SuppressTrimAnalysisWarnings=true -p:TreatWarningsAsErrors=false "-p:AcolyteNETPackageVersion=$version" "-p:RestoreAdditionalProjectSources=$PWD/artifacts" 2>&1
+            $code = $LASTEXITCODE
+            $known = "warning IL2040: FSharp\.Core: Could not find embedded resource 'FSharp\w+\.FSharp\.Core'"
+            $other = $log -match '\bwarning\b.*:' -notmatch $known
+            if ($code -or $other) {
+              $log
+              throw "The trimmed publish returned $code. Unexpected warnings: $(@($other).Count)."
+            }
+            Write-Output "Published the trimmed client. Known FSharp.Core messages: $(@($log -match $known).Count)"
             ./trimmed/Acolyte.PackageTests.CSharp
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
