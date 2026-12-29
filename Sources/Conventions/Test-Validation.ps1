@@ -69,11 +69,17 @@ try {
 </Project>
 '@
     }
+    # Clients can read files beside the project.
+    Set-Content "$root/First Client/expected.txt" '42'
+    Set-Content "$root/Second/expected.txt" '42'
     Set-Content "$root/First Client/Program.cs" @'
 System.Console.WriteLine("C# result " + Example.Value());
-return Example.Value() == 42 ? 0 : 1;
+return Example.Value() == int.Parse(System.IO.File.ReadAllText("expected.txt")) ? 0 : 1;
 '@
-    Set-Content "$root/Second/Program.fs" 'printfn "F# result %d" (Example.Value())'
+    Set-Content "$root/Second/Program.fs" @'
+printfn "F# result %d" (Example.Value())
+exit (if Example.Value() = int (System.IO.File.ReadAllText "expected.txt") then 0 else 1)
+'@
     $options = @("-p:TestVersion=$version")
     $library = "$root/My Library/Example.cs"
     Set-Content $library 'public static class Example { public static int Value() => 42; }'
