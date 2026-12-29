@@ -115,11 +115,12 @@ public sealed class ResetableLazy<T>
         Action<T>? valueChecker,
         Action<T> disposeAction)
     {
-        _valueFactory = valueFactory.ThrowIfNull();
+        valueFactory.ThrowIfNull();
+        _valueFactory = () => CreateValue(valueFactory);
         _mode = mode.ThrowIfUndefined();
         _valueChecker = valueChecker;
         _disposeAction = disposeAction.ThrowIfNull();
-        _lazy = CreateLazy();
+        _lazy = new Lazy<T>(_valueFactory, _mode);
     }
 
     /// <summary>
@@ -144,7 +145,7 @@ public sealed class ResetableLazy<T>
                 _disposeAction(_lazy.Value);
             }
 
-            _lazy = CreateLazy();
+            _lazy = new Lazy<T>(_valueFactory, _mode);
         }
     }
 
@@ -154,7 +155,7 @@ public sealed class ResetableLazy<T>
     /// <remarks>
     /// <see cref="LazyThreadSafetyMode.PublicationOnly" /> retries a failed factory on the next read.
     /// Other modes cache the exception until reset or replacement. Assignment skips disposal.
-    /// After cancellation or a thread interruption, the getter resets and retries once in every mode.
+    /// After cancellation or a thread interruption, the getter retries once in every mode. It resets first, except inside the factory.
     /// </remarks>
     /// <exception cref="InvalidOperationException">
     /// The setter is called while the value factory is creating a value on this thread.
@@ -170,16 +171,11 @@ public sealed class ResetableLazy<T>
         }
         set
         {
-            if (Monitor.IsEntered(_lock))
-            {
-                ThrowIfCreating();
-            }
-
+            ThrowIfCreating();
             _valueChecker?.Invoke(value);
 
             lock (_lock)
             {
-                ThrowIfCreating();
                 _lazy = new Lazy<T>(() => value, _mode);
             }
         }
@@ -201,7 +197,11 @@ public sealed class ResetableLazy<T>
         {
         }
 
-        Reset();
+        if (!_isCreating)
+        {
+            Reset();
+        }
+
         return _lazy.Value;
     }
 
@@ -246,27 +246,25 @@ public sealed class ResetableLazy<T>
         }
     }
 
-    private Lazy<T> CreateLazy()
+    private T CreateValue(Func<T> valueFactory)
     {
-        return new Lazy<T>(CreateValue, _mode);
-    }
-
-    private T CreateValue()
-    {
+        // PublicationOnly lets a factory read its own wrapper, so calls can nest.
+        bool wasCreating = _isCreating;
         _isCreating = true;
         try
         {
-            return _valueFactory();
+            return valueFactory();
         }
         finally
         {
-            _isCreating = false;
+            _isCreating = wasCreating;
         }
     }
 
     private void ThrowIfCreating()
     {
-        if (_isCreating)
+        // Another thread does not hold the lock. It waits for the factory instead.
+        if (Monitor.IsEntered(_lock) && _isCreating)
         {
             throw new InvalidOperationException("Cannot reset or replace the lazy value from inside its value factory.");
         }

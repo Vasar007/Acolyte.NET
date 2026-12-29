@@ -3,6 +3,7 @@
 Use the [release notes][releases] to find a published version.
 After you update the packages, rebuild all projects that use them.
 
+- [C# results in 4.4](#c-results-in-44)
 - [C# results in 4.3](#c-results-in-43)
 - [Obsolete C# members in 4.3](#obsolete-c-members-in-43)
 - [C# names in 4.3](#c-names-in-43)
@@ -11,6 +12,22 @@ After you update the packages, rebuild all projects that use them.
 - [Resource scopes in 4.1](#resource-scopes-in-41)
 - [Upgrade to version 4](#upgrade-to-version-4)
 - [Upgrade to version 3](#upgrade-to-version-3)
+
+## C# results in 4.4
+
+A factory of `ResetableLazy<T>` can no longer reset or replace the value of its own wrapper.
+
+| Call inside the factory | Before | Since 4.4 |
+| --- | --- | --- |
+| `Reset()` | The wrapper lost the returned value and never disposed it | `InvalidOperationException` |
+| `Value = other` | The wrapper kept `other` and never disposed the returned value | `InvalidOperationException`, before the validator runs |
+| `IsValueCreated = false` | No effect | `InvalidOperationException` |
+
+If the factory does not catch the exception, the read of `Value` throws it.
+In the modes `None` and `ExecutionAndPublication`, each later read throws it again until a reset or an assignment.
+Move the call out of the factory, and make it after the read. A reset or an assignment on another thread still waits for the factory.
+
+In the mode `PublicationOnly`, a factory can read its own `Value` first. Before 4.4, a later reset in that factory could dispose the returned value too early.
 
 ## C# results in 4.3
 

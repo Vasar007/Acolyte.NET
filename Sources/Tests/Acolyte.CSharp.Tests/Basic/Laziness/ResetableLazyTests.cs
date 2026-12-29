@@ -222,15 +222,10 @@ public sealed class ResetableLazyTests
         Assert.False(lazy.IsValueCreated);
         Assert.Empty(disposed);
 
-        bool catchReset = true;
         ResetableLazy<object> guarded = null!;
         guarded = new ResetableLazy<object>(() =>
         {
-            if (catchReset)
-            {
-                Assert.Throws<InvalidOperationException>(guarded.Reset);
-            }
-
+            Assert.Throws<InvalidOperationException>(guarded.Reset);
             return new object();
         }, mode, null, disposed.Add);
 
@@ -238,7 +233,6 @@ public sealed class ResetableLazyTests
         Assert.True(guarded.IsValueCreated);
         Assert.Empty(disposed);
 
-        catchReset = false;
         guarded.Reset();
 
         Assert.Same(created, Assert.Single(disposed));
@@ -316,6 +310,72 @@ public sealed class ResetableLazyTests
 
         Assert.Same(created, Assert.Single(disposed));
         Assert.False(guarded.IsValueCreated);
+    }
+
+    [Theory]
+    [InlineData(null, 2)]
+    [InlineData(typeof(FormatException), 2)]
+    [InlineData(typeof(OperationCanceledException), 3)]
+    [InlineData(typeof(ThreadInterruptedException), 3)]
+    public void PublicationOnly_AfterNestedRead_StillRejectsChangesInsideFactory(
+        Type? nestedFailure, int expectedCalls)
+    {
+        int calls = 0;
+        int validations = 0;
+        var disposed = new List<object>();
+        ResetableLazy<object> lazy = null!;
+        lazy = new ResetableLazy<object>(() =>
+        {
+            if (++calls == 1)
+            {
+                Exception? failure = Record.Exception(() => lazy.Value);
+                Assert.Equal(nestedFailure, failure?.GetType());
+                Assert.Throws<InvalidOperationException>(lazy.Reset);
+                Assert.Throws<InvalidOperationException>(() => lazy.Value = new object());
+                Assert.Throws<InvalidOperationException>(() => lazy.IsValueCreated = false);
+            }
+            else if (nestedFailure is not null)
+            {
+                throw (Exception) Activator.CreateInstance(nestedFailure)!;
+            }
+
+            return new object();
+        }, LazyThreadSafetyMode.PublicationOnly, _ => ++validations, disposed.Add);
+
+        object created = lazy.Value;
+        Assert.Equal(expectedCalls, calls);
+        Assert.Equal(0, validations);
+        Assert.True(lazy.IsValueCreated);
+        Assert.Empty(disposed);
+
+        lazy.Reset();
+
+        Assert.Same(created, Assert.Single(disposed));
+    }
+
+    [Theory]
+    [InlineData(LazyThreadSafetyMode.None)]
+    [InlineData(LazyThreadSafetyMode.ExecutionAndPublication)]
+    [InlineData(LazyThreadSafetyMode.PublicationOnly)]
+    public void Value_SetDuringCreation_ReplacesTheFirstResultAfterwards(LazyThreadSafetyMode mode)
+    {
+        var original = new object();
+        var replacement = new object();
+        object? first = null;
+        ResetableLazy<object> lazy = null!;
+
+        ConcurrentWrite.Run(start =>
+        {
+            lazy = new ResetableLazy<object>(() =>
+            {
+                start();
+                return original;
+            }, mode);
+            first = lazy.Value;
+        }, () => lazy.Value = replacement);
+
+        Assert.Same(original, first);
+        Assert.Same(replacement, lazy.Value);
     }
 
     [Theory]
