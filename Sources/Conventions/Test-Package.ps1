@@ -20,6 +20,19 @@ function Read-Package([string] $Name) {
     }
 }
 
+# GitHub turns each printed warning into an annotation, so print the build output only on failure.
+function Invoke-Build([string] $Name, [string[]] $Warnings, [string[]] $Arguments) {
+    $PSNativeCommandUseErrorActionPreference = $false
+    $output = dotnet build @Arguments 2>&1 | Out-String
+    $found = @([regex]::Matches($output, '(?m)\bwarning\b(?: ([A-Za-z]\w*))?\s*:') |
+        ForEach-Object { $_.Groups[1].Success ? $_.Groups[1].Value : 'a warning without an ID' } | Sort-Object -Unique)
+    if ($LASTEXITCODE -or ($found -join ',') -cne (($Warnings | Sort-Object) -join ',')) {
+        Write-Host $output
+        throw "$Name returned $LASTEXITCODE. Expected warnings '$Warnings', got '$found'."
+    }
+    Write-Output "Built $Name. Expected warnings: $($found.Count ? $found -join ', ' : 'none')"
+}
+
 function Test-Consumer {
     param(
         [string] $Name,
@@ -30,8 +43,7 @@ function Test-Consumer {
         [string] $PackageId = $id,
         [string] $PackageVersion = $version,
         [string] $Configs = 'Acolyte,Acolyte.CSharp.Analyzers',
-        [switch] $NamespaceWarning,
-        [switch] $AwaitWarning
+        [string[]] $Warnings
     )
 
     $dir = (New-Item -ItemType Directory -Path "$root/$Name").FullName
@@ -66,24 +78,12 @@ namespace Sample
         public async System.Threading.Tasks.Task WaitAsync(System.Threading.Tasks.Task operation)
         {
             await operation;
+            X++;
         }
     }
 }
 '@
-    dotnet build $path -c $Configuration --source "$root/feed" "-p:RestorePackagesPath=$root/cache" |
-        Tee-Object -Variable output
-    if ([bool] ($output -match 'IDE0161') -ne $NamespaceWarning.IsPresent) {
-        throw "$Name had an unexpected result for IDE0161. $output"
-    }
-    if ([bool] ($output -match 'CA2007') -ne $AwaitWarning.IsPresent) {
-        throw "$Name had an unexpected result for CA2007. $output"
-    }
-    if ($Name -in 'Library', 'Tests', 'SkipLayout' -and [bool] ($output -match 'CA1707') -ne ($Name -eq 'Library')) {
-        throw "$Name had an unexpected result for CA1707. $output"
-    }
-    if ([bool] ($output -match 'CA1014') -ne ($Name -eq 'Audit')) {
-        throw "$Name had an unexpected result for CA1014. $output"
-    }
+    Invoke-Build $Name $Warnings @($path, '-c', $Configuration, '--source', "$root/feed", "-p:RestorePackagesPath=$root/cache")
 
     $state = dotnet msbuild $path "-p:Configuration=$Configuration" -getItem:EditorConfigFiles `
         -getProperty:Nullable,LangVersion,EnforceCodeStyleInBuild,Deterministic,AcolyteProfile,AnalysisMode,AnalysisModeStyle,AnalysisModeReliability,AnalysisModeSecurity,AnalysisModePerformance,EnablePackageValidation,AnalysisModeUsage | ConvertFrom-Json
@@ -100,7 +100,7 @@ namespace Sample
 try {
     Set-Content "$root/Directory.Packages.props" '<Project />'
     Set-Content "$root/Directory.Build.targets" '<Project />'
-    dotnet build $PSScriptRoot -c $Configuration
+    Invoke-Build $id @() @($PSScriptRoot, '-c', $Configuration)
     dotnet pack $PSScriptRoot -c $Configuration --no-build -o "$root/feed"
     $package = Read-Package $id
     $version = $package.Metadata.version
@@ -118,7 +118,7 @@ try {
     if (Compare-Object $assets $expected -CaseSensitive) { throw "Unexpected package contents. $assets" }
 
     $language = '<AcolyteCSharpLangVersion>12.0</AcolyteCSharpLangVersion><AcolyteNullable>enable</AcolyteNullable>'
-    Test-Consumer Library -Props $language -NamespaceWarning -AwaitWarning -Expected @{
+    Test-Consumer Library -Props $language -Warnings IDE0161, CA2007, CA1707 -Expected @{
         AcolyteProfile = 'Library'; AnalysisMode = 'Recommended'; AnalysisModeReliability = 'All'; EnablePackageValidation = 'true'
         Nullable = 'enable'; LangVersion = '12.0'; EnforceCodeStyleInBuild = 'true'; Deterministic = 'true'
     }
@@ -127,24 +127,24 @@ try {
         throw 'The SDK template differs from the repository settings.'
     }
     if (Test-Path "$root/Library/global.json") { throw 'The package wrote SDK settings into the consumer.' }
-    Test-Consumer LocalStyle -Style 'csharp_style_namespace_declarations = block_scoped' -AwaitWarning -Expected @{ Nullable = '' }
+    Test-Consumer LocalStyle -Style 'csharp_style_namespace_declarations = block_scoped' -Warnings CA2007, CA1707 -Expected @{ Nullable = '' }
     $overrides = '<Nullable>disable</Nullable><LangVersion>11.0</LangVersion>' +
         '<EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild><Deterministic>false</Deterministic>'
     $explicit = @{ Nullable = 'disable'; LangVersion = '11.0'; EnforceCodeStyleInBuild = 'false'; Deterministic = 'false' }
-    Test-Consumer Early -Props "$language$overrides" -AwaitWarning -Expected $explicit
-    Test-Consumer Late -Props $language -Project $overrides -AwaitWarning -Expected $explicit
-    Test-Consumer Legacy -Props $language -Project '<LangVersion>7.3</LangVersion>' -AwaitWarning -Expected @{ Nullable = ''; LangVersion = '7.3' }
+    Test-Consumer Early -Props "$language$overrides" -Warnings CA2007, CA1707 -Expected $explicit
+    Test-Consumer Late -Props $language -Project $overrides -Warnings CA2007, CA1707 -Expected $explicit
+    Test-Consumer Legacy -Props $language -Project '<LangVersion>7.3</LangVersion>' -Warnings CA2007, CA1707 -Expected @{ Nullable = ''; LangVersion = '7.3' }
     $disabled = '<AcolyteConventionsEnabled>false</AcolyteConventionsEnabled>'
     $sdk = @{ Nullable = ''; LangVersion = '14.0'; EnforceCodeStyleInBuild = 'false' }
     Test-Consumer Disabled -Project $disabled -Configs '' -Expected $sdk
     Test-Consumer DisabledEarly -Props "$language$disabled" -Configs '' -Expected $sdk
 
     $test = '<IsTestProject>true</IsTestProject>'
-    Test-Consumer Tests -Project $test -NamespaceWarning -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers,Acolyte.TestLayout'
+    Test-Consumer Tests -Project $test -Warnings IDE0161 -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers,Acolyte.TestLayout'
     $skipLayout = "$test<AcolyteTestLayoutEnabled>false</AcolyteTestLayoutEnabled>"
-    Test-Consumer SkipLayout -Project $skipLayout -NamespaceWarning -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers'
+    Test-Consumer SkipLayout -Project $skipLayout -Warnings IDE0161 -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers'
     $optOut = "$test<AcolyteTestConventionsEnabled>false</AcolyteTestConventionsEnabled>"
-    Test-Consumer OptOut -Project $optOut -NamespaceWarning
+    Test-Consumer OptOut -Project $optOut -Warnings IDE0161, CA1707
     foreach ($name in 'Tests', 'OptOut') {
         $path = Join-Path -Path $root -ChildPath $name -AdditionalChildPath "$name.csproj"
         dotnet format style $path --no-restore --diagnostics IDE0049 --severity warn
@@ -155,15 +155,15 @@ try {
     }
 
     Test-Consumer ProfileOff -Project '<AcolyteAnalyzerProfileEnabled>false</AcolyteAnalyzerProfileEnabled>' `
-        -NamespaceWarning -AwaitWarning -Configs 'Acolyte'
-    Test-Consumer Override -Project '<AnalysisModeReliability>None</AnalysisModeReliability>' -NamespaceWarning `
+        -Warnings IDE0161, CA2007, CA1707 -Configs 'Acolyte'
+    Test-Consumer Override -Project '<AnalysisModeReliability>None</AnalysisModeReliability>' -Warnings IDE0161, CA1707 `
         -Expected @{ AnalysisModeReliability = 'None'; AnalysisModeSecurity = 'All' }
-    Test-Consumer SdkMode -Project '<AnalysisMode>Default</AnalysisMode>' -NamespaceWarning `
+    Test-Consumer SdkMode -Project '<AnalysisMode>Default</AnalysisMode>' -Warnings IDE0161 `
         -Expected @{ AnalysisMode = 'Default'; AnalysisModeSecurity = '' }
-    Test-Consumer Audit -Project '<AcolyteProfile>Audit</AcolyteProfile>' -NamespaceWarning -AwaitWarning `
+    Test-Consumer Audit -Project '<AcolyteProfile>Audit</AcolyteProfile>' -Warnings IDE0161, CA2007, CA1707, CA1014 `
         -Configs 'Acolyte,Acolyte.Audit,Acolyte.CSharp.Analyzers' -Expected @{ AnalysisMode = 'All' }
 
-    dotnet build "$root/Library" -c $Configuration --no-restore
+    Invoke-Build 'Library again' @() @("$root/Library", '-c', $Configuration, '--no-restore')
     dotnet pack "$root/Library" -c $Configuration --no-build -o "$root/feed"
     $library = (Read-Package Library).Metadata
     $dependencies = $library.dependencies.OuterXml

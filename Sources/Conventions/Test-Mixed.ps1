@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-# Run from Test-Package.ps1 with a private feed and cache.
+# Run from Test-Package.ps1 with a private feed and cache. That script defines Invoke-Build.
 param([string] $Root, [string] $Version, [string] $Configuration)
 
 $ErrorActionPreference = 'Stop'
@@ -67,17 +67,13 @@ root = true
 [*.cs]
 dotnet_diagnostic.ACO1001.severity = warning
 '@
-dotnet build "$folder/Mixed.slnx" -c $Configuration "-p:RestoreAdditionalProjectSources=$Root/feed" |
-    Tee-Object -Variable output
+Invoke-Build Mixed @('ACO1001', 'FS1182') @("$folder/Mixed.slnx", '-c', $Configuration, "-p:RestoreAdditionalProjectSources=$Root/feed")
 foreach ($package in "Acolyte.Conventions/$Version", "Acolyte.CSharp.Analyzers/$analyzerVersion") {
     $id, $number = $package -split '/'
     $restored = "$package/$id.$number.nupkg".ToLowerInvariant()
     if ((Get-FileHash "$Root/feed/$id.$number.nupkg").Hash -ne (Get-FileHash "$Root/cache/$restored").Hash) {
         throw "The mixed solution did not use the local $id package."
     }
-}
-foreach ($rule in 'ACO1001', 'FS1182') {
-    if (!($output -match $rule)) { throw "Missing $rule in mixed build." }
 }
 foreach ($name in 'Numbers', 'Runner', 'Client') {
     $project = (Get-Item "$folder/$name/*.*proj").FullName
