@@ -47,7 +47,7 @@ Set `AcolyteProfile` in the project or `Directory.Build.props` to override detec
 | Library | Default | Application rules plus all Reliability and Documentation rules |
 | Application | Exe or WinExe | Recommended plus all Security, Interoperability, Usage, Maintainability and Performance rules |
 | Test | IsTestProject takes priority | Application rules with the recommended Performance set and test style |
-| Audit | Explicit | All, including style, with extra design and code metrics diagnostics |
+| Audit | Explicit | All quality rules, with extra design and code metrics diagnostics |
 
 Run `dotnet build -p:AcolyteAudit=true --no-incremental` to request the audit while keeping the project role.
 Without the second option, a project that is up to date reports nothing.
