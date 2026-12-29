@@ -110,7 +110,8 @@ public sealed class ModelAnalyzer : DiagnosticAnalyzer
 
             if (HasRequired(property) || type.IsRecord && type.InstanceConstructors
                 .SelectMany(c => c.Parameters)
-                .Any(p => p.Name == property.Name && p.Locations[0].Equals(property.Locations[0]) && HasRequired(p)))
+                .Any(p => p.Name == property.Name && HasRequired(p) &&
+                    p.Locations.Any(location => property.Locations.Contains(location))))
             {
                 context.ReportDiagnostic(Diagnostic.Create(Rule.RequiredValue, property.Locations[0], property.Name));
             }

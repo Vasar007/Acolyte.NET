@@ -53,6 +53,8 @@ public sealed class ModelAnalyzerTests
     [InlineData("[Required] int Count", true)]
     [InlineData("[property: Required] int Count", true)]
     [InlineData("[Required] int? Count", false)]
+    [InlineData("int original", false)]
+    [InlineData("[Required] int original", true)]
     public async Task Required_PositionalRecord_ChecksParameterAndProperty(string parameter, bool report)
     {
         // Arrange.
