@@ -390,7 +390,7 @@ public sealed class MinMaxWithSelectorTests
         (
             predefinedCollection.Min(MultiplyFunction.RedoubleInt64),
             predefinedCollection.Max(MultiplyFunction.RedoubleInt64)
-        ); ;
+        );
 
         // Act.
         var actualValue = predefinedCollection.MinMax(MultiplyFunction.RedoubleInt64);

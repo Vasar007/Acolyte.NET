@@ -227,3 +227,24 @@ dotnet_style_prefer_simplified_interpolation = false:suggestion
 
 # IDE0079: Remove unnecessary suppression
 dotnet_diagnostic.IDE0079.severity = error
+
+[Libraries/**.cs]
+# Keep public names, signatures and field access compatible with existing clients.
+dotnet_diagnostic.CA1000.severity = suggestion
+dotnet_diagnostic.CA1051.severity = suggestion
+dotnet_diagnostic.CA1711.severity = suggestion
+dotnet_diagnostic.CA1716.severity = suggestion
+dotnet_diagnostic.CA1720.severity = suggestion
+
+# Review disposal semantics, exception object names and explicit defaults separately.
+dotnet_diagnostic.CA1513.severity = suggestion
+dotnet_diagnostic.CA1805.severity = suggestion
+dotnet_diagnostic.CA1816.severity = suggestion
+
+[Libraries/Acolyte.CSharp/Assertions/Extensions/GenericThrowExtensions.cs]
+# Keep the framework guard in the assertion wrapper.
+dotnet_diagnostic.CA1871.severity = suggestion
+
+[Libraries/Acolyte.CSharp/Common/Extensions/ConvertibleExtensions.cs]
+# Custom IConvertible implementations can distinguish a null provider from CurrentCulture.
+dotnet_diagnostic.CA1305.severity = suggestion

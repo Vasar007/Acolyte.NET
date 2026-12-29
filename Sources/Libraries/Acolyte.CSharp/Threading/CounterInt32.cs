@@ -41,7 +41,7 @@ public sealed class CounterInt32 : IEquatable<CounterInt32>
     /// <inheritdoc />
     public override string ToString()
     {
-        return Value.ToString();
+        return Value.ToString(System.Globalization.CultureInfo.CurrentCulture);
     }
 
     /// <inheritdoc />

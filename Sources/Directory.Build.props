@@ -15,4 +15,11 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn Condition="'$(RequireXmlDocumentation)' != 'true'">$(NoWarn);CS1591</NoWarn>
+    <WarnOn Condition="'$(MSBuildProjectExtension)' == '.fsproj'">1182;3390</WarnOn>
+  </PropertyGroup>
+
 </Project>

@@ -22,6 +22,6 @@ public static class ThreadHelper
                          ? string.Empty
                          : ", params: " + string.Join(", ", outputObjects);
 
-        return $"On thread {Thread.CurrentThread.ManagedThreadId.ToString()}{message}";
+        return $"On thread {System.Environment.CurrentManagedThreadId}{message}";
     }
 }

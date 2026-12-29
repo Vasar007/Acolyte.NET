@@ -1,6 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System;
 using Acolyte.Common;
 using Acolyte.Common.Monads;
 using Acolyte.Linq.Expressions;
@@ -26,7 +24,7 @@ public class ValueWrapperBenchmarks
     public void Setup()
     {
         if (!EqualResults() || !EqualReasonables() || DefaultReasonable() || MissingWithDefault() != Fallback ||
-            Applied() != 4 || TupleItems() != 6 || CastEnum() != (int)DayOfWeek.Friday)
+            Applied() != 4 || TupleItems() != 6 || CastEnum() != (int) DayOfWeek.Friday)
         {
             throw new InvalidOperationException("Unexpected wrapper result.");
         }

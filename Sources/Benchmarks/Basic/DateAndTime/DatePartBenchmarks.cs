@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Acolyte.Basic.DateAndTime;
 using BenchmarkDotNet.Attributes;
 
@@ -9,8 +9,8 @@ public class DatePartBenchmarks
 {
     private static readonly DateTime Second = new(2024, 2, 29, 10, 20, 30, DateTimeKind.Utc);
 
-    private DateTime _first = Second.AddMilliseconds(400);
-    private DateTime _second = Second.AddMilliseconds(700);
+    private readonly DateTime _first = Second.AddMilliseconds(400);
+    private readonly DateTime _second = Second.AddMilliseconds(700);
 
     [GlobalSetup]
     public void Setup()
