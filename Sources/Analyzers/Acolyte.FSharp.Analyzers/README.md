@@ -45,6 +45,7 @@ The package also respects `RunAnalyzers` and `RunAnalyzersDuringBuild`.
 
 The check runs after compilation. It reads the compiler arguments, checks
 the typed project and reports diagnostics in the build output.
+It skips the files that build tools generate in the intermediate folder.
 A successful incremental build can skip the check. A full build pays
 for another type check. The package provides no live editor fixes.
 C# and F# use the same rule IDs for shared decisions. The C# analyzer
