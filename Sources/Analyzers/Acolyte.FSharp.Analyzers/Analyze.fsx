@@ -75,6 +75,12 @@ let checkVariable (value: FSharpMemberOrFunctionOrValue) =
     if RulePolicy.IsTestVariable value.DisplayName then
         report DiagnosticIds.TestVariable value.DeclarationLocation Messages.testVariable
 
+// Build tools write their source files into the intermediate folder.
+let intermediate = Path.GetDirectoryName(Path.GetFullPath input) + string Path.DirectorySeparatorChar
+
+let isGenerated (path: string) =
+    Path.GetFullPath(path).StartsWith(intermediate, StringComparison.OrdinalIgnoreCase)
+
 let hasTimeProvider =
     project.ProjectContext.GetReferencedAssemblies()
     |> Seq.exists (fun assembly ->
@@ -160,12 +166,9 @@ let checkComments path =
             let first = Seq.initInfinite id |> Seq.find (fun index -> RulePolicy.IsLongComment(index + 1))
             report DiagnosticIds.LongComment block[first] Messages.longComment
 
-let isGenerated (path: string) =
-    path.EndsWith(".AssemblyInfo.fs", StringComparison.OrdinalIgnoreCase) ||
-    path.EndsWith(".AssemblyAttributes.fs", StringComparison.OrdinalIgnoreCase)
-
 checkFriends ()
-for entity in project.AssemblySignature.Entities do checkExported entity
+for entity in project.AssemblySignature.Entities do
+    if not (isGenerated entity.DeclarationLocation.FileName) then checkExported entity
 for file in project.AssemblyContents.ImplementationFiles do
     if not (isGenerated file.FileName) then
         for declaration in file.Declarations do checkDeclaration declaration

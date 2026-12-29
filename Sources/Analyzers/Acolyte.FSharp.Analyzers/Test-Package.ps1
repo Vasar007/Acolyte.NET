@@ -33,6 +33,8 @@ try {
   <ItemGroup>
     <Compile Include="Contract.fsi" Condition="Exists('Contract.fsi')" />
     <Compile Include="Contract.fs" Condition="Exists('Contract.fs')" />
+    <Compile Include="obj/`$(Configuration)/net10.0/Tool.fs" Condition="Exists('obj/`$(Configuration)/net10.0/Tool.fs')" />
+    <Compile Include="Tool.fs" Condition="Exists('Tool.fs')" />
     <Compile Include="Example.fs" />
     <PackageReference Include="Acolyte.FSharp.Analyzers" Version="[$version]" PrivateAssets="all" />
   </ItemGroup>
@@ -150,6 +152,17 @@ type Source() =
     Test-Build @() 'ACO1004,ACO2005,ACO2005,ACO2005,ACO2005' -Messages "for 'HomeUrl'", "for 'ItemUrl'",
         "for 'InnerUrl'", "for 'HiddenUrl'"
     Remove-Item "$root/Contract.fs"
+    # A build tool writes this file. The same content of the author gives reports.
+    Set-Content "$root/obj/$Configuration/net10.0/Tool.fs" @"
+$comment
+module Tool
+type Link = { ToolUrl : string }
+let now () = System.DateTime.UtcNow
+"@
+    Test-Build @('-p:TreatWarningsAsErrors=true') ''
+    Move-Item "$root/obj/$Configuration/net10.0/Tool.fs" $root
+    Test-Build @() 'ACO1004,ACO2005,ACO2006'
+    Remove-Item "$root/Tool.fs"
     dotnet pack $project -c $Configuration -o "$root/feed" --no-restore
     $package = [IO.Compression.ZipFile]::OpenRead((Get-Item "$root/feed/Example.*.nupkg").FullName)
     try {
