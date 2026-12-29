@@ -3,12 +3,13 @@ param([Parameter(Mandatory)] [string] $Package)
 
 $ErrorActionPreference = 'Stop'
 $root = [IO.Directory]::CreateTempSubdirectory('acolyte-validation-').FullName
+$path = $env:PATH
 
 function Invoke-PackCheck([string[]] $Options, [string[]] $Expected, [switch] $ShouldFail) {
     $PSNativeCommandUseErrorActionPreference = $false
-    $log = dotnet pack "$root/Library/Example.csproj" -c Release -o "$root/feed" @Options 2>&1 | Out-String
+    $log = dotnet pack "$root/My Library/Example.csproj" -c Release -o "$root/feed" @Options 2>&1 | Out-String
     if (($LASTEXITCODE -ne 0) -ne $ShouldFail.IsPresent) { throw $log }
-    if (Get-ChildItem "$root/Library/obj/clients" -Force -ErrorAction SilentlyContinue) {
+    if (Get-ChildItem "$root/My Library/obj/clients" -Force -ErrorAction SilentlyContinue) {
         throw 'A pack check left a client workspace behind.'
     }
     foreach ($message in $Expected) {
@@ -17,9 +18,19 @@ function Invoke-PackCheck([string[]] $Options, [string[]] $Expected, [switch] $S
 }
 
 try {
+    # Nested commands must use the host of the build. A broken dotnet comes first on PATH.
+    Set-Alias dotnet (Get-Command dotnet -CommandType Application -TotalCount 1).Source
+    $folder = (New-Item -ItemType Directory -Path "$root/broken").FullName
+    if ($IsWindows) {
+        Set-Content "$folder/dotnet.cmd" '@exit /b 99'
+    } else {
+        Set-Content "$folder/dotnet" "#!/bin/sh`nexit 99"
+        chmod +x "$folder/dotnet"
+    }
+    $env:PATH = $folder + [IO.Path]::PathSeparator + $path
     $file = Get-Item -LiteralPath $Package
     $version = $file.BaseName.Substring('Acolyte.Conventions.'.Length)
-    foreach ($name in 'feed', 'Library', 'First Client', 'Second') {
+    foreach ($name in 'feed', 'My Library', 'First Client', 'Second') {
         New-Item -ItemType Directory -Path "$root/$name" | Out-Null
     }
     Copy-Item -LiteralPath $file.FullName -Destination "$root/feed"
@@ -28,7 +39,7 @@ try {
   <packageSources><clear /><add key="local" value="feed" /></packageSources>
 </configuration>
 '@
-    Set-Content "$root/Library/Example.csproj" @'
+    Set-Content "$root/My Library/Example.csproj" @'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -64,7 +75,7 @@ return Example.Value() == 42 ? 0 : 1;
 '@
     Set-Content "$root/Second/Program.fs" 'printfn "F# result %d" (Example.Value())'
     $options = @("-p:TestVersion=$version")
-    $library = "$root/Library/Example.cs"
+    $library = "$root/My Library/Example.cs"
     Set-Content $library 'public static class Example { public static int Value() => 42; }'
     Invoke-PackCheck $options @('C# result 42', 'F# result 42')
 
@@ -80,12 +91,13 @@ return Example.Value() == 42 ? 0 : 1;
     Invoke-PackCheck $baseline @('Set EnablePackageValidation=true') -ShouldFail
     Invoke-PackCheck ($baseline + '-p:EnablePackageValidation=true') @('CP0002') -ShouldFail
     Invoke-PackCheck ($baseline + '-p:EnablePackageValidation=false') @()
-    $project = "$root/Library/Example.csproj"
+    $project = "$root/My Library/Example.csproj"
     (Get-Content $project -Raw).Replace('<TargetFramework>net10.0</TargetFramework>',
         '<TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>') | Set-Content $project
     Set-Content $library 'public static class Example { public static int Value() => 42; }'
     Invoke-PackCheck $options @('C# result 42', 'F# result 42')
     Write-Output 'Package API and consumer checks passed.'
 } finally {
+    $env:PATH = $path
     Remove-Item -LiteralPath $root -Recurse -Force
 }

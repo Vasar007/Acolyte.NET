@@ -28,6 +28,9 @@
     </ItemGroup>
     <Error Condition="'@(_AcolyteArchive->Count())' != '1'" Text="Expected one NuGet package for $(PackageId)." />
     <PropertyGroup>
+      <!-- PATH can start with another SDK. -->
+      <_AcolyteDotNet>$(DOTNET_HOST_PATH)</_AcolyteDotNet>
+      <_AcolyteDotNet Condition="'$(_AcolyteDotNet)' == ''">dotnet</_AcolyteDotNet>
       <_AcolyteClient>%(AcolytePackageConsumer.FullPath)</_AcolyteClient>
       <_AcolyteArchivePath>@(_AcolyteArchive->'%(FullPath)')</_AcolyteArchivePath>
       <_AcolyteFeed>$([System.IO.Path]::GetDirectoryName('$(_AcolyteArchivePath)'))</_AcolyteFeed>
@@ -44,7 +47,6 @@
       <Output TaskParameter="DirectoriesCreated" ItemName="_AcolyteCreatedDirectory" />
     </MakeDir>
     <ItemGroup>
-      <_AcolyteArgument Include="&quot;$(_AcolyteClient)&quot;" />
       <_AcolyteArgument Include="-p:Configuration=&quot;$(Configuration)&quot;" />
       <_AcolyteArgument Include="-p:AcolytePackageId=$(PackageId)" />
       <_AcolyteArgument Include="-p:AcolytePackageVersion=$(_AcolyteVersion)" />
@@ -54,14 +56,16 @@
       <_AcolyteArgument Include="-p:RestorePackagesPath=&quot;$(_AcolyteCheckDir)/packages&quot;" />
       <_AcolyteArgument Include="-p:ArtifactsPath=&quot;$(_AcolyteCheckDir)/artifacts&quot;" />
     </ItemGroup>
-    <WriteLinesToFile File="$(_AcolyteCheckDir)/client.rsp" Lines="@(_AcolyteArgument)" Overwrite="true" />
-    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="dotnet msbuild @client.rsp -t:Restore -nologo" />
+    <WriteLinesToFile File="$(_AcolyteCheckDir)/client.rsp" Lines="&quot;$(_AcolyteClient)&quot;;@(_AcolyteArgument)" Overwrite="true" />
+    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="&quot;$(_AcolyteDotNet)&quot; msbuild @client.rsp -t:Restore -nologo" />
     <Error Condition="!Exists('$(_AcolyteRestored)')" Text="$(_AcolyteClient) must reference $(_AcolyteFileName) from the pack output." />
     <GetFileHash Files="@(_AcolyteArchive)">
       <Output TaskParameter="Hash" PropertyName="_AcolytePackedHash" />
     </GetFileHash>
     <VerifyFileHash File="$(_AcolyteRestored)" Hash="$(_AcolytePackedHash)" />
-    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="dotnet msbuild @client.rsp -t:Build,Run -nologo" />
+    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="&quot;$(_AcolyteDotNet)&quot; msbuild @client.rsp -t:Build -nologo" />
+    <!-- The Run target of the SDK does not quote the path of the executable. -->
+    <Exec WorkingDirectory="$(_AcolyteCheckDir)" Command="&quot;$(_AcolyteDotNet)&quot; run --no-build --no-launch-profile --project &quot;$(_AcolyteClient)&quot; @(_AcolyteArgument, ' ')" />
     <RemoveDir Directories="@(_AcolyteCreatedDirectory)" />
     <OnError ExecuteTargets="_AcolyteCleanConsumer" />
   </Target>

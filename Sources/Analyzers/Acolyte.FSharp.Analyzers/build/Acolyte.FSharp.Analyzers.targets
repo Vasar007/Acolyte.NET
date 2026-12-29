@@ -35,7 +35,12 @@
           Inputs="$(_AcolyteInput).options;$(_AcolyteInput).args;$(_AcolyteScript);@(Compile);@(ReferencePath)"
           Outputs="$(_AcolyteInput).passed">
     <Error Condition="!Exists('$(_AcolyteInput).args')" Text="The F# compiler did not provide arguments. Rebuild the project." />
-    <Exec Command="dotnet fsi --nologo --exec &quot;$(_AcolyteScript)&quot; &quot;$(_AcolyteInput)&quot;" />
+    <PropertyGroup>
+      <!-- PATH can start with another SDK. -->
+      <_AcolyteDotNet>$(DOTNET_HOST_PATH)</_AcolyteDotNet>
+      <_AcolyteDotNet Condition="'$(_AcolyteDotNet)' == ''">dotnet</_AcolyteDotNet>
+    </PropertyGroup>
+    <Exec Command="&quot;$(_AcolyteDotNet)&quot; fsi --nologo --exec &quot;$(_AcolyteScript)&quot; &quot;$(_AcolyteInput)&quot;" />
     <Touch Files="$(_AcolyteInput).passed" AlwaysCreate="true" />
   </Target>
 </Project>

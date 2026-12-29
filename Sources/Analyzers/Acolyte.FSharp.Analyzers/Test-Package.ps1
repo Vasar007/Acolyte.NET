@@ -4,6 +4,7 @@ param([ValidateSet('Debug', 'Release')] [string] $Configuration = 'Release')
 $ErrorActionPreference = 'Stop'
 $root = [IO.Directory]::CreateTempSubdirectory('Acolyte FSharp ').FullName
 $project = "$root/Example.fsproj"
+$path = $env:PATH
 
 function Test-Build([string[]] $Options, [string] $Expected, [switch] $ShouldFail) {
     $PSNativeCommandUseErrorActionPreference = $false
@@ -66,6 +67,16 @@ module Sample =
         other sut
 '@
     dotnet restore $project --source "$root/feed"
+    # Nested commands must use the host of the build. A broken dotnet comes first on PATH.
+    Set-Alias dotnet (Get-Command dotnet -CommandType Application -TotalCount 1).Source
+    $folder = (New-Item -ItemType Directory -Path "$root/broken").FullName
+    if ($IsWindows) {
+        Set-Content "$folder/dotnet.cmd" '@exit /b 99'
+    } else {
+        Set-Content "$folder/dotnet" "#!/bin/sh`nexit 99"
+        chmod +x "$folder/dotnet"
+    }
+    $env:PATH = $folder + [IO.Path]::PathSeparator + $path
     $all = 'ACO1002,ACO1004,ACO2005,ACO2005,ACO2006,ACO3002,ACO3002'
     Test-Build @() $all
     Test-Build @() ''
@@ -107,6 +118,7 @@ let lines = """
     } finally { $package.Dispose() }
     Write-Output 'Passed F# diagnostics, overrides, incremental builds and package isolation.'
 } finally {
+    $env:PATH = $path
     if ([IO.Path]::GetDirectoryName($root) -eq [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -and
         !(Get-Item -LiteralPath $root).LinkType) {
         Remove-Item -LiteralPath $root -Recurse -Force
