@@ -80,6 +80,6 @@ public sealed class ExpendableFormatString
 
     private string FormatInternal(IEnumerable<object> args)
     {
-        return string.Format(System.Globalization.CultureInfo.CurrentCulture, _format, args.ToArray());
+        return string.Format(provider: null, _format, args.ToArray());
     }
 }

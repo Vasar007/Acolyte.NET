@@ -121,6 +121,6 @@ public sealed class FormatString : IEquatable<FormatString>
 
     private static string FormatInternal(string format, IEnumerable<object> args)
     {
-        return string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args.ToArray());
+        return string.Format(provider: null, format, args.ToArray());
     }
 }

@@ -10,6 +10,7 @@ using Acolyte.Basic.Disposal;
 using Acolyte.Basic.Randomness;
 using Acolyte.Collections;
 using Acolyte.Collections.Concurrent;
+using Acolyte.Common;
 using Acolyte.Common.Monads;
 using Acolyte.Enumerations;
 using Acolyte.Linq;
@@ -70,6 +71,10 @@ Compatibility.DisposeExplicitly(reader);
 Compatibility.DisposeReader(reader);
 await Compatibility.DisposeAsync(new MemoryStream());
 
+var probe = new ProviderProbe();
+Check("lazy format provider", new FormatString("{0}", probe).Value == "null");
+Check("extended format provider", new ExpendableFormatString("{0}", probe).Format() == "null");
+
 Console.WriteLine(failures == 0 ? "The C# client passed." : $"{failures} checks of the C# client failed.");
 return failures;
 
@@ -87,4 +92,12 @@ internal enum Level
 
     [Description("Top")]
     High
+}
+
+internal sealed class ProviderProbe : IFormattable
+{
+    public string ToString(string? format, IFormatProvider? formatProvider)
+    {
+        return formatProvider is null ? "null" : "explicit";
+    }
 }
