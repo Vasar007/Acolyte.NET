@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj' and '$(AcolyteThirdPartyAnalyzersEnabled)' == 'true'">
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory)Acolyte.Meziantou.globalconfig"
-                       Condition="'$(DiscoverGlobalAnalyzerConfigFiles)' != 'false'" />
+                       Condition="'$(DiscoverGlobalAnalyzerConfigFiles)' != 'false' and '$(AcolyteMeziantouEnabled)' == 'true'" />
     <AdditionalFiles Include="BannedSymbols.txt" Exclude="@(AdditionalFiles)" Condition="Exists('BannedSymbols.txt')" />
     <AdditionalFiles Include="PublicAPI.*.txt" Exclude="@(AdditionalFiles)"
                      Condition="'$(AcolytePublicApiEnabled)' == 'true'" />
@@ -16,6 +16,8 @@
     <ItemGroup>
       <_AcolyteSkip Include="Meziantou.Analyzer;Microsoft.CodeAnalysis.BannedApiAnalyzers;Microsoft.CodeAnalysis.PublicApiAnalyzers"
                      Condition="'$(MSBuildProjectExtension)' != '.csproj' or '$(AcolyteThirdPartyAnalyzersEnabled)' != 'true'" />
+      <!-- Meziantou warns about common code with its own defaults, so a project must ask for it. -->
+      <_AcolyteSkip Include="Meziantou.Analyzer" Condition="'$(AcolyteMeziantouEnabled)' != 'true'" />
       <_AcolyteSkip Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Condition="'$(AcolytePublicApiEnabled)' != 'true'" />
       <_AcolyteSkip Remove="@(PackageReference)" />
       <_AcolyteDependency Include="@(_AcolyteSkip)" NuGetPackageId="%(_AcolyteSkip.Identity)" />
