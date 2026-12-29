@@ -93,6 +93,9 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
                 case IWhileLoopOperation { ConditionIsTop: true, Condition: { } check } loop when loop.Body == child:
                     guarded = ProvesInteractive(check, console, outcome: true);
                     break;
+                case IForLoopOperation { Condition: { } check } loop when loop.Body == child:
+                    guarded = ProvesInteractive(check, console, outcome: true);
+                    break;
                 case IBlockOperation block:
                     preceding = block.Operations;
                     break;
@@ -102,7 +105,8 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
             }
 
             if (guarded || preceding.TakeWhile(op => op != child).OfType<IConditionalOperation>().Any(condition =>
-                ProvesInteractive(condition.Condition, console, outcome: false) && Exits(condition.WhenTrue)))
+                (Exits(condition.WhenTrue) && ProvesInteractive(condition.Condition, console, outcome: false)) ||
+                (Exits(condition.WhenFalse) && ProvesInteractive(condition.Condition, console, outcome: true))))
             {
                 return;
             }
@@ -111,7 +115,7 @@ public sealed class EnvironmentAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule.RedirectedInput, call.Syntax.GetLocation()));
     }
 
-    private static bool Exits(IOperation operation)
+    private static bool Exits(IOperation? operation)
     {
         if (operation is IBlockOperation { Operations.Length: > 0 } block)
         {

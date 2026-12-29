@@ -20,6 +20,9 @@ public sealed class EnvironmentTests
     [InlineData("if (!(Console.IsInputRedirected && Ready)) Console.ReadKey();", "ACO2008")]
     [InlineData("_ = Console.IsInputRedirected && Console.ReadKey().Key == ConsoleKey.Q;", "ACO2008")]
     [InlineData("while (Console.IsInputRedirected) Console.ReadKey();", "ACO2008")]
+    [InlineData("for (int i = 0; i < 2; i++) Console.ReadKey();", "ACO2008")]
+    [InlineData("for (Console.ReadKey(); !Console.IsInputRedirected;) { }", "ACO2008")]
+    [InlineData("if (Console.IsInputRedirected) Console.WriteLine(); else return; Console.ReadKey();", "ACO2008")]
     [InlineData("do Console.ReadKey(); while (!Console.IsInputRedirected);", "ACO2008")]
     [InlineData("switch (1) { case 0: if (Ready) break; Console.ReadKey(); break; }", "ACO2008")]
     public async Task DirectRead_ReportsTheSelectedRule(string statement, string id)
@@ -46,6 +49,8 @@ public sealed class EnvironmentTests
     [InlineData("_ = !Console.IsInputRedirected && Console.ReadKey().Key == ConsoleKey.Q;")]
     [InlineData("_ = Console.IsInputRedirected || Console.ReadKey().Key == ConsoleKey.Q;")]
     [InlineData("while (!Console.IsInputRedirected) { Console.ReadKey(); }")]
+    [InlineData("for (int i = 0; i < 2 && !Console.IsInputRedirected; i++) Console.ReadKey();")]
+    [InlineData("if (!Console.IsInputRedirected && Ready) Console.WriteLine(); else return; Console.ReadKey();")]
     [InlineData("switch (1) { case 0: if (Console.IsInputRedirected) break; Console.ReadKey(); break; }")]
     public async Task IndirectOrGuardedRead_IsAccepted(string statement)
     {

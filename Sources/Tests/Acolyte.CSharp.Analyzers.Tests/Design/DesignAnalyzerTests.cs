@@ -46,6 +46,7 @@ public sealed class DesignAnalyzerTests
     [InlineData("{ _ = System.HashCode.Combine(Value); return Value; }")]
     [InlineData("{ System.HashCode.Combine(Value); return Value; }")]
     [InlineData("=> HashCode.Combine(Value);")]
+    [InlineData("{ var hash = new System.HashCode(); System.Action add = () => { var part = new System.HashCode(); part.Add(1); }; return hash.ToHashCode(); }")]
     public async Task ReportsCustomHashAlgorithmsOnTheOverride(string body)
     {
         // Arrange.

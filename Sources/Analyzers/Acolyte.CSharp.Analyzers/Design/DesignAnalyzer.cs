@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Acolyte.Common.Analyzers;
@@ -225,6 +226,8 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
         var hasAdd = false;
         var hasToHashCode = false;
         var hasXor = false;
+        var results = new HashSet<ISymbol?>(SymbolEqualityComparer.Default);
+        var nestedAdds = new HashSet<ISymbol?>(SymbolEqualityComparer.Default);
         var hasResult = declaration.ExpressionBody is { Expression: not ThrowExpressionSyntax };
         foreach (var node in declaration.DescendantNodes())
         {
@@ -244,16 +247,28 @@ public sealed class DesignAnalyzer : DiagnosticAnalyzer
                 context.SemanticModel.GetOperation(invocation, context.CancellationToken) is IInvocationOperation call &&
                 SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, hashCode))
             {
-                hasAdd |= call.TargetMethod.Name is "Add" or "AddBytes";
+                var accumulator = (call.Instance as ILocalReferenceOperation)?.Local;
+                if (call.TargetMethod.Name is "Add" or "AddBytes")
+                {
+                    hasAdd |= !nested;
+                    nestedAdds.Add(accumulator);
+                }
+
                 if (!nested && call.Parent is not (IExpressionStatementOperation or IAssignmentOperation { Target: IDiscardOperation }))
                 {
                     hasCombine |= call.TargetMethod.Name == "Combine";
-                    hasToHashCode |= call.TargetMethod.Name == "ToHashCode";
+                    if (call.TargetMethod.Name == "ToHashCode")
+                    {
+                        hasToHashCode = true;
+                        results.Add(accumulator);
+                    }
                 }
             }
         }
 
-        bool usesHashCode = hasCombine || (hasAdd && hasToHashCode);
+        // A lambda can fill the returned accumulator or a different one.
+        bool addsInLambda = nestedAdds.Any(accumulator => accumulator is not null && results.Contains(accumulator));
+        bool usesHashCode = hasCombine || (hasToHashCode && (hasAdd || addsInLambda));
         if (hasResult && (hasXor || !usesHashCode))
         {
             context.ReportDiagnostic(Diagnostic.Create(Rule.UseHashCode, declaration.Identifier.GetLocation()));
