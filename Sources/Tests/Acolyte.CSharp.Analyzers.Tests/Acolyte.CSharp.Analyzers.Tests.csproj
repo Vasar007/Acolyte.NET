@@ -12,6 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
     <ProjectReference Include="../../Analyzers/Acolyte.CSharp.Analyzers/Acolyte.CSharp.Analyzers.csproj" />
     <ProjectReference Include="../../Analyzers/Acolyte.CSharp.Analyzers.CodeFixes/Acolyte.CSharp.Analyzers.CodeFixes.csproj" />
+    <None Include="../../Analyzers/Acolyte.CSharp.Analyzers/AnalyzerReleases.*.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- These tests compile the analyzer implementation and do not consume its package rules. -->
   <Import Project="../../Analyzers/Directory.Build.targets" />

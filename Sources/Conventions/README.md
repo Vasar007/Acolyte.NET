@@ -4,22 +4,20 @@ Install this development package in an SDK project to share build settings.
 It selects [a profile](#profiles) and applies the settings for the project language.
 For a library, you can also [check the API and run clients against a local package](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Conventions/PackageValidation.md).
 
-## Local setup
+## Install
 
-Run `dotnet pack Sources/Conventions -c Release -o artifacts/local` from the repository root.
-Add the output folder to your NuGet sources. Use the version in the file name.
+Add the package to the project file.
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Acolyte.Conventions" Version="VERSION" PrivateAssets="all" />
+  <PackageReference Include="Acolyte.Conventions" Version="1.0.0" PrivateAssets="all" />
 </ItemGroup>
 ```
 
 For C# diagnostics and the editor fix, add a separate reference to
 `Acolyte.CSharp.Analyzers` with the same attributes. Either package works alone.
 With central package management, put each version in `Directory.Packages.props`
-and omit `Version` from the references. Use a fresh cache when you replace a local package
-with another build of the same version.
+and omit `Version` from the references.
 
 ## Choose the SDK
 
@@ -103,6 +101,12 @@ leaves `WarnOn` empty. Set your own list to override it.
 C# style settings and Roslyn diagnostics stay out of F# projects.
 Keep Fantomas and FSharpLint in your local tool manifest if you use them.
 Other project languages receive only the common settings.
+
+## Try a local build
+
+Run `dotnet pack Sources/Conventions -c Release -o artifacts/local` from the root of a repository clone.
+Add the output folder to your NuGet sources. Use the version in the file name.
+Use a fresh cache when you replace a local package with another build of the same version.
 
 ## Tests
 

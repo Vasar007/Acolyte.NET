@@ -29,7 +29,7 @@ of a nonempty sequence of integers in one call.
 
 ## Guides
 
-- [Build and try the optional C# analyzers and editor fix locally](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Analyzers/Acolyte.CSharp.Analyzers/README.md)
+- [Add the optional C# analyzers and editor fix](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Analyzers/Acolyte.CSharp.Analyzers/README.md)
 - [Check F# projects at build time](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Analyzers/Acolyte.FSharp.Analyzers/README.md)
 - [Browse analyzer rules, examples and fixes](https://github.com/Vasar007/Acolyte.NET/blob/master/Docs/Rules/README.md)
 - [Run the console example][example]
@@ -45,7 +45,7 @@ of a nonempty sequence of integers in one call.
 - [Trimmed and Native AOT applications][trimming]
 - [Upgrade to a new version][upgrade]
 - [Build and test the source][build]
-- [Share C# and F# build settings and check local NuGet packages](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Conventions/README.md)
+- [Share C# and F# build settings and check NuGet packages](https://github.com/Vasar007/Acolyte.NET/blob/master/Sources/Conventions/README.md)
 - [Explore the performance studies on the wiki][wiki]
 - [Read the release notes][releases]
 
