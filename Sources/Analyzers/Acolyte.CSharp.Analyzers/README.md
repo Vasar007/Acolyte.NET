@@ -59,11 +59,14 @@ from the file name.
 
 Keep the default NuGet asset selection, including `build`, and use
 `PrivateAssets="all"`. Restore the following packages from nuget.org or
-your mirror. NuGet resolves the analyzer assemblies separately.
+your mirror. NuGet resolves the analyzer assemblies separately. Each of them
+stays silent until the project asks for it.
 
-- `Meziantou.Analyzer` runs automatically. Missing cancellation tokens
-  and time providers raise warnings. File names, commas and sealing are
-  suggestions. MA0004 is off so CA2007 can follow the project's async policy.
+- `Meziantou.Analyzer` starts with `AcolyteMeziantouEnabled` set to `true`
+  in the project. Most of its rules then raise warnings with the defaults of
+  that tool, so a strict build can fail. This package lowers its errors to
+  warnings. File names, commas and sealing are suggestions. MA0004 is off so
+  CA2007 can follow the project's async policy.
 - `Microsoft.CodeAnalysis.BannedApiAnalyzers` reads `BannedSymbols.txt`
   beside the project. For example, add
   `P:System.DateTime.UtcNow;Use a time provider` to flag direct clock reads.
@@ -73,9 +76,9 @@ your mirror. NuGet resolves the analyzer assemblies separately.
   file and review changes in the second. Set `AcolytePublicApiEnabled`
   to `false` to skip this check or `true` for custom `AdditionalFiles`.
 
-Set `AcolyteThirdPartyAnalyzersEnabled` to `false` to run only Acolyte
-and your own analyzers. NuGet still restores the dependencies. A direct
-reference to a tool keeps that tool active. Project `.editorconfig`
+Set `AcolyteThirdPartyAnalyzersEnabled` to `false` to skip all three.
+NuGet still restores the dependencies. A direct reference to a tool keeps
+that tool active with its own defaults. Project `.editorconfig`
 settings take precedence over package severity settings.
 
 ## Rules
