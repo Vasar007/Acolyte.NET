@@ -98,6 +98,20 @@ internal static class Rule
         DesignCategory
     );
 
+    internal static readonly DiagnosticDescriptor RecordOutput = Create(
+        DiagnosticIds.RecordOutput,
+        "Review sensitive strings in record output",
+        "Generated record text can include the value of '{0}'",
+        DesignCategory
+    );
+
+    internal static readonly DiagnosticDescriptor RequiredValue = Create(
+        DiagnosticIds.RequiredValue,
+        "Review required values in input models",
+        "Required cannot distinguish missing '{0}' from its default value",
+        DesignCategory
+    );
+
     internal static readonly DiagnosticDescriptor TestConstructor = Create(
         DiagnosticIds.TestConstructor,
         "Declare an explicit test class constructor",
