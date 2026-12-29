@@ -80,7 +80,8 @@ Set `AcolyteThirdPartyAnalyzersEnabled` to `false` to skip all three.
 NuGet still restores the dependencies. A direct reference to a tool keeps
 that tool active with its own defaults. It needs at least the version that
 this package lists as a dependency. For an older version, NuGet stops the
-restore with NU1605, even if the tools are off. Update that reference.
+restore with NU1605, even if the tools are off. With central transitive
+pinning, the error is NU1109. Update that reference or the central version.
 
 Project `.editorconfig` settings take precedence over package severity settings.
 

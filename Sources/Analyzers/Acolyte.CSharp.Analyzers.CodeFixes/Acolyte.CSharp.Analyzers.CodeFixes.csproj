@@ -32,7 +32,8 @@
     <ProjectReference Include="../Acolyte.CSharp.Analyzers/Acolyte.CSharp.Analyzers.csproj" PrivateAssets="all" />
     <None Include="$(OutputPath)Acolyte.CSharp.Analyzers.dll;$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs/" />
     <None Include="../Acolyte.CSharp.Analyzers/README.md;../../../LICENSE;../../../Media/AcolyteIcon.png" Pack="true" PackagePath="/" />
-    <None Include="../Acolyte.CSharp.Analyzers/build/*" Pack="true" PackagePath="build/" />
+    <!-- NuGet passes the tools on to dependent projects, so their switches must follow. -->
+    <None Include="../Acolyte.CSharp.Analyzers/build/*" Pack="true" PackagePath="build/;buildTransitive/" />
     <!-- Match the dependency group without exposing any library assembly. -->
     <None Include="../Acolyte.CSharp.Analyzers/_._" Pack="true" PackagePath="lib/$(TargetFramework)/" />
   </ItemGroup>
