@@ -107,6 +107,7 @@ try {
     $expected = @("$id.nuspec", 'AcolyteIcon.png', 'LICENSE', 'README.md', "build/$id.props",
         "build/$id.targets", 'build/Acolyte.globalconfig', 'build/Acolyte.Tests.globalconfig',
         'build/Acolyte.CSharp.Analyzers.globalconfig', 'build/Acolyte.TestAnalyzers.globalconfig',
+        'build/Acolyte.TestLayout.globalconfig',
         'build/Acolyte.PackageValidation.targets', 'build/Acolyte.FSharp.targets', 'build/Acolyte.CSharp.targets',
         'buildMultiTargeting/Acolyte.Conventions.targets', 'build/Acolyte.Audit.globalconfig', 'PackageValidation.md',
         'tools/global.json')
@@ -135,7 +136,9 @@ try {
     Test-Consumer DisabledEarly -Props "$language$disabled" -Configs '' -Expected $sdk
 
     $test = '<IsTestProject>true</IsTestProject>'
-    Test-Consumer Tests -Project $test -NamespaceWarning -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers'
+    Test-Consumer Tests -Project $test -NamespaceWarning -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers,Acolyte.TestLayout'
+    $skipLayout = "$test<AcolyteTestLayoutEnabled>false</AcolyteTestLayoutEnabled>"
+    Test-Consumer SkipLayout -Project $skipLayout -NamespaceWarning -Configs 'Acolyte,Acolyte.Tests,Acolyte.CSharp.Analyzers,Acolyte.TestAnalyzers'
     $optOut = "$test<AcolyteTestConventionsEnabled>false</AcolyteTestConventionsEnabled>"
     Test-Consumer OptOut -Project $optOut -NamespaceWarning
     foreach ($name in 'Tests', 'OptOut') {

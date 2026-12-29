@@ -83,6 +83,9 @@ The style defaults prefer file-scoped namespaces, external using directives, bra
 block methods and built-in type names. Tests prefer framework names such as `Int32`.
 The optional C# analyzer package adds suggestions for design and style. Audit raises
 these checks to warnings. Test rules apply to tests only.
+Test diagnostics stay at suggestion level even in Audit. Set
+`AcolyteTestLayoutEnabled=false` to skip the section, name and helper layout
+suggestions (ACO3005, ACO3006 and ACO3011) in existing test suites.
 Use `AcolyteTestConventionsEnabled=false` to skip test overrides or
 `AcolyteAnalyzerProfileEnabled=false` to skip additional analyzer profiles.
 Your `.editorconfig` takes precedence over the shared global configuration.

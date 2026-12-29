@@ -31,6 +31,14 @@ The testing rules recognize xUnit, NUnit and MSTest attributes.
 | [ACO3002](CSharp/ACO3002.md) | C# | Testing | Info | No | No | Replace sut with a name that describes the object. |
 | [ACO3003](CSharp/ACO3003.md) | C# | Testing | Info | No | No | Replace tuple parameters in tests. |
 | [ACO3004](CSharp/ACO3004.md) | C# | Testing | Info | No | No | Name a separate NUnit source type. |
+| [ACO3005](CSharp/ACO3005.md) | C# | Testing | Info | No | No | Use Arrange, Act and Assert sections. |
+| [ACO3006](CSharp/ACO3006.md) | C# | Testing | Info | No | No | Name the operation, condition and expected result. |
+| [ACO3007](CSharp/ACO3007.md) | C# | Testing | Info | No | No | Declare the NUnit fixture and its parallel policy. |
+| [ACO3008](CSharp/ACO3008.md) | C# | Testing | Info | No | No | Create interface substitutes in a builder. |
+| [ACO3009](CSharp/ACO3009.md) | C# | Testing | Info | No | No | Review redundant async wrappers. |
+| [ACO3010](CSharp/ACO3010.md) | C# | Testing | Info | No | No | Pass constructor arguments through unchanged. |
+| [ACO3011](CSharp/ACO3011.md) | C# | Testing | Info | No | No | Keep private test helpers together at the end. |
+| [ACO3012](CSharp/ACO3012.md) | C# | Testing | Info | No | No | Use one helper per dependency. |
 
 ## F# rules
 
