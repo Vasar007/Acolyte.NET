@@ -37,7 +37,7 @@ public static class BigIntegerExtensions
     /// </returns>
     public static string ToHexadecimalString(this BigInteger bigint)
     {
-        return bigint.ToString("X");
+        return bigint.ToString("X", CultureInfo.CurrentCulture);
     }
 
     /// <summary>

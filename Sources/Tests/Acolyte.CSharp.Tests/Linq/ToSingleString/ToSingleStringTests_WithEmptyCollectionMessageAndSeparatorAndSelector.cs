@@ -41,7 +41,7 @@ public sealed partial class ToSingleStringTests
     {
         // Arrange.
         const IEnumerable<int>? nullValue = null;
-        const string expectedValue = "Collection is empty"; ;
+        const string expectedValue = "Collection is empty";
         string separator = Strings.DefaultItemSeparator;
 
         // Act.

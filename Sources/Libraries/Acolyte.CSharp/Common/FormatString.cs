@@ -86,7 +86,7 @@ public sealed class FormatString : IEquatable<FormatString>
 
         if (ReferenceEquals(this, other)) return true;
 
-        return Value.Equals(other.Value);
+        return string.Equals(Value, other.Value, System.StringComparison.Ordinal);
     }
 
     #endregion
@@ -121,6 +121,6 @@ public sealed class FormatString : IEquatable<FormatString>
 
     private static string FormatInternal(string format, IEnumerable<object> args)
     {
-        return string.Format(format, args.ToArray());
+        return string.Format(provider: null, format, args.ToArray());
     }
 }

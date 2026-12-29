@@ -682,7 +682,7 @@ public static class TaskExtensions
         // Only this overload validates the delay before it checks for a completed task.
         return task is { IsCompleted: true } && IsDelayValidOnAllRuntimes(timeout)
             ? task
-            : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: false).Unwrap();
+            : WaitWithTimeoutAsync(task, timeout, throwOnTimeout: false, cancellationToken).Unwrap();
     }
 
     /// <summary>
@@ -712,11 +712,11 @@ public static class TaskExtensions
     {
         return task is { IsCompleted: true }
             ? task
-            : WaitWithTimeoutAsync(task, timeout, cancellationToken, throwOnTimeout: true).Unwrap();
+            : WaitWithTimeoutAsync(task, timeout, throwOnTimeout: true, cancellationToken).Unwrap();
     }
 
     private static async Task<Task> WaitWithTimeoutAsync(Task task, TimeSpan timeout,
-        CancellationToken cancellationToken, bool throwOnTimeout)
+        bool throwOnTimeout, CancellationToken cancellationToken)
     {
         task.ThrowIfNullDiscard();
 

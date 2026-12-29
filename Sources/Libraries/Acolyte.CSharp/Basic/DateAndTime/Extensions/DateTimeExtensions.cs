@@ -17,7 +17,7 @@ public static class DateTimeExtensions
     /// <returns>The text in the <see cref="DateTimeHelper.SimpleFormat" /> format.</returns>
     public static string ToSimpleString(this DateTime dateTime)
     {
-        return dateTime.ToString(DateTimeHelper.SimpleFormat);
+        return dateTime.ToString(DateTimeHelper.SimpleFormat, System.Globalization.CultureInfo.CurrentCulture);
     }
 
     /// <summary>
