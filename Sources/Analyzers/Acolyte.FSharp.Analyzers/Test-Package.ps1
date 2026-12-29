@@ -33,8 +33,7 @@ try {
   <ItemGroup>
     <Compile Include="Contract.fsi" Condition="Exists('Contract.fsi')" />
     <Compile Include="Contract.fs" Condition="Exists('Contract.fs')" />
-    <Compile Include="obj/`$(Configuration)/net10.0/Tool.fs" Condition="Exists('obj/`$(Configuration)/net10.0/Tool.fs')" />
-    <Compile Include="Tool.fs" Condition="Exists('Tool.fs')" />
+    <Compile Include="`$(ToolFile)" Condition="'`$(ToolFile)' != ''" />
     <Compile Include="Example.fs" />
     <PackageReference Include="Acolyte.FSharp.Analyzers" Version="[$version]" PrivateAssets="all" />
   </ItemGroup>
@@ -153,16 +152,28 @@ type Source() =
         "for 'InnerUrl'", "for 'HiddenUrl'"
     Remove-Item "$root/Contract.fs"
     # A build tool writes this file. The same content of the author gives reports.
-    Set-Content "$root/obj/$Configuration/net10.0/Tool.fs" @"
+    $generated = "obj/$Configuration/net10.0/Tool.fs"
+    Set-Content "$root/$generated" @"
 $comment
 module Tool
 type Link = { ToolUrl : string }
 let now () = System.DateTime.UtcNow
 "@
-    Test-Build @('-p:TreatWarningsAsErrors=true') ''
-    Move-Item "$root/obj/$Configuration/net10.0/Tool.fs" $root
-    Test-Build @() 'ACO1004,ACO2005,ACO2006'
-    Remove-Item "$root/Tool.fs"
+    Copy-Item "$root/$generated" $root
+    Test-Build @("-p:ToolFile=$generated", '-p:TreatWarningsAsErrors=true') ''
+    Test-Build @('-p:ToolFile=Tool.fs') 'ACO1004,ACO2005,ACO2006'
+    if ($IsLinux) {
+        # A link gives the project a second path. Another case gives another folder.
+        New-Item -ItemType SymbolicLink -Path "$root/link" -Target $root | Out-Null
+        $real, $project = $project, "$root/link/Example.fsproj"
+        Test-Build @("-p:ToolFile=$root/link/$generated", '-p:TreatWarningsAsErrors=true') ''
+        $project = $real
+        [IO.Directory]::Delete("$root/link")
+        $author = $generated.Replace('obj/', 'Obj/')
+        New-Item -ItemType Directory -Path (Split-Path "$root/$author") | Out-Null
+        Move-Item "$root/Tool.fs" "$root/$author"
+        Test-Build @("-p:ToolFile=$author") 'ACO1004,ACO2005,ACO2006'
+    }
     dotnet pack $project -c $Configuration -o "$root/feed" --no-restore
     $package = [IO.Compression.ZipFile]::OpenRead((Get-Item "$root/feed/Example.*.nupkg").FullName)
     try {

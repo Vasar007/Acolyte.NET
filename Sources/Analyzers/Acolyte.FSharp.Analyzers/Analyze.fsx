@@ -76,10 +76,13 @@ let checkVariable (value: FSharpMemberOrFunctionOrValue) =
         report DiagnosticIds.TestVariable value.DeclarationLocation Messages.testVariable
 
 // Build tools write their source files into the intermediate folder.
-let intermediate = Path.GetDirectoryName(Path.GetFullPath input) + string Path.DirectorySeparatorChar
-
-let isGenerated (path: string) =
-    Path.GetFullPath(path).StartsWith(intermediate, StringComparison.OrdinalIgnoreCase)
+let isGenerated =
+    // The project path can contain a link, but the process folder is physical.
+    let fullPath path = Path.GetFullPath(path, Path.GetDirectoryName settings["project"])
+    let intermediate = Path.GetDirectoryName(fullPath input) + string Path.DirectorySeparatorChar
+    let comparison =
+        if OperatingSystem.IsWindows() then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
+    fun (path: string) -> (fullPath path).StartsWith(intermediate, comparison)
 
 let hasTimeProvider =
     project.ProjectContext.GetReferencedAssemblies()
