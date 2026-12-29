@@ -78,8 +78,11 @@ stays silent until the project asks for it.
 
 Set `AcolyteThirdPartyAnalyzersEnabled` to `false` to skip all three.
 NuGet still restores the dependencies. A direct reference to a tool keeps
-that tool active with its own defaults. Project `.editorconfig`
-settings take precedence over package severity settings.
+that tool active with its own defaults. It needs at least the version that
+this package lists as a dependency. For an older version, NuGet stops the
+restore with NU1605, even if the tools are off. Update that reference.
+
+Project `.editorconfig` settings take precedence over package severity settings.
 
 ## Rules
 
