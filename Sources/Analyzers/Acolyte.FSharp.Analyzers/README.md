@@ -36,8 +36,9 @@ and `none`. For example, to require a clock and skip comment checks, use these s
 
 The default is `warning`. With `TreatWarningsAsErrors=true` the default is
 `error`. `NoWarn` switches a rule off, and `WarningsNotAsErrors` keeps it at
-`warning`. A property for one rule wins over both. All of them apply to the
-whole project, because F# has no directive for one line. Set `AcolyteFSharpAnalyzersEnabled=false` to skip this package.
+`warning`. A property for one rule comes first. MSBuild still hides a warning
+for each ID in `NoWarn`, so remove the ID there to see it. All of these settings
+apply to the whole project, because F# has no directive for one line. Set `AcolyteFSharpAnalyzersEnabled=false` to skip this package.
 The package also respects `RunAnalyzers` and `RunAnalyzersDuringBuild`.
 
 ## Scope

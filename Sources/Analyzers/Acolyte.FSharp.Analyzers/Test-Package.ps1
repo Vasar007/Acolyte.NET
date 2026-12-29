@@ -87,10 +87,11 @@ module Sample =
     Test-Build @() ''
     Test-Build @('-p:AcolyteTestAssemblies=Example.Checks', '-p:AcolyteSeverityACO1004=none') 'ACO2005,ACO2005,ACO2006,ACO3002,ACO3002'
     Test-Build @('-p:TreatWarningsAsErrors=true') $all -ShouldFail
-    Test-Build @('-p:TreatWarningsAsErrors=true', '-p:NoWarn=ACO1002%3BACO1004%3BACO2005%3BACO2006%3BACO3002') ''
-    $mixed = @('-p:TreatWarningsAsErrors=true', '-p:NoWarn=ACO1004%3B%0A  ACO2005', '-p:AcolyteSeverityACO1004=warning',
-               '-p:WarningsNotAsErrors=ACO1002%3BACO2006%3BACO3002')
+    Test-Build @('-p:TreatWarningsAsErrors=true', '-p:NoWarn=aco1002%3BACO1004%3BACO2005%3BACO2006%3BACO3002') ''
+    $mixed = @('-p:TreatWarningsAsErrors=true', '-p:NoWarn=ACO1004%3B%0A  ACO2005',
+               '-p:WarningsNotAsErrors=ACO1002%3Baco2006%3BACO3002')
     Test-Build $mixed 'ACO1002,ACO2006,ACO3002,ACO3002' -Messages 'Docs/Rules/FSharp/ACO2006.md)'
+    Test-Build ($mixed + '-p:AcolyteSeverityACO1004=error') 'ACO1002,ACO1004,ACO2006,ACO3002,ACO3002' -ShouldFail
     foreach ($attempt in 1, 2) {
         Test-Build @('-p:AcolyteSeverityACO2006=error') $all -ShouldFail
     }

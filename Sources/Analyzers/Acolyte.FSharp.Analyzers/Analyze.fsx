@@ -28,7 +28,8 @@ let settings =
         pair[0], pair[1])
     |> Map.ofArray
 
-let lists id name = settings[name].Split(',') |> Array.contains id
+let lists id name =
+    settings[name].Split(',') |> Array.exists (fun item -> String.Equals(item, id, StringComparison.OrdinalIgnoreCase))
 
 let severity id =
     match settings[id].Trim().ToLowerInvariant() with
